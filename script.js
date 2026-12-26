@@ -302,33 +302,39 @@ let startMusicTimer=null;
 
 function startScreenMusic(){
   const audio=ensureAudio();
-  if(!audio || startMusicStarted)return;
-  if(audio.state==='suspended'){
-    audio.resume().catch(()=>{});
+  if(!audio || gameStarted || soundMuted || startMusicTimer)return;
+  // Wait for a user gesture to unlock audio before marking music as started.
+  if(audio.state!=='running'){
+    audio.resume().then(()=>{
+      if(audio.state==='running'&&!gameStarted&&!soundMuted)startScreenMusic();
+    }).catch(()=>{});
+    return;
   }
   startMusicStarted=true;
-  const melody=[392,493.88,587.33,493.88,440,523.25,659.25,587.33];
+  const melody=[392,493.88,587.33,659.25,587.33,493.88,440,523.25,587.33,659.25,783.99,659.25,587.33,523.25,493.88,392];
+  const bass=[98,123.47,146.83,110];
   let index=0;
   const playPhrase=()=>{
     if(soundMuted || gameStarted || audio.state!=='running')return;
     const now=audio.currentTime;
-    [0,melody[index%melody.length],melody[index%melody.length]*1.5].forEach((frequency,i)=>{
-      if(!frequency)return;
+    const note=melody[index%melody.length];
+    const beat=index%4;
+    [[note,'triangle',.052,.19],[note*1.5,'sine',.018,.14],[bass[Math.floor(index/4)%bass.length],'triangle',.035,.28]].forEach(([frequency,type,volume,duration])=>{
       const oscillator=audio.createOscillator();
       const gain=audio.createGain();
-      oscillator.type=i===0?'triangle':'square';
-      oscillator.frequency.value=frequency;
+      oscillator.type=type;
+      oscillator.frequency.setValueAtTime(frequency,now);
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(i===0?.055:.026,now+.025);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+.18);
+      gain.gain.exponentialRampToValueAtTime(volume,now+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       oscillator.connect(gain).connect(masterGain);
       oscillator.start(now);
-      oscillator.stop(now+.2);
+      oscillator.stop(now+duration+.02);
     });
     index++;
   };
   playPhrase();
-  startMusicTimer=setInterval(playPhrase,230);
+  startMusicTimer=setInterval(playPhrase,210);
 }
 
 function startOrgan(){
@@ -657,11 +663,13 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
   const speed=(exitVelocityMps*1.22)*.68*speedScale;
+  const contactOrigin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
+  const contactTime=performance.now()+470;
   hitPhysics={
-    origin:new THREE.Vector3(-.15,1.35,17.9),
+    origin:contactOrigin,
     velocity:new THREE.Vector3(Math.sin(angle)*speed*Math.cos(launch),speed*Math.sin(launch),-Math.cos(angle)*speed*Math.cos(launch)),
-    start:performance.now(),
-    previous:performance.now()
+    start:contactTime,
+    previous:contactTime
   };
   hitBall.position.copy(hitPhysics.origin);
   hitBall.scale.setScalar(3.2);
@@ -858,8 +866,12 @@ function swing(){
       sayStrikeCall();
       playMissSound();
       message('FOUL!');
-      active=false;ball.visible=false;updateCount();
-      scheduleNextPitch(3600);
+      active=false;
+      hitBall.userData.foul=true;
+      pendingOutcomeCall='Foul';
+      pendingHitResult={outcome:'Foul',batterPoints:0,pitcherPoints:0};
+      launchFoulBall(pciOffsetX,(p-.92)/.20);
+      updateCount();
       return;
     }
   }
@@ -897,6 +909,22 @@ function swing(){
   updateCount();
 }
 
+function launchFoulBall(contactOffsetX=0,timingOffset=0){
+  const origin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
+  const side=Math.sign(contactOffsetX*.65+timingOffset*.35)||(Math.random()<.5?-1:1);
+  const contactTime=performance.now()+470;
+  hitPhysics={
+    origin,
+    velocity:new THREE.Vector3(side*(12+Math.random()*2),11.5+Math.random()*2,-5.2),
+    start:contactTime,
+    previous:contactTime
+  };
+  hitBall.position.copy(origin);
+  hitBall.scale.setScalar(3.2);
+  hitBall.visible=true;
+  hitTrail.visible=true;
+  hitBall.userData.homeRunCalled=false;
+}
 function launchHitResultWillClearFence(contactQuality){
   return contactQuality>.96&&Math.random()<.09;
 }
@@ -997,6 +1025,7 @@ soundToggle.addEventListener('click',()=>{
   soundToggle.setAttribute('aria-pressed',String(soundMuted));
   soundToggle.setAttribute('aria-label',soundMuted?'Unmute sound':'Mute sound');
   soundToggle.textContent=soundMuted?'SOUND OFF':'SOUND ON';
+  if(!soundMuted&&!gameStarted)startScreenMusic();
 });
 // Default PCI to the center of the raised strike zone.
 pciX=innerWidth*.5;
@@ -1156,7 +1185,7 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  if(hitPhysics && hitBall.visible){
+  if(hitPhysics && hitBall.visible && now>=hitPhysics.start){
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
@@ -1188,7 +1217,7 @@ function animate(now){
     const resolveLandedBall=()=>{
       if(pendingOutcomeCall&&pendingHitResult){
         const foulBoundary=35*(18-hitBall.position.z)/48;
-        const isFoul=hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
+        const isFoul=hitBall.userData.foul||hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
         if(isFoul){
           announceResult('Foul');
           if(strikesCount<2){strikesCount++;sayStrikeCall();}
@@ -1277,6 +1306,7 @@ startButton.addEventListener('click',()=>{
   applySelectedPitcher();
   gameStarted=true;
   if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
+  startMusicStarted=false;
   startOrgan();
   startScreen.classList.add('hidden');
   updateDuelScore();
