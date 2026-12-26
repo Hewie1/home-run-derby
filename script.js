@@ -50,11 +50,13 @@ scene.add(plate);
 
 const stand=new THREE.Mesh(new THREE.BoxGeometry(110,18,18),mat(0x20252c,.7));
 stand.position.set(0,8,-42);scene.add(stand);
+const fanGeometry=new THREE.BoxGeometry(.22,.32,.16);
+const fanMaterials=[0x6e8ba3,0xc2ad91,0x3e5268,0xb96c55].map(color=>mat(color));
 for(let r=0;r<7;r++){
   const tier=new THREE.Mesh(new THREE.BoxGeometry(112,2+r*.15,3),mat(r%2?0x29323b:0x343e49));
   tier.position.set(0,2+r*2,-34-r*.9);scene.add(tier);
   for(let c=0;c<85;c++){
-    const fan=new THREE.Mesh(new THREE.BoxGeometry(.22,.32,.16),mat([0x6e8ba3,0xc2ad91,0x3e5268,0xb96c55][(c+r)%4]));
+    const fan=new THREE.Mesh(fanGeometry,fanMaterials[(c+r)%4]);
     fan.position.set(-54+c*1.28,3+r*1.85,-33-r*.9);scene.add(fan);
   }
 }
@@ -270,6 +272,7 @@ let ballsCount=0,strikesCount=0,outsCount=0,hitsCount=0;
 let hitPhysics=null;
 let pitchResultLocked=false;
 let nextPitchToken=0;
+let nextPitchTimeout=null;
 let pitchKind='4-SEAM FASTBALL';
 let pitchReadoutVelocity=97;
 let batterScore=0;
@@ -307,7 +310,7 @@ function startScreenMusic(){
   const melody=[392,493.88,587.33,493.88,440,523.25,659.25,587.33];
   let index=0;
   const playPhrase=()=>{
-    if(soundMuted || gameStarted)return;
+    if(soundMuted || gameStarted || audio.state!=='running')return;
     const now=audio.currentTime;
     [0,melody[index%melody.length],melody[index%melody.length]*1.5].forEach((frequency,i)=>{
       if(!frequency)return;
@@ -338,7 +341,7 @@ function startOrgan(){
   const chords=[[196,233.08,293.66,392],[174.61,207.65,261.63,349.23],[146.83,185,246.94,329.63],[174.61,220,261.63,349.23]];
   let chordIndex=0;
   const playChord=()=>{
-    if(soundMuted)return;
+    if(soundMuted || gameOver || audio.state!=='running')return;
     const now=audio.currentTime;
     const closeCount=(ballsCount>=3||strikesCount>=2);
     organGain.gain.setTargetAtTime(closeCount?.75:.32,audio.currentTime,.04);
@@ -413,7 +416,7 @@ function ensureAudio(){
     loadImpactSamples();
     loadUmpireCalls();
   }
-  if(audioContext.state==='suspended')audioContext.resume();
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
   return audioContext;
 }
 
@@ -730,7 +733,14 @@ function updatePCI(e){
 renderer.domElement.addEventListener('pointermove',updatePCI);
 
 function pitch(){
-  if(!gameStarted || active || gameOver)return;
+  if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  nextPitchToken++;
+  if(hitPhysics){
+    hitBall.visible=false;
+    hitTrail.visible=false;
+    hitPhysics=null;
+  }
   ensureAudio();
   pitchResultLocked=false;
   active=true;
@@ -759,38 +769,41 @@ function pitch(){
   clearTimeout(pitchSfxTimeout);
   pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),windupDelay);
   pitchTimeout=setTimeout(()=>{
-    if(!active || pitchResultLocked)return;
+    if(!active || pitchResultLocked || gameOver)return;
     pitchResultLocked=true;
-    const inZone=isPitchInZone();
-    // The visual pitch reaches the plate at this exact timer boundary.
-    // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
-    playCatchSound();
-    showPitchReadout();
-    if(inZone){
-      strikesCount++;
-      playCallSound('strike');
-      if(strikesCount>=3){
-        outsCount++;
-        finishAtBat({pitcherPoints:1,delay:3600});
-        announceResult('Strikeout');
+    try{
+      const inZone=isPitchInZone();
+      // The visual pitch reaches the plate at this exact timer boundary.
+      // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
+      playCatchSound();
+      showPitchReadout();
+      if(inZone){
+        strikesCount++;
+        playCallSound('strike');
+        if(strikesCount>=3){
+          outsCount++;
+          finishAtBat({pitcherPoints:1,delay:3600});
+          announceResult('Strikeout');
+        }else{
+          message('STRIKE!');
+          updateCount();
+          scheduleNextPitch(4400);
+        }
       }else{
-        message('STRIKE!');
-        updateCount();
-        scheduleNextPitch(4400);
+        ballsCount++;
+        if(ballsCount>=4){
+          finishAtBat({batterPoints:1,delay:3600});
+          announceResult('Walk');
+        }else{
+          playCallSound('ball');
+          message('BALL');
+          updateCount();
+          scheduleNextPitch(4400);
+        }
       }
-    }else{
-      ballsCount++;
-      if(ballsCount>=4){
-        finishAtBat({batterPoints:1,delay:3600});
-        announceResult('Walk');
-      }else{
-        playCallSound('ball');
-        message('BALL');
-        updateCount();
-        scheduleNextPitch(4400);
-      }
+    }finally{
+      active=false;ball.visible=false;
     }
-    active=false;ball.visible=false;
   },windupDelay+duration+55);
 }
 
@@ -801,7 +814,10 @@ function message(text){
 function swing(){
   if(!gameStarted || gameOver)return;
   ensureAudio();
-  if(!active){pitch();return;}
+  if(!active){
+    if(!pendingHitResult && !pendingOutcomeCall)pitch();
+    return;
+  }
   const now=performance.now();if(now<startTime)return;
   if(pitchResultLocked)return;
   const p=(now-startTime)/duration;
@@ -877,9 +893,12 @@ function launchHitResultWillClearFence(contactQuality){
 }
 
 function scheduleNextPitch(delay){
+  if(gameOver)return;
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   const token=++nextPitchToken;
-  setTimeout(()=>{
-    if(token===nextPitchToken)pitch();
+  nextPitchTimeout=setTimeout(()=>{
+    nextPitchTimeout=null;
+    if(token===nextPitchToken && !gameOver)pitch();
   },delay);
 }
 
@@ -925,7 +944,11 @@ function checkGameOver(){
   if(gameOver||(batterScore<10&&pitcherScore<10))return;
   gameOver=true;
   active=false;
-  if(organTimer)clearInterval(organTimer);
+  nextPitchToken++;
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
+  if(organTimer){clearInterval(organTimer);organTimer=null;}
   const won=batterScore>=10&&batterScore>pitcherScore;
   $('gameOverTitle').textContent=won?'YOU WIN!':'YOU LOSE!';
   $('gameOverMessage').textContent=`Batter ${batterScore} · Pitcher ${pitcherScore}`;
@@ -944,7 +967,7 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
 }
 
 function updateCount(){
-  $('outs').textContent=outsCount;
+  if($('outs'))$('outs').textContent=outsCount;
   if($('countText'))$('countText').textContent=`${ballsCount}-${strikesCount}`;
   if(organGain&&audioContext){
     const closeCount=ballsCount>=3||strikesCount>=2||(ballsCount===2&&strikesCount===2);
@@ -1113,10 +1136,11 @@ function animate(now){
     }
   }
   if(hitPhysics && hitBall.visible){
-    const dt=Math.min(.033,(now-hitPhysics.previous)/1000);
+    const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
+    const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
     hitPhysics.velocity.y-=9.81*dt;
-    const drag=.995;
+    const drag=Math.pow(.995,dt*60);
     hitPhysics.velocity.multiplyScalar(drag);
     hitBall.position.addScaledVector(hitPhysics.velocity,dt);
     hitBall.rotation.x+=dt*18;
@@ -1140,6 +1164,26 @@ function animate(now){
       pendingOutcomeCall=null;
       pendingHitResult=null;
     }
+    const resolveLandedBall=()=>{
+      if(pendingOutcomeCall&&pendingHitResult){
+        const foulBoundary=35*(18-hitBall.position.z)/48;
+        const isFoul=hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
+        if(isFoul){
+          announceResult('Foul');
+          if(strikesCount<2){strikesCount++;sayStrikeCall();}
+          updateCount();
+          scheduleNextPitch(4400);
+        }else{
+          finishAtBat({batterPoints:pendingHitResult.batterPoints,pitcherPoints:pendingHitResult.pitcherPoints,delay:5000});
+          announceResult(pendingHitResult.outcome);
+        }
+        pendingOutcomeCall=null;
+        pendingHitResult=null;
+      }
+      hitBall.visible=false;
+      hitTrail.visible=false;
+      hitPhysics=null;
+    };
     if(hitBall.position.y<=.12){
       hitBall.position.y=.12;
       if(hitPhysics.velocity.y<0){
@@ -1147,26 +1191,11 @@ function animate(now){
         hitPhysics.velocity.x*=.72;
         hitPhysics.velocity.z*=.72;
       }
-      if(hitPhysics.velocity.length()<2.5){
-        if(pendingOutcomeCall&&pendingHitResult){
-          const foulBoundary=35*(18-hitBall.position.z)/48;
-          const isFoul=hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
-          if(isFoul){
-            announceResult('Foul');
-            if(strikesCount<2){strikesCount++;sayStrikeCall();}
-            updateCount();
-            scheduleNextPitch(4400);
-          }else{
-            finishAtBat({batterPoints:pendingHitResult.batterPoints,pitcherPoints:pendingHitResult.pitcherPoints,delay:5000});
-            announceResult(pendingHitResult.outcome);
-          }
-          pendingOutcomeCall=null;
-          pendingHitResult=null;
-        }
-        hitBall.visible=false;
-        hitTrail.visible=false;
-        hitPhysics=null;
+      if(hitPhysics.velocity.length()<2.5 || hitBall.userData.homeRunCalled || flightElapsed>7000){
+        resolveLandedBall();
       }
+    }else if(flightElapsed>7000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
+      resolveLandedBall();
     }
   }
   if(active&&now>=startTime){
@@ -1185,7 +1214,7 @@ function animate(now){
     ball.position.copy(getPitcherThrowingHandPosition());
     ball.scale.setScalar(.8);
   }else ball.visible=false;
-  const spinSeconds=lastBallSpinNow ? (now-lastBallSpinNow)/1000 : 0;
+  const spinSeconds=lastBallSpinNow ? Math.max(0,(now-lastBallSpinNow)/1000) : 0;
   lastBallSpinNow=now;
   if(ball.visible){
     const handedDirection=pitchers[current].hand==='L'?-1:1;
@@ -1222,10 +1251,11 @@ document.querySelectorAll('#pitcherChoices button').forEach(button=>{
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
 startButton.addEventListener('click',()=>{
+  if(gameStarted)return;
   ensureAudio();
   applySelectedPitcher();
   gameStarted=true;
-  if(startMusicTimer)clearInterval(startMusicTimer);
+  if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
   startOrgan();
   startScreen.classList.add('hidden');
   updateDuelScore();
@@ -1237,7 +1267,7 @@ startButton.addEventListener('click',()=>{
     announcement.pitch=.75;
     window.speechSynthesis.speak(announcement);
   }
-  setTimeout(pitch,2800);
+  scheduleNextPitch(2800);
 });
 
 $('playAgainButton').addEventListener('click',()=>location.reload());
