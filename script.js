@@ -631,7 +631,7 @@ function sayStrikeCall(){
   umpireSay(strikesCount>=3?'Strike 3!':'Strike!');
 }
 
-function launchHit(contactQuality,outcome){
+function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0){
   const exitVelocityMps=32+contactQuality*18;
   let launchAngleDeg;
   let speedScale=1;
@@ -648,7 +648,12 @@ function launchHit(contactQuality,outcome){
     launchAngleDeg=3+Math.random()*5;
     speedScale=.72;
   }
-  const sprayDeg=(pitchLocation.x/0.48)*18+(Math.random()*2-1)*12;
+  // Contact location controls the launch: barrel contact changes spray,
+  // vertical contact changes launch angle, and early/late timing changes pull.
+  launchAngleDeg=THREE.MathUtils.clamp(launchAngleDeg+contactOffsetY*13, -8, 62);
+  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*22;
+  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1,1)*24;
+  const sprayDeg=(pitchLocation.x/0.48)*18+contactSpray+timingSpray+(Math.random()*2-1)*5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
   const speed=(exitVelocityMps*1.22)*.68*speedScale;
@@ -755,7 +760,7 @@ function pitch(){
   }
   pitchLocation={x:targetX,y:targetY};
   pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
-  $('pitchType').textContent=pitchKind;
+  $('pitchType').textContent='';
   const displayedVelocity=p.velo+Math.round(Math.random()*3-1);
   pitchReadoutVelocity=displayedVelocity;
   $('pitchVelocity').textContent=displayedVelocity+' MPH';
@@ -776,6 +781,7 @@ function pitch(){
       // The visual pitch reaches the plate at this exact timer boundary.
       // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
       playCatchSound();
+      $('pitchType').textContent=pitchKind;
       showPitchReadout();
       if(inZone){
         strikesCount++;
@@ -831,8 +837,8 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  if(p<.78){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
-  if(p>1.06){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
   if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
@@ -841,9 +847,12 @@ function swing(){
   ball.getWorldPosition(ballScreen).project(camera);
   const ballScreenX=(ballScreen.x*.5+.5)*innerWidth;
   const ballScreenY=(-ballScreen.y*.5+.5)*innerHeight;
-  const pciError=Math.hypot(pciX-ballScreenX,pciY-ballScreenY)/Math.max(70,Math.min(innerWidth,innerHeight)*.13);
-  if(pciError>.48){
-    const foulChance=THREE.MathUtils.clamp((pciError-.48)*1.65,.18,.72);
+  const pciScale=Math.max(70,Math.min(innerWidth,innerHeight)*.17);
+  const pciOffsetX=(pciX-ballScreenX)/pciScale;
+  const pciOffsetY=(ballScreenY-pciY)/pciScale;
+  const pciError=Math.hypot(pciOffsetX,pciOffsetY);
+  if(pciError>.68){
+    const foulChance=THREE.MathUtils.clamp((pciError-.68)*1.25,.12,.55);
     if(strikesCount<2&&Math.random()<foulChance){
       strikesCount++;
       sayStrikeCall();
@@ -854,7 +863,7 @@ function swing(){
       return;
     }
   }
-  if(timingError>.10 || pciError>.46){
+  if(timingError>.16 || pciError>.68){
     strikesCount++;
     sayStrikeCall();
     playMissSound();
@@ -884,7 +893,7 @@ function swing(){
   pendingOutcomeCall=outcome;
   pendingHitResult={outcome,batterPoints,pitcherPoints};
   hitStart=now;hitUntil=now+1700;
-  launchHit(contactQuality,outcome);
+  launchHit(contactQuality,outcome,pciOffsetX,pciOffsetY,(p-.92)/.20);
   updateCount();
 }
 
