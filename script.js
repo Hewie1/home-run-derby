@@ -174,6 +174,17 @@ for(let i=-2;i<=2;i++){
 
 const hitBall=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(0xf8f6ed,.22));
 hitBall.visible=false;scene.add(hitBall);
+
+// Reusable contact flash and independently animated sparks.
+const contactFlash=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshBasicMaterial({color:0xffe7a1,transparent:true,opacity:0}));
+contactFlash.visible=false;scene.add(contactFlash);
+const contactSparks=[];
+for(let i=0;i<22;i++){
+  const spark=new THREE.Mesh(new THREE.SphereGeometry(.035+(i%4)*.012,7,6),new THREE.MeshBasicMaterial({color:i%3===0?0xffe7a1:i%3===1?0xffffff:0xffa34d,transparent:true,opacity:0}));
+  spark.visible=false;scene.add(spark);
+  contactSparks.push({mesh:spark,velocity:new THREE.Vector3(),life:0});
+}
+let contactEffectUntil=0;
 for(let i=-1;i<=1;i++){
   const seamCurve=new THREE.EllipseCurve(0,0,.132,.132,0,Math.PI*2,false,0);
   const seamPoints=seamCurve.getPoints(28).map(p=>new THREE.Vector3(p.x,p.y,i*.018));
@@ -642,17 +653,16 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   // Exit speed falls sharply on mishits; centered barrel contact carries best.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
   const exitVelocityMps=24+quality*30;
-  const launchAngleDeg=THREE.MathUtils.clamp(
-    4+quality*23+contactOffsetY*25+(Math.random()*2-1)*3,
-    -8,62
-  );
-  // Horizontal PCI location and early/late timing both steer spray direction.
-  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*28;
-  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1,1)*30;
-  const sprayDeg=(pitchLocation.x/0.48)*18+contactSpray+timingSpray+(Math.random()*2-1)*3;
+  // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
+  const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
+  const launchAngleDeg=THREE.MathUtils.clamp(12+contactOffsetY*48+timingOffset*9+(Math.random()*2-1)*5,-18,72);
+  // Contact location and early/late timing both steer spray direction.
+  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*42;
+  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1,1)*48;
+  const sprayDeg=(pitchLocation.x/0.48)*12+contactSpray+timingSpray+(Math.random()*2-1)*5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.46*(.62+quality*.55);
+  const speed=(exitVelocityMps*1.22)*.46*(.38+quality*.72)*(0.78+timingQuality*.22);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -669,6 +679,31 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   hitBall.visible=true;
   hitTrail.visible=true;
   hitBall.userData.homeRunCalled=false;
+  triggerBatBallAnimation(launchOrigin,contactOffsetX,contactOffsetY,timingOffset,quality,sprayDeg,launchAngleDeg,speed);
+}
+
+function triggerBatBallAnimation(origin,offsetX,offsetY,timingOffset,quality,sprayDeg,launchAngleDeg,speed){
+  const now=performance.now();
+  const timing=THREE.MathUtils.clamp(timingOffset,-1,1);
+  const horizontal=THREE.MathUtils.clamp(offsetX,-1,1);
+  const vertical=THREE.MathUtils.clamp(offsetY,-1,1);
+  contactFlash.position.copy(origin);
+  contactFlash.scale.setScalar(.8+quality*1.7);
+  contactFlash.material.opacity=.95;
+  contactFlash.visible=true;
+  contactEffectUntil=now+520;
+  const baseAngle=THREE.MathUtils.degToRad(sprayDeg);
+  const upward=THREE.MathUtils.clamp(.25+vertical*.55+timing*.12,-.25,.9);
+  contactSparks.forEach((spark,i)=>{
+    const a=(i/22)*Math.PI*2+baseAngle;
+    const lift=upward+(Math.random()-.5)*.9;
+    const impulse=(2.5+quality*5.5)*(0.7+Math.random()*.65);
+    spark.mesh.position.copy(origin);
+    spark.mesh.visible=true;
+    spark.mesh.material.opacity=.95;
+    spark.life=.32+Math.random()*.30;
+    spark.velocity.set(Math.cos(a)*impulse*(.55+Math.abs(horizontal)*.65),lift*impulse+(launchAngleDeg>42?1.5:0),Math.sin(a)*impulse*.65-speed*.035);
+  });
 }
 
 function showPitchReadout(){
@@ -692,12 +727,13 @@ function getPitchMotion(kind,progress){
   const isOffspeed=kind==='CHANGEUP'||kind==='SPLINKER'||kind==='SPLITTER';
   const handedDirection=pitchers[current].hand==='L'?-1:1;
   const movementOnset=isSlider||isOffspeed?THREE.MathUtils.smoothstep(progress,.28,1):progress;
-  const breakAmount=isSlider?1.05:isOffspeed?.55:.16;
-  const breakCurve=Math.pow(movementOnset,2)*breakAmount*(pitchLocation.x>=0?1:-1);
-  const drop=isOffspeed?.72:isSlider?-0.28:0;
-  const offspeedTail=isOffspeed?Math.sin(progress*Math.PI)*.22*(pitchLocation.x>=0?-1:1)*handedDirection:0;
-  const sliderLate=isSlider?Math.sin(progress*Math.PI*1.15)*.28*(pitchLocation.x>=0?-1:1)*handedDirection:0;
-  return {breakCurve,drop,tail:offspeedTail+sliderLate};
+  // Breaking pitches follow one consistent lateral direction throughout flight.
+  const breakDirection=isSlider?-handedDirection:isOffspeed?handedDirection:0;
+  const breakAmount=isSlider?1.18:isOffspeed?.48:.06;
+  const breakCurve=Math.pow(movementOnset,2)*breakAmount*breakDirection;
+  // Positive drop only: no pitch type receives an upward lift component.
+  const drop=isOffspeed?.58:isSlider?.34:.12;
+  return {breakCurve,drop,tail:0};
 }
 
 function getPitchLanding(){
@@ -754,12 +790,16 @@ function pitch(){
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
   let targetX=(Math.random()*2-1)*.48;
-  let targetY=1.12+Math.random()*1.40;
+  let targetY=1.12+Math.random()*.92;
+  const releaseHeight=getPitcherThrowingHandPosition().y;
+  targetY=Math.min(targetY,releaseHeight-.08);
   const mustThrowStrike=ballsCount>=3||strikesCount>=2;
   if(mustThrowStrike&&Math.random()<.78){
     targetX=(Math.random()*2-1)*.58;
     targetY=1.22+Math.random()*1.18;
   }
+  // Keep even forced-strike targets below the release point.
+  targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
   pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
   $('pitchType').textContent='';
@@ -923,6 +963,7 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
   hitBall.visible=true;
   hitTrail.visible=true;
   hitBall.userData.homeRunCalled=false;
+  triggerBatBallAnimation(origin,contactOffsetX,0,timingOffset,.48,side*24,34,10);
 }
 function launchHitResultWillClearFence(contactQuality){
   return contactQuality>.93&&Math.random()<.24;
@@ -1184,6 +1225,23 @@ function animate(now){
       bat.scale.y=1;
     }
   }
+  if(contactFlash.visible){
+    const effectProgress=THREE.MathUtils.clamp((contactEffectUntil-now)/520,0,1);
+    contactFlash.scale.setScalar(1.1+(1-effectProgress)*3.2);
+    contactFlash.material.opacity=effectProgress*.82;
+    if(now>=contactEffectUntil)contactFlash.visible=false;
+  }
+  contactSparks.forEach(spark=>{
+    if(!spark.mesh.visible)return;
+    const dt=Math.min(.033,1/30);
+    spark.life-=dt;
+    if(spark.life<=0){spark.mesh.visible=false;return;}
+    spark.velocity.y-=9.8*dt;
+    spark.velocity.multiplyScalar(.985);
+    spark.mesh.position.addScaledVector(spark.velocity,dt);
+    spark.mesh.material.opacity=THREE.MathUtils.clamp(spark.life/.5,0,1);
+    spark.mesh.scale.setScalar(.65+spark.life*1.2);
+  });
   if(hitPhysics && now>=hitPhysics.start){
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
@@ -1276,9 +1334,12 @@ function animate(now){
     const motion=getPitchMotion(pitchKind,p);
     const handPosition=getPitcherThrowingHandPosition();
     ball.visible=true;
+    const pitchProgress=THREE.MathUtils.smoothstep(p,0,1);
+    const pitchEndY=Math.min(pitchLocation.y,handPosition.y-.08);
+    const downwardArc=Math.sin(p*Math.PI)*.10+motion.drop*p*p;
     ball.position.set(
       THREE.MathUtils.lerp(handPosition.x,pitchLocation.x,p)+motion.breakCurve+motion.tail,
-      THREE.MathUtils.lerp(handPosition.y,pitchLocation.y,p)-Math.sin(p*Math.PI)*.18-motion.drop*Math.pow(p,3)-(pitchKind==='SLIDER'?Math.sin(p*Math.PI)*.12:0),
+      Math.min(handPosition.y-.015,THREE.MathUtils.lerp(handPosition.y,pitchEndY,pitchProgress)-downwardArc),
       THREE.MathUtils.lerp(handPosition.z,18.44,p)
     );
     ball.scale.setScalar(.7+p*1.9);
