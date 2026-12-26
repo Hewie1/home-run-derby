@@ -837,7 +837,6 @@ function pitch(){
         strikesCount++;
         playCallSound('strike');
         if(strikesCount>=3){
-          outsCount++;
           finishAtBat({pitcherPoints:1,delay:3600});
           announceResult('Strikeout');
         }else{
@@ -886,10 +885,10 @@ function swing(){
   }
   const timingError=Math.abs(p-.92);
   if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
-  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const ballScreen=new THREE.Vector3();
   ball.getWorldPosition(ballScreen).project(camera);
@@ -924,7 +923,7 @@ function swing(){
     playCatchSound();
     message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
     active=false;ball.visible=false;updateCount();
-    if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
+    if(strikesCount>=3){finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
     return;
   }
 
