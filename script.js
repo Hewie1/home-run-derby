@@ -985,6 +985,7 @@ function scheduleNextPitch(delay){
 
 function announceResult(text){
   message(text.toUpperCase());
+  if(text==='Foul')return;
   if(halfInning==='TOP' && !gameOver){
     applyPlateAppearanceResult(text);
     updateDuelScore();
@@ -1039,6 +1040,7 @@ function applyPlateAppearanceResult(result){
 
 function beginBottomHalf(){
   if(gameOver)return;
+  if(inningNumber>=9 && pitcherScore>batterScore){endNineInningGame();return;}
   active=false;
   nextPitchToken++;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
