@@ -798,6 +798,8 @@ function pitch(){
     targetX=(Math.random()*2-1)*.58;
     targetY=1.22+Math.random()*1.18;
   }
+  // Keep even forced-strike targets below the release point.
+  targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
   pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
   $('pitchType').textContent='';
@@ -961,6 +963,7 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
   hitBall.visible=true;
   hitTrail.visible=true;
   hitBall.userData.homeRunCalled=false;
+  triggerBatBallAnimation(origin,contactOffsetX,0,timingOffset,.48,side*24,34,10);
 }
 function launchHitResultWillClearFence(contactQuality){
   return contactQuality>.93&&Math.random()<.24;
