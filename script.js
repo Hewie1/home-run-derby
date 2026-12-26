@@ -665,7 +665,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const sprayDeg=(pitchLocation.x/0.48)*18+contactSpray+timingSpray+(Math.random()*2-1)*5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.68*speedScale;
+  const speed=(exitVelocityMps*1.22)*.46*speedScale;
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
