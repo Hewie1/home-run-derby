@@ -828,10 +828,8 @@ function message(text){
 function swing(){
   if(!gameStarted || gameOver)return;
   ensureAudio();
-  if(!active){
-    if(!pendingHitResult && !pendingOutcomeCall)pitch();
-    return;
-  }
+  // Space/click is a swing input only; pitch timing stays with game flow.
+  if(!active)return;
   const now=performance.now();if(now<startTime)return;
   if(pitchResultLocked)return;
   const p=(now-startTime)/duration;
@@ -859,11 +857,12 @@ function swing(){
   const pciOffsetX=(pciX-ballScreenX)/pciScale;
   const pciOffsetY=(ballScreenY-pciY)/pciScale;
   const pciError=Math.hypot(pciOffsetX,pciOffsetY);
-  if(pciError>.68){
-    const foulChance=THREE.MathUtils.clamp((pciError-.68)*1.25,.12,.55);
-    if(strikesCount<2&&Math.random()<foulChance){
-      strikesCount++;
-      sayStrikeCall();
+  // Edge contact in any direction has a stronger chance to go foul.
+  const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
+  if(timingError<=.16 && edgeContact>.34){
+    const foulChance=THREE.MathUtils.clamp(.20+(edgeContact-.34)*.95,.20,.82);
+    if(Math.random()<foulChance){
+      if(strikesCount<2){strikesCount++;sayStrikeCall();}
       playMissSound();
       message('FOUL!');
       playHitSound(.55);
@@ -895,12 +894,13 @@ function swing(){
   let outcome;
   let batterPoints;
   let pitcherPoints=0;
-  const difficultContact=contactQuality>.82?-.12:Math.random()<.72?-0.24:-0.14;
-  const adjustedQuality=THREE.MathUtils.clamp(contactQuality+difficultContact,0,1);
-  if(adjustedQuality>.97&&launchHitResultWillClearFence(contactQuality)){outcome='Home Run';batterPoints=4;}
-  else if(adjustedQuality>.88){outcome=Math.random()<.08?'Triple':'Double';batterPoints=outcome==='Triple'?3:2;}
-  else if(adjustedQuality>.62){outcome='Single';batterPoints=1;}
-  else if(Math.random()<.55){outcome='Pop Up';batterPoints=0;pitcherPoints=1;}
+  // Reward solid contact more often and make ordinary contact more likely to
+  // become a base hit rather than an automatic out.
+  const adjustedQuality=THREE.MathUtils.clamp(contactQuality-.07,0,1);
+  if(adjustedQuality>.94&&launchHitResultWillClearFence(contactQuality)){outcome='Home Run';batterPoints=4;}
+  else if(adjustedQuality>.80){outcome=Math.random()<.16?'Triple':'Double';batterPoints=outcome==='Triple'?3:2;}
+  else if(adjustedQuality>.48){outcome='Single';batterPoints=1;}
+  else if(Math.random()<.38){outcome='Pop Up';batterPoints=0;pitcherPoints=1;}
   else{outcome='Ground Out';batterPoints=0;pitcherPoints=1;}
   hitBall.userData.foul=false;
   pendingOutcomeCall=outcome;
@@ -927,7 +927,7 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
   hitBall.userData.homeRunCalled=false;
 }
 function launchHitResultWillClearFence(contactQuality){
-  return contactQuality>.96&&Math.random()<.09;
+  return contactQuality>.93&&Math.random()<.24;
 }
 
 function scheduleNextPitch(delay){
@@ -1237,15 +1237,28 @@ function animate(now){
     };
     if(hitBall.position.y<=.12){
       hitBall.position.y=.12;
-      if(hitPhysics.velocity.y<0){
-        hitPhysics.velocity.y=-hitPhysics.velocity.y*.28;
-        hitPhysics.velocity.x*=.72;
-        hitPhysics.velocity.z*=.72;
-      }
-      if(hitPhysics.velocity.length()<2.5 || hitBall.userData.homeRunCalled || flightElapsed>7000){
+      if(hitBall.userData.homeRunCalled){
         resolveLandedBall();
+      }else if(!hitPhysics.landedAt){
+        hitPhysics.landedAt=now;
+        hitPhysics.velocity.y=0;
+        if(pendingHitResult?.outcome==='Pop Up'){
+          // Pop-ups disappear immediately on their first ground contact.
+          resolveLandedBall();
+        }else{
+          // Ground balls and line drives continue rolling after landing.
+          hitPhysics.velocity.x*=.68;
+          hitPhysics.velocity.z*=.68;
+        }
+      }else{
+        hitPhysics.velocity.y=0;
+        const rollElapsed=(now-hitPhysics.landedAt)/1000;
+        const rollFriction=Math.pow(.90,dt*60);
+        hitPhysics.velocity.x*=rollFriction;
+        hitPhysics.velocity.z*=rollFriction;
+        if(hitPhysics.velocity.length()<.16 || rollElapsed>5.5)resolveLandedBall();
       }
-    }else if(flightElapsed>7000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
+    }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
       resolveLandedBall();
     }
   }
