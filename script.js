@@ -673,8 +673,8 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   };
   hitBall.position.copy(hitPhysics.origin);
   hitBall.scale.setScalar(3.2);
-  hitBall.visible=true;
-  hitTrail.visible=true;
+  hitBall.visible=false;
+  hitTrail.visible=false;
   hitBall.userData.homeRunCalled=false;
 }
 
@@ -922,8 +922,8 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
   };
   hitBall.position.copy(origin);
   hitBall.scale.setScalar(3.2);
-  hitBall.visible=true;
-  hitTrail.visible=true;
+  hitBall.visible=false;
+  hitTrail.visible=false;
   hitBall.userData.homeRunCalled=false;
 }
 function launchHitResultWillClearFence(contactQuality){
@@ -1186,7 +1186,11 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  if(hitPhysics && hitBall.visible && now>=hitPhysics.start){
+  if(hitPhysics && now>=hitPhysics.start){
+    // Keep the ball hidden during the contact-to-launch delay so it never
+    // appears stationary before its physics simulation begins.
+    hitBall.visible=true;
+    hitTrail.visible=true;
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
