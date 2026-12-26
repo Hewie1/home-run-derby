@@ -43,3 +43,10 @@
 .duel-score b,.at-bat b{font-size:34px!important}
 .count{font-size:18px!important}.count b{font-size:30px!important}
 #contactMessage.show-message{animation-duration:2.4s}
+
+.game-over-screen{position:absolute;z-index:220;inset:0;display:grid;place-items:center;background:rgba(3,7,11,.88)}
+.game-over-screen.hidden{display:none}
+.game-over-card{width:min(520px,calc(100% - 32px));text-align:center;padding:52px 36px;border:2px solid #63d5dc;background:#07111b;box-shadow:0 24px 80px #000}
+.game-over-card h1{margin:0 0 10px;font:800 64px "Barlow Condensed";color:#63d5dc}
+.game-over-card p{margin:0 0 26px;font:800 20px "Barlow Condensed";letter-spacing:.08em}
+#playAgainButton{border:2px solid #63d5dc;background:#63d5dc;color:#071018;padding:12px 30px;font:800 20px "Barlow Condensed";cursor:pointer}

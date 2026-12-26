@@ -28,7 +28,7 @@ field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.
 const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),mat(0x9b704f));
 infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);scene.add(infield);
 
-[{x:15.5,z:0},{x:0,z:-18},{x:-15.5,z:0}].forEach(p=>{
+[{x:11.5,z:0},{x:0,z:-18},{x:-11.5,z:0}].forEach(p=>{
   const base=new THREE.Mesh(new THREE.BoxGeometry(1.15,.08,1.15),mat(0xf1eee2,.55));
   base.position.set(p.x,.06,p.z);base.rotation.y=Math.PI/4;scene.add(base);
 });
@@ -279,6 +279,7 @@ let pendingOutcomeCall=null;
 let pendingScore=null;
 let pendingHitResult=null;
 let gameStarted=false;
+let gameOver=false;
 let lastBallSpinNow=0;
 applyPitcherAppearance();
 
@@ -299,6 +300,9 @@ let startMusicTimer=null;
 function startScreenMusic(){
   const audio=ensureAudio();
   if(!audio || startMusicStarted)return;
+  if(audio.state==='suspended'){
+    audio.resume().catch(()=>{});
+  }
   startMusicStarted=true;
   const melody=[392,493.88,587.33,493.88,440,523.25,659.25,587.33];
   let index=0;
@@ -326,34 +330,34 @@ function startScreenMusic(){
 
 function startOrgan(){
   const audio=ensureAudio();
-  if(!audio || organStarted)return;
+  if(!audio || organStarted || !gameStarted)return;
   organStarted=true;
   organGain=audio.createGain();
-  organGain.gain.value=.055;
+  organGain.gain.value=.18;
   organGain.connect(masterGain);
-  const chords=[[196,246.94,293.66,392],[174.61,220,261.63,349.23],[146.83,196,246.94,329.63],[174.61,220,261.63,349.23]];
+  const chords=[[196,233.08,293.66,392],[174.61,207.65,261.63,349.23],[146.83,185,246.94,329.63],[174.61,220,261.63,349.23]];
   let chordIndex=0;
   const playChord=()=>{
     if(soundMuted)return;
     const now=audio.currentTime;
     const closeCount=(ballsCount>=3||strikesCount>=2);
-    organGain.gain.setTargetAtTime(closeCount?.11:.055,audio.currentTime,.08);
+    organGain.gain.setTargetAtTime(closeCount?.75:.32,audio.currentTime,.04);
     chords[chordIndex%chords.length].forEach((frequency,i)=>{
       const oscillator=audio.createOscillator();
       const gain=audio.createGain();
-      oscillator.type=i===3?'triangle':'sawtooth';
+      oscillator.type=i===3?'square':'sawtooth';
       oscillator.frequency.value=frequency;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(closeCount?.035/(i+1):.024/(i+1),now+.035);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+.72);
+      gain.gain.exponentialRampToValueAtTime(closeCount?.065/(i+1):.042/(i+1),now+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.38);
       oscillator.connect(gain).connect(organGain);
       oscillator.start(now);
-      oscillator.stop(now+.76);
+      oscillator.stop(now+.42);
     });
     chordIndex++;
   };
   playChord();
-  organTimer=setInterval(playChord,620);
+  organTimer=setInterval(playChord,390);
 }
 
 async function loadAudioSample(url){
@@ -717,14 +721,16 @@ function getPCIWorldTarget(){
 
 function updatePCI(e){
   const rect=renderer.domElement.getBoundingClientRect();
-  pciX=Math.max(rect.left+45,Math.min(rect.right-45,e.clientX));
-  pciY=Math.max(rect.top+55,Math.min(rect.bottom-55,e.clientY));
+  const zoneCenterX=rect.left+rect.width*.5;
+  const zoneCenterY=rect.top+rect.height*.49;
+  pciX=Math.max(zoneCenterX-rect.width*.16,Math.min(zoneCenterX+rect.width*.16,e.clientX));
+  pciY=Math.max(zoneCenterY-rect.height*.18,Math.min(zoneCenterY+rect.height*.18,e.clientY));
   pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';
 }
 renderer.domElement.addEventListener('pointermove',updatePCI);
 
 function pitch(){
-  if(!gameStarted || active)return;
+  if(!gameStarted || active || gameOver)return;
   ensureAudio();
   pitchResultLocked=false;
   active=true;
@@ -744,6 +750,9 @@ function pitch(){
   pitchReadoutVelocity=displayedVelocity;
   $('pitchVelocity').textContent=displayedVelocity+' MPH';
   const windupDelay=570+Math.random()*180;
+  if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
+    duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.22:1.10;
+  }
   startTime=performance.now()+windupDelay;
   ball.visible=false;
   clearTimeout(pitchTimeout);
@@ -762,8 +771,8 @@ function pitch(){
       playCallSound('strike');
       if(strikesCount>=3){
         outsCount++;
-        announceResult('Strikeout');
         finishAtBat({pitcherPoints:1,delay:3600});
+        announceResult('Strikeout');
       }else{
         message('STRIKE!');
         updateCount();
@@ -772,8 +781,8 @@ function pitch(){
     }else{
       ballsCount++;
       if(ballsCount>=4){
-        announceResult('Walk');
         finishAtBat({batterPoints:1,delay:3600});
+        announceResult('Walk');
       }else{
         playCallSound('ball');
         message('BALL');
@@ -790,7 +799,7 @@ function message(text){
 }
 
 function swing(){
-  if(!gameStarted)return;
+  if(!gameStarted || gameOver)return;
   ensureAudio();
   if(!active){pitch();return;}
   const now=performance.now();if(now<startTime)return;
@@ -806,30 +815,42 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  if(p<.78){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);return;}
-  if(p>1.06){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);return;}
+  if(p<.78){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p>1.06){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=2?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);return;}
+  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=2?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const ballScreen=new THREE.Vector3();
   ball.getWorldPosition(ballScreen).project(camera);
   const ballScreenX=(ballScreen.x*.5+.5)*innerWidth;
   const ballScreenY=(-ballScreen.y*.5+.5)*innerHeight;
   const pciError=Math.hypot(pciX-ballScreenX,pciY-ballScreenY)/Math.max(70,Math.min(innerWidth,innerHeight)*.13);
-  if(timingError>.08 || pciError>.42){
+  if(pciError>.48){
+    const foulChance=THREE.MathUtils.clamp((pciError-.48)*1.65,.18,.72);
+    if(strikesCount<2&&Math.random()<foulChance){
+      strikesCount++;
+      sayStrikeCall();
+      playMissSound();
+      message('FOUL!');
+      active=false;ball.visible=false;updateCount();
+      scheduleNextPitch(3600);
+      return;
+    }
+  }
+  if(timingError>.10 || pciError>.46){
     strikesCount++;
     sayStrikeCall();
     playMissSound();
     playCatchSound();
     message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
     active=false;ball.visible=false;updateCount();
-    if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);
+    if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
     return;
   }
 
   hitsCount++;
-  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.05-timingError*3.2,.08,1);
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*.92-timingError*2.8,.10,1);
   playHitSound(contactQuality);
   active=false;
   ball.visible=false;
@@ -869,6 +890,7 @@ function announceResult(text){
     pitcherScore+=pendingScore.pitcherPoints;
     pendingScore=null;
     updateDuelScore();
+    checkGameOver();
   }
 }
 
@@ -876,6 +898,39 @@ function updateDuelScore(){
   if(document.getElementById('batterScore'))$('batterScore').textContent=batterScore;
   if(document.getElementById('pitcherScore'))$('pitcherScore').textContent=pitcherScore;
   if(document.getElementById('atBatNumber'))$('atBatNumber').textContent=atBatNumber;
+}
+
+let endMusicTimer=null;
+
+function playEndMusic(won){
+  const audio=ensureAudio();
+  if(!audio)return;
+  const notes=won?[523.25,659.25,783.99,1046.5]:[196,185,174.61,130.81];
+  notes.forEach((frequency,index)=>{
+    const oscillator=audio.createOscillator();
+    const gain=audio.createGain();
+    const start=audio.currentTime+index*.32;
+    oscillator.type=won?'triangle':'sawtooth';
+    oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(won?.12:.09,start+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+.65);
+    oscillator.connect(gain).connect(masterGain);
+    oscillator.start(start);
+    oscillator.stop(start+.68);
+  });
+}
+
+function checkGameOver(){
+  if(gameOver||(batterScore<10&&pitcherScore<10))return;
+  gameOver=true;
+  active=false;
+  if(organTimer)clearInterval(organTimer);
+  const won=batterScore>=10&&batterScore>pitcherScore;
+  $('gameOverTitle').textContent=won?'YOU WIN!':'YOU LOSE!';
+  $('gameOverMessage').textContent=`Batter ${batterScore} · Pitcher ${pitcherScore}`;
+  $('gameOverScreen').classList.remove('hidden');
+  playEndMusic(won);
 }
 
 function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
@@ -893,7 +948,7 @@ function updateCount(){
   if($('countText'))$('countText').textContent=`${ballsCount}-${strikesCount}`;
   if(organGain&&audioContext){
     const closeCount=ballsCount>=3||strikesCount>=2||(ballsCount===2&&strikesCount===2);
-    organGain.gain.setTargetAtTime(closeCount?.11:.055,audioContext.currentTime,.08);
+    organGain.gain.setTargetAtTime(closeCount?.75:.32,audioContext.currentTime,.04);
   }
 }
 
@@ -1166,17 +1221,35 @@ document.querySelectorAll('#pitcherChoices button').forEach(button=>{
 
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
-startScreen.addEventListener('pointerdown',()=>{
-  ensureAudio();
-  startScreenMusic();
-},{once:false});
 startButton.addEventListener('click',()=>{
   ensureAudio();
   applySelectedPitcher();
   gameStarted=true;
   if(startMusicTimer)clearInterval(startMusicTimer);
+  startOrgan();
   startScreen.classList.add('hidden');
   updateDuelScore();
   message('PLAY BALL!');
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const announcement=new SpeechSynthesisUtterance('Play ball!');
+    announcement.rate=.82;
+    announcement.pitch=.75;
+    window.speechSynthesis.speak(announcement);
+  }
   setTimeout(pitch,2800);
 });
+
+$('playAgainButton').addEventListener('click',()=>location.reload());
+
+// Browsers may block audio before a gesture; attempting immediately covers
+// permitted autoplay and the interaction fallback starts it when allowed.
+startScreenMusic();
+const unlockStartMusic=()=>{
+  ensureAudio();
+  startScreenMusic();
+  window.removeEventListener('pointerdown',unlockStartMusic);
+  window.removeEventListener('keydown',unlockStartMusic);
+};
+window.addEventListener('pointerdown',unlockStartMusic,{once:true});
+window.addEventListener('keydown',unlockStartMusic,{once:true});
