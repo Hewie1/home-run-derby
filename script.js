@@ -641,7 +641,10 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const exitVelocityMps=32+contactQuality*18;
   let launchAngleDeg;
   let speedScale=1;
-  if(outcome==='Home Run'){
+  if(outcome==='In Play'){
+    // Actual hit distance and fence clearance determine the result later.
+    launchAngleDeg=7+contactQuality*24+Math.random()*5;
+  }else if(outcome==='Home Run'){
     launchAngleDeg=26+Math.random()*8;
   }else if(outcome==='Triple'||outcome==='Double'){
     launchAngleDeg=18+Math.random()*14;
@@ -662,7 +665,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const sprayDeg=(pitchLocation.x/0.48)*18+contactSpray+timingSpray+(Math.random()*2-1)*5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.68*speedScale;
+  const speed=(exitVelocityMps*1.22)*.46*speedScale;
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -758,7 +761,8 @@ function pitch(){
   pitchResultLocked=false;
   active=true;
   const p=pitchers[current];
-  duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.72;
+  // Shorter flight time makes every pitch quicker without changing the MPH readout.
+  duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.62;
   let targetX=(Math.random()*2-1)*.48;
   let targetY=1.12+Math.random()*1.40;
   const mustThrowStrike=ballsCount>=3||strikesCount>=2;
@@ -774,7 +778,7 @@ function pitch(){
   $('pitchVelocity').textContent=displayedVelocity+' MPH';
   const windupDelay=570+Math.random()*180;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
-    duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.22:1.10;
+    duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
   startTime=performance.now()+windupDelay;
   ball.visible=false;
@@ -859,7 +863,7 @@ function swing(){
   const pciError=Math.hypot(pciOffsetX,pciOffsetY);
   // Edge contact in any direction has a stronger chance to go foul.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
-  if(timingError<=.16 && edgeContact>.34){
+  if(timingError<=.12 && edgeContact>.34){
     const foulChance=THREE.MathUtils.clamp(.20+(edgeContact-.34)*.95,.20,.82);
     if(Math.random()<foulChance){
       if(strikesCount<2){strikesCount++;sayStrikeCall();}
@@ -875,7 +879,7 @@ function swing(){
       return;
     }
   }
-  if(timingError>.16 || pciError>.68){
+  if(timingError>.115 || pciError>.52){
     strikesCount++;
     sayStrikeCall();
     playMissSound();
@@ -889,21 +893,18 @@ function swing(){
   hitsCount++;
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
-  const contactQuality=THREE.MathUtils.clamp(1-pciError*.92-timingError*2.8,.10,1);
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.25-timingError*4.2,.05,1);
   playHitSound(contactQuality);
   active=false;
   ball.visible=false;
   let outcome;
   let batterPoints;
   let pitcherPoints=0;
-  // Reward solid contact more often and make ordinary contact more likely to
-  // become a base hit rather than an automatic out.
-  const adjustedQuality=THREE.MathUtils.clamp(contactQuality-.07,0,1);
-  if(adjustedQuality>.94&&launchHitResultWillClearFence(contactQuality)){outcome='Home Run';batterPoints=4;}
-  else if(adjustedQuality>.80){outcome=Math.random()<.16?'Triple':'Double';batterPoints=outcome==='Triple'?3:2;}
-  else if(adjustedQuality>.48){outcome='Single';batterPoints=1;}
-  else if(Math.random()<.38){outcome='Pop Up';batterPoints=0;pitcherPoints=1;}
-  else{outcome='Ground Out';batterPoints=0;pitcherPoints=1;}
+  // Keep the ball in play until its real flight and landing distance are known.
+  // Lower-quality contact naturally produces a lower, weaker trajectory.
+  outcome='In Play';
+  batterPoints=0;
+  pitcherPoints=0;
   hitBall.userData.foul=false;
   pendingOutcomeCall=outcome;
   pendingHitResult={outcome,batterPoints,pitcherPoints};
@@ -1210,7 +1211,8 @@ function animate(now){
     positions[2]=hitBall.position.z;
     hitTrail.geometry.attributes.position.needsUpdate=true;
     hitTrail.position.set(0,0,0);
-    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='Home Run'&&hitBall.position.z<-30&&hitBall.position.y>1.2){
+    // A home run is only awarded when the ball actually clears the outfield wall.
+    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&hitBall.position.z<-30.2&&hitBall.position.y>2.7){
       hitBall.userData.homeRunCalled=true;
       finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
       announceResult('Home Run');
@@ -1227,8 +1229,15 @@ function animate(now){
           updateCount();
           scheduleNextPitch(4400);
         }else{
-          finishAtBat({batterPoints:pendingHitResult.batterPoints,pitcherPoints:pendingHitResult.pitcherPoints,delay:5000});
-          announceResult(pendingHitResult.outcome);
+          const hitDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
+          let result='Ground Out';
+          let points=0;
+          let pitcherPoints=1;
+          if(hitDistance>=34){result='Triple';points=3;pitcherPoints=0;}
+          else if(hitDistance>=21){result='Double';points=2;pitcherPoints=0;}
+          else if(hitDistance>=12){result='Single';points=1;pitcherPoints=0;}
+          finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
+          announceResult(result);
         }
         pendingOutcomeCall=null;
         pendingHitResult=null;
@@ -1248,17 +1257,17 @@ function animate(now){
           // Pop-ups disappear immediately on their first ground contact.
           resolveLandedBall();
         }else{
-          // Ground balls and line drives continue rolling after landing.
-          hitPhysics.velocity.x*=.68;
-          hitPhysics.velocity.z*=.68;
+          // Preserve most of the ball's forward and lateral momentum on contact.
+          hitPhysics.velocity.x*=.96;
+          hitPhysics.velocity.z*=.96;
         }
       }else{
         hitPhysics.velocity.y=0;
         const rollElapsed=(now-hitPhysics.landedAt)/1000;
-        const rollFriction=Math.pow(.90,dt*60);
+        const rollFriction=Math.pow(.975,dt*60);
         hitPhysics.velocity.x*=rollFriction;
         hitPhysics.velocity.z*=rollFriction;
-        if(hitPhysics.velocity.length()<.16 || rollElapsed>5.5)resolveLandedBall();
+        if(hitPhysics.velocity.length()<.08 || rollElapsed>12)resolveLandedBall();
       }
     }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
       resolveLandedBall();
