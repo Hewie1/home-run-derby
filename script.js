@@ -1010,21 +1010,19 @@ function advanceWalk(){
 
 function advanceHit(hitBases){
   if(hitBases>=4){
-    const runs=bases.filter(Boolean).length+1;
-    batterScore+=runs;
+    batterScore+=bases.filter(Boolean).length+1;
     bases=[false,false,false];
     return;
   }
-  for(let base=2;base>=0;base--){
-    if(bases[base]){
-      const destination=base+hitBases;
-      if(destination>=3)scoreRun('away');
-      else bases[destination]=true;
-    }
+  const nextBases=[false,false,false];
+  for(let base=0;base<3;base++){
+    if(!bases[base])continue;
+    const destination=base+hitBases;
+    if(destination>=3)scoreRun('away');
+    else nextBases[destination]=true;
   }
-  bases=[false,false,false].map((_,i)=>i===hitBases-1?true:false).map((occupied,i)=>occupied||false);
-  // Rebuild runner occupancy without overwriting runners advanced above.
-  bases[hitBases-1]=true;
+  nextBases[hitBases-1]=true;
+  bases=nextBases;
 }
 
 function applyPlateAppearanceResult(result){
@@ -1064,18 +1062,22 @@ function simulateCpuHalfInning(){
     if(roll<.64){cpuOuts++;continue;}
     if(roll<.73){
       if(cpuBases[0]&&cpuBases[1]&&cpuBases[2])cpuRuns++;
-      if(cpuBases[0]&&cpuBases[1])cpuBases[2]=true;
-      if(cpuBases[0])cpuBases[1]=true;
-      cpuBases[0]=true;
+      const next=cpuBases.slice();
+      if(cpuBases[0]&&cpuBases[1])next[2]=true;
+      if(cpuBases[0])next[1]=true;
+      next[0]=true;
+      cpuBases=next;
       continue;
     }
     const hitBases=roll<.94?1:roll<.985?2:4;
     if(hitBases===4){cpuRuns+=cpuBases.filter(Boolean).length+1;cpuBases=[false,false,false];continue;}
-    for(let b=2;b>=0;b--)if(cpuBases[b]){
+    const next=[false,false,false];
+    for(let b=0;b<3;b++)if(cpuBases[b]){
       const dest=b+hitBases;
-      if(dest>=3)cpuRuns++;else cpuBases[dest]=true;
+      if(dest>=3)cpuRuns++;else next[dest]=true;
     }
-    cpuBases[hitBases-1]=true;
+    next[hitBases-1]=true;
+    cpuBases=next;
   }
   pitcherScore+=cpuRuns;
   outsCount=0;ballsCount=0;strikesCount=0;bases=[false,false,false];
