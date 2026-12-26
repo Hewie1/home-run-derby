@@ -290,6 +290,10 @@ let pitchReadoutVelocity=97;
 let batterScore=0;
 let pitcherScore=0;
 let atBatNumber=1;
+let inningNumber=1;
+let halfInning='TOP';
+let bases=[false,false,false];
+let cpuHalfTimer=null;
 let pendingOutcomeCall=null;
 let pendingScore=null;
 let pendingHitResult=null;
@@ -881,7 +885,7 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
   if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
@@ -981,19 +985,134 @@ function scheduleNextPitch(delay){
 
 function announceResult(text){
   message(text.toUpperCase());
-  if(pendingScore){
-    batterScore+=pendingScore.batterPoints;
-    pitcherScore+=pendingScore.pitcherPoints;
-    pendingScore=null;
+  if(halfInning==='TOP' && !gameOver){
+    applyPlateAppearanceResult(text);
     updateDuelScore();
-    checkGameOver();
+    if(outsCount>=3){
+      beginBottomHalf();
+    }else{
+      scheduleNextPitch(3000);
+    }
   }
+}
+
+function scoreRun(team){
+  if(team==='away')batterScore++;
+  else pitcherScore++;
+}
+
+function advanceWalk(){
+  if(bases[0]&&bases[1]&&bases[2])scoreRun('away');
+  if(bases[0]&&bases[1])bases[2]=true;
+  if(bases[0])bases[1]=true;
+  bases[0]=true;
+}
+
+function advanceHit(hitBases){
+  if(hitBases>=4){
+    const runs=bases.filter(Boolean).length+1;
+    batterScore+=runs;
+    bases=[false,false,false];
+    return;
+  }
+  for(let base=2;base>=0;base--){
+    if(bases[base]){
+      const destination=base+hitBases;
+      if(destination>=3)scoreRun('away');
+      else bases[destination]=true;
+    }
+  }
+  bases=[false,false,false].map((_,i)=>i===hitBases-1?true:false).map((occupied,i)=>occupied||false);
+  // Rebuild runner occupancy without overwriting runners advanced above.
+  bases[hitBases-1]=true;
+}
+
+function applyPlateAppearanceResult(result){
+  if(result==='Foul')return;
+  if(result==='Walk'){advanceWalk();return;}
+  if(result==='Single'){advanceHit(1);return;}
+  if(result==='Double'){advanceHit(2);return;}
+  if(result==='Triple'){advanceHit(3);return;}
+  if(result==='Home Run'){advanceHit(4);return;}
+  if(['Strikeout','Ground Out','Pop Up','Fly Out','Line Out'].includes(result)){
+    outsCount++;
+  }
+}
+
+function beginBottomHalf(){
+  if(gameOver)return;
+  active=false;
+  nextPitchToken++;
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  ballsCount=0;strikesCount=0;outsCount=0;bases=[false,false,false];
+  halfInning='BOT';
+  updateCount();updateDuelScore();
+  message('BOTTOM OF '+inningNumber);
+  cpuHalfTimer=setTimeout(simulateCpuHalfInning,1800);
+}
+
+function simulateCpuHalfInning(){
+  cpuHalfTimer=null;
+  if(gameOver)return;
+  // A compact opposing-team at-bat simulation: three outs, baserunners,
+  // walks and hits all use the same advancement rules as the player's half.
+  let cpuOuts=0, cpuBases=[false,false,false], cpuRuns=0, appearances=0;
+  while(cpuOuts<3 && appearances<12){
+    appearances++;
+    const roll=Math.random();
+    if(roll<.64){cpuOuts++;continue;}
+    if(roll<.73){
+      if(cpuBases[0]&&cpuBases[1]&&cpuBases[2])cpuRuns++;
+      if(cpuBases[0]&&cpuBases[1])cpuBases[2]=true;
+      if(cpuBases[0])cpuBases[1]=true;
+      cpuBases[0]=true;
+      continue;
+    }
+    const hitBases=roll<.94?1:roll<.985?2:4;
+    if(hitBases===4){cpuRuns+=cpuBases.filter(Boolean).length+1;cpuBases=[false,false,false];continue;}
+    for(let b=2;b>=0;b--)if(cpuBases[b]){
+      const dest=b+hitBases;
+      if(dest>=3)cpuRuns++;else cpuBases[dest]=true;
+    }
+    cpuBases[hitBases-1]=true;
+  }
+  pitcherScore+=cpuRuns;
+  outsCount=0;ballsCount=0;strikesCount=0;bases=[false,false,false];
+  if(inningNumber>=9 && batterScore!==pitcherScore){
+    endNineInningGame();
+    return;
+  }
+  inningNumber++;
+  halfInning='TOP';
+  atBatNumber=1;
+  updateCount();updateDuelScore();
+  message('TOP OF '+inningNumber);
+  if(inningNumber>9 && batterScore===pitcherScore)message('EXTRA INNINGS');
+  scheduleNextPitch(2600);
+}
+
+function endNineInningGame(){
+  gameOver=true;active=false;
+  nextPitchToken++;
+  if(cpuHalfTimer){clearTimeout(cpuHalfTimer);cpuHalfTimer=null;}
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
+  if(organTimer){clearInterval(organTimer);organTimer=null;}
+  const won=batterScore>pitcherScore;
+  $('gameOverTitle').textContent=won?'YOU WIN!':'YOU LOSE!';
+  $('gameOverMessage').textContent='FINAL  '+batterScore+' - '+pitcherScore+'  ·  '+inningNumber+' INNINGS';
+  $('gameOverScreen').classList.remove('hidden');
+  playEndMusic(won);
 }
 
 function updateDuelScore(){
   if(document.getElementById('batterScore'))$('batterScore').textContent=batterScore;
   if(document.getElementById('pitcherScore'))$('pitcherScore').textContent=pitcherScore;
   if(document.getElementById('atBatNumber'))$('atBatNumber').textContent=atBatNumber;
+  if($('inningText'))$('inningText').textContent=(halfInning==='TOP'?'TOP':'BOT')+' '+inningNumber;
+  if($('baseText'))$('baseText').textContent='1B '+(bases[0]?'●':'○')+'   2B '+(bases[1]?'●':'○')+'   3B '+(bases[2]?'●':'○');
 }
 
 let endMusicTimer=null;
@@ -1017,21 +1136,7 @@ function playEndMusic(won){
   });
 }
 
-function checkGameOver(){
-  if(gameOver||(batterScore<10&&pitcherScore<10))return;
-  gameOver=true;
-  active=false;
-  nextPitchToken++;
-  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
-  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
-  if(organTimer){clearInterval(organTimer);organTimer=null;}
-  const won=batterScore>=10&&batterScore>pitcherScore;
-  $('gameOverTitle').textContent=won?'YOU WIN!':'YOU LOSE!';
-  $('gameOverMessage').textContent=`Batter ${batterScore} · Pitcher ${pitcherScore}`;
-  $('gameOverScreen').classList.remove('hidden');
-  playEndMusic(won);
-}
+function checkGameOver(){ if(halfInning==='BOT'&&inningNumber>=9&&batterScore!==pitcherScore)endNineInningGame(); }
 
 function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   atBatNumber++;
@@ -1039,13 +1144,13 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   strikesCount=0;
   updateCount();
   updateDuelScore();
-  pendingScore={batterPoints,pitcherPoints};
+  pendingScore=null;
   active=false;
-  scheduleNextPitch(delay);
 }
 
 function updateCount(){
   if($('outs'))$('outs').textContent=outsCount;
+  if($('outsText'))$('outsText').textContent=outsCount+' OUT'+(outsCount===1?'':'S');
   if($('countText'))$('countText').textContent=`${ballsCount}-${strikesCount}`;
   if(organGain&&audioContext){
     const closeCount=ballsCount>=3||strikesCount>=2||(ballsCount===2&&strikesCount===2);
@@ -1393,6 +1498,7 @@ startButton.addEventListener('click',()=>{
   startMusicStarted=false;
   startOrgan();
   startScreen.classList.add('hidden');
+  inningNumber=1;halfInning='TOP';bases=[false,false,false];outsCount=0;batterScore=0;pitcherScore=0;atBatNumber=1;
   updateDuelScore();
   message('PLAY BALL!');
   if('speechSynthesis' in window){
