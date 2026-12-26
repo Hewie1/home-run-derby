@@ -221,10 +221,11 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-2.7,.03,15.7))
 batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8));
 
 const pitchers={
-  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP']},
-  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER']},
-  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER']},
-  clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER']}
+  // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
+  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
+  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87}},
+  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
+  clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,SPLITTER:87}}
 };
 
 function applyPitcherAppearance(){
@@ -750,8 +751,8 @@ function pitch(){
   pitchResultLocked=false;
   active=true;
   const p=pitchers[current];
-  // Shorter flight time makes every pitch quicker without changing the MPH readout.
-  duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.48;
+  // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
+  duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
   let targetX=(Math.random()*2-1)*.48;
   let targetY=1.12+Math.random()*1.40;
   const mustThrowStrike=ballsCount>=3||strikesCount>=2;
@@ -763,8 +764,11 @@ function pitch(){
   pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
   $('pitchType').textContent='';
   $('pitchVelocity').textContent='';
-  const displayedVelocity=p.velo+Math.round(Math.random()*3-1);
+  const pitchBaseVelocity=p.pitchVelos?.[pitchKind]??p.velo;
+  const displayedVelocity=pitchBaseVelocity+Math.round(Math.random()*2-1);
   pitchReadoutVelocity=displayedVelocity;
+  // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
+  duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   const windupDelay=570+Math.random()*180;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
@@ -853,7 +857,7 @@ function swing(){
   const pciError=Math.hypot(pciOffsetX,pciOffsetY);
   // Edge contact in any direction has a stronger chance to go foul.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
-  if(timingError<=.105 && edgeContact>.28){
+  if(timingError<=.075 && edgeContact>.28){
     const foulChance=THREE.MathUtils.clamp(.30+(edgeContact-.28)*1.05,.30,.90);
     if(Math.random()<foulChance){
       if(strikesCount<2){strikesCount++;sayStrikeCall();}
@@ -869,7 +873,7 @@ function swing(){
       return;
     }
   }
-  if(timingError>.085 || pciError>.43){
+  if(timingError>.065 || pciError>.43){
     strikesCount++;
     sayStrikeCall();
     playMissSound();
@@ -883,7 +887,7 @@ function swing(){
   hitsCount++;
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
-  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.65-timingError*6.2,.02,1);
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.45-timingError*9.0,.02,1);
   playHitSound(contactQuality);
   active=false;
   ball.visible=false;
