@@ -961,6 +961,7 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   ballsCount=0;
   strikesCount=0;
   updateCount();
+  updateDuelScore();
   pendingScore={batterPoints,pitcherPoints};
   active=false;
   scheduleNextPitch(delay);
