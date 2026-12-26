@@ -1230,11 +1230,13 @@ function animate(now){
           scheduleNextPitch(4400);
         }else{
           const hitDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
-          let result='Single';
-          let points=1;
-          if(hitDistance>=34){result='Triple';points=3;}
-          else if(hitDistance>=21){result='Double';points=2;}
-          finishAtBat({batterPoints:points,pitcherPoints:0,delay:5000});
+          let result='Ground Out';
+          let points=0;
+          let pitcherPoints=1;
+          if(hitDistance>=34){result='Triple';points=3;pitcherPoints=0;}
+          else if(hitDistance>=21){result='Double';points=2;pitcherPoints=0;}
+          else if(hitDistance>=12){result='Single';points=1;pitcherPoints=0;}
+          finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
         pendingOutcomeCall=null;
@@ -1262,7 +1264,7 @@ function animate(now){
       }else{
         hitPhysics.velocity.y=0;
         const rollElapsed=(now-hitPhysics.landedAt)/1000;
-        const rollFriction=Math.pow(.992,dt*60);
+        const rollFriction=Math.pow(.975,dt*60);
         hitPhysics.velocity.x*=rollFriction;
         hitPhysics.velocity.z*=rollFriction;
         if(hitPhysics.velocity.length()<.08 || rollElapsed>12)resolveLandedBall();
