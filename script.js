@@ -1324,14 +1324,24 @@ startButton.addEventListener('click',()=>{
 
 $('playAgainButton').addEventListener('click',()=>location.reload());
 
-// Browsers may block audio before a gesture; attempting immediately covers
-// permitted autoplay and the interaction fallback starts it when allowed.
+// Try lobby music as soon as the page loads. Browsers that permit audible
+// autoplay will start it immediately; browsers that block it are retried when
+// the page becomes active or the visitor makes their first interaction.
 startScreenMusic();
-const unlockStartMusic=()=>{
-  ensureAudio();
-  startScreenMusic();
-  window.removeEventListener('pointerdown',unlockStartMusic);
-  window.removeEventListener('keydown',unlockStartMusic);
+const retryLobbyMusic=()=>{
+  if(!gameStarted&&!soundMuted&&!startMusicTimer)startScreenMusic();
 };
-window.addEventListener('pointerdown',unlockStartMusic,{once:true});
-window.addEventListener('keydown',unlockStartMusic,{once:true});
+const unlockStartMusic=()=>{
+  const audio=ensureAudio();
+  if(audio&&audio.state!=='running')audio.resume().then(retryLobbyMusic).catch(()=>{});
+  retryLobbyMusic();
+};
+window.addEventListener('pointerdown',unlockStartMusic);
+window.addEventListener('keydown',unlockStartMusic);
+window.addEventListener('focus',retryLobbyMusic);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)retryLobbyMusic();
+});
+if(audioContext){
+  audioContext.addEventListener('statechange',retryLobbyMusic);
+}
