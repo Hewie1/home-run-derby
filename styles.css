@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;700&display=swap');
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#05090d;color:white;font-family:Inter,sans-serif}
+#game{position:relative;width:100%;height:100%;background:#05090d}#viewport{position:absolute;inset:0}#viewport canvas{display:block;width:100%;height:100%}
+.top-hud{position:absolute;z-index:10;left:0;right:0;top:0;height:48px;display:grid;grid-template-columns:260px 1fr;background:linear-gradient(90deg,rgba(5,12,20,.93),rgba(5,12,20,.35),rgba(5,12,20,.93));border-bottom:1px solid rgba(255,255,255,.14)}
+.brand{display:flex;align-items:center;padding-left:22px;font:800 22px "Barlow Condensed";letter-spacing:.05em}.brand span{color:#63d5dc;margin-left:6px}
+.matchup{text-align:center;padding-top:7px}.matchup span{display:block;font-size:7px;letter-spacing:.16em;color:#b9c3c9}.matchup strong{font:800 17px "Barlow Condensed";text-transform:uppercase}
+.duel-hud{position:absolute;z-index:12;left:50%;top:58px;transform:translateX(-50%);height:52px;display:grid;grid-template-columns:78px 58px 78px 1fr;background:rgba(238,241,235,.95);color:#101923;box-shadow:0 5px 18px rgba(0,0,0,.45)}
+.duel-score,.at-bat{display:flex;align-items:center;justify-content:center;gap:7px;border-right:1px solid #bbc2bc}.duel-score span,.at-bat span{font-size:8px}.duel-score b,.at-bat b{font:800 25px "Barlow Condensed";color:#101923}.at-bat{border-left:1px solid #bbc2bc}
+.count{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;font:800 11px "Barlow Condensed"}
+.pitch-info{position:absolute;z-index:12;right:22px;top:58px;display:flex;flex-direction:column;text-align:right;text-shadow:0 2px 5px #000}.pitch-info span{font:800 13px "Barlow Condensed";letter-spacing:.08em}.pitch-info b{color:#63d5dc;font:800 23px "Barlow Condensed"}
+#contactMessage{position:absolute;z-index:30;left:50%;top:43%;transform:translate(-50%,-50%);font:800 58px "Barlow Condensed";text-align:center;text-shadow:0 4px 18px #000;opacity:0;pointer-events:none}.show-message{animation:message 1.15s ease-out}@keyframes message{0%{opacity:0;transform:translate(-50%,-50%) scale(.75)}12%,70%{opacity:1}100%{opacity:0}}
+.pci{position:absolute;z-index:15;width:min(9vw,110px);height:min(19vh,170px);left:50%;top:34%;transform:translate(-50%,-50%);border:2px solid rgba(240,248,242,.78);pointer-events:none}.pci-inner{position:absolute;left:35%;right:35%;top:35%;bottom:35%;border:1px solid rgba(255,255,255,.38)}
+.bottom-panel{position:absolute;z-index:20;left:0;right:0;bottom:0;height:88px;display:grid;grid-template-columns:1fr 180px;background:rgba(8,16,24,.92);border-top:2px solid rgba(255,255,255,.18)}
+.pitcher-card{display:grid;grid-template-columns:70px 1fr 240px;align-items:center;padding:8px 24px}.pitcher-card .number{width:58px;height:58px;display:grid;place-items:center;background:#1d4a70;font:800 34px "Barlow Condensed";clip-path:polygon(10% 8%,90% 8%,100% 100%,0 100%)}.pitcher-card small{display:block;color:#8e9ba5;font-size:7px;letter-spacing:.13em}.pitcher-card strong{font:800 25px "Barlow Condensed";text-transform:uppercase}.ratings{display:grid;grid-template-columns:repeat(3,1fr)}.ratings span{display:grid;text-align:center;font-size:8px}.ratings b{font:800 22px "Barlow Condensed";color:#63d5dc}
+.pitcher-card #pitchRepertoire{margin-top:2px;color:#63d5dc;font-size:8px;letter-spacing:.08em}
+#swingButton{margin:12px 24px;border:3px solid #111;background:#cf3e32;color:white;box-shadow:5px 5px 0 #050505;cursor:pointer}#swingButton b{display:block;font:800 28px "Barlow Condensed"}#swingButton small{font-size:8px}
+.opponents{position:absolute;z-index:21;right:18px;bottom:98px;display:flex;gap:5px}.opponents button{width:80px;height:50px;border:1px solid rgba(255,255,255,.35);background:rgba(8,16,24,.84);color:white;text-align:left;padding:4px;cursor:pointer}.opponents button b{font:800 15px "Barlow Condensed";color:#63d5dc}.opponents button span{display:block;font:800 11px "Barlow Condensed"}.opponents button.active{border:2px solid #63d5dc}
+@media(max-width:700px){.top-hud{grid-template-columns:170px 1fr}.duel-hud{top:54px}.pitch-info{right:8px}.pitcher-card{grid-template-columns:55px 1fr}.ratings{display:none}.bottom-panel{grid-template-columns:1fr 120px}.opponents{display:none}}
+.top-hud .sound-toggle{position:absolute;right:14px;top:10px;height:28px;padding:0 10px;border:1px solid rgba(99,213,220,.7);background:rgba(8,16,24,.82);color:#63d5dc;font:800 11px "Barlow Condensed";letter-spacing:.08em;cursor:pointer}
+.top-hud .sound-toggle[aria-pressed="true"]{color:#aeb7bd;border-color:rgba(255,255,255,.35)}
+@media(max-width:700px){.top-hud .sound-toggle{right:8px}}
+.pci{width:min(4.6vw,48px)!important;height:min(9vh,78px)!important}
+.pci-inner{left:42%!important;right:42%!important;top:42%!important;bottom:42%!important}
+.pitch-readout{position:absolute;z-index:100;display:none;padding:4px 6px;background:rgba(5,12,20,.96);border-left:2px solid #63d5dc;color:white;font:800 14px "Barlow Condensed";letter-spacing:.04em;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+.pitch-readout.show{display:block;animation:pitch-readout 1.35s ease-out forwards}@keyframes pitch-readout{0%{opacity:0;transform:translateY(5px)}12%,72%{opacity:1}100%{opacity:0}}
+.call-loader{position:absolute;z-index:40;right:18px;bottom:96px;padding:6px 8px;background:rgba(8,16,24,.92);border:1px solid #63d5dc;color:#63d5dc;font:800 10px "Barlow Condensed";letter-spacing:.08em;cursor:pointer}
+.call-loader input{position:absolute;width:1px;height:1px;opacity:0}
+
+.start-screen{position:absolute;z-index:200;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(28,75,99,.72),rgba(3,7,11,.98) 68%)}
+.start-screen.hidden{display:none}
+.start-card{width:min(480px,calc(100% - 32px));text-align:center;padding:52px 38px;border:1px solid rgba(99,213,220,.55);background:rgba(5,12,20,.88);box-shadow:0 24px 70px rgba(0,0,0,.72)}
+.start-brand{font:800 48px "Barlow Condensed";letter-spacing:.05em}.start-brand span{color:#63d5dc;margin-left:8px}
+.start-card p{margin:18px 0 6px;color:#b9c3c9;font-size:9px;letter-spacing:.22em}.start-card h1{margin:0 0 28px;font:800 34px "Barlow Condensed";text-transform:uppercase}
+#startButton{border:2px solid #63d5dc;background:#63d5dc;color:#071018;padding:12px 34px;font:800 20px "Barlow Condensed";letter-spacing:.08em;cursor:pointer}
+#startButton:hover{background:#a3edf1}
+.pitcher-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 22px}
+.pitcher-choices button{display:grid;grid-template-columns:42px 1fr;text-align:left;align-items:center;min-height:58px;border:1px solid rgba(255,255,255,.28);background:rgba(8,16,24,.92);color:white;padding:6px 10px;cursor:pointer;font-family:"Barlow Condensed"}
+.pitcher-choices button b{grid-row:1/3;font-size:24px;color:#63d5dc}.pitcher-choices button span{font-size:17px;font-weight:800}.pitcher-choices button small{color:#aeb7bd;font-size:9px}
+.pitcher-choices button.selected{border:2px solid #63d5dc;background:rgba(30,76,96,.78)}
+
+.duel-hud{height:68px!important;grid-template-columns:96px 72px 96px 1fr!important}
+.duel-score span,.at-bat span{font-size:10px!important}
+.duel-score b,.at-bat b{font-size:34px!important}
+.count{font-size:18px!important}.count b{font-size:30px!important}
+#contactMessage.show-message{animation-duration:2.4s}

@@ -1,0 +1,1182 @@
+const viewport=document.getElementById('viewport');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x08111b);
+scene.fog=new THREE.FogExp2(0x08111b,.006);
+
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
+camera.position.set(0,2.15,23.5);
+camera.lookAt(0,1.45,-13);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.08;
+viewport.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xbfdfff,0x28321b,1.35));
+const sun=new THREE.DirectionalLight(0xfff4dc,2.3);
+sun.position.set(-18,28,12);sun.castShadow=true;scene.add(sun);
+
+const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.05});
+
+const field=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x315d35));
+field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.add(field);
+
+const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),mat(0x9b704f));
+infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);scene.add(infield);
+
+[{x:15.5,z:0},{x:0,z:-18},{x:-15.5,z:0}].forEach(p=>{
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.15,.08,1.15),mat(0xf1eee2,.55));
+  base.position.set(p.x,.06,p.z);base.rotation.y=Math.PI/4;scene.add(base);
+});
+
+// MLB home plate: a 17-inch-wide front with tapered shoulders and a rear point.
+const plateShape=new THREE.Shape();
+plateShape.moveTo(-1.05,0);
+plateShape.lineTo(1.05,0);
+plateShape.lineTo(1.05,-.72);
+plateShape.lineTo(0,-1.55);
+plateShape.lineTo(-1.05,-.72);
+plateShape.closePath();
+const plateGeometry=new THREE.ShapeGeometry(plateShape);
+plateGeometry.rotateX(-Math.PI/2);
+const plate=new THREE.Mesh(plateGeometry,mat(0xf2f0df,.35));
+plate.position.set(0,.075,17.95);
+plate.receiveShadow=true;
+scene.add(plate);
+
+const stand=new THREE.Mesh(new THREE.BoxGeometry(110,18,18),mat(0x20252c,.7));
+stand.position.set(0,8,-42);scene.add(stand);
+for(let r=0;r<7;r++){
+  const tier=new THREE.Mesh(new THREE.BoxGeometry(112,2+r*.15,3),mat(r%2?0x29323b:0x343e49));
+  tier.position.set(0,2+r*2,-34-r*.9);scene.add(tier);
+  for(let c=0;c<85;c++){
+    const fan=new THREE.Mesh(new THREE.BoxGeometry(.22,.32,.16),mat([0x6e8ba3,0xc2ad91,0x3e5268,0xb96c55][(c+r)%4]));
+    fan.position.set(-54+c*1.28,3+r*1.85,-33-r*.9);scene.add(fan);
+  }
+}
+const wall=new THREE.Mesh(new THREE.BoxGeometry(110,1.2,.8),mat(0x153f61));
+wall.position.set(0,2.1,-30.2);scene.add(wall);
+
+const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.2,7.2,1.15,48),mat(0x9b704f));
+mound.position.set(0,.575,-13.2);scene.add(mound);
+const moundTop=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,.08,32),mat(0x92704d));
+moundTop.position.set(0,1.18,-13.2);scene.add(moundTop);
+
+[-42,42].forEach(x=>{
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,22,12),mat(0x7f8a91,.35));
+  pole.position.set(x,11,-31);scene.add(pole);
+  for(let i=0;i<12;i++){
+    const bulb=new THREE.Mesh(new THREE.BoxGeometry(.55,.32,.18),new THREE.MeshBasicMaterial({color:0xfff1b8}));
+    bulb.position.set(x+(i%4-1.5)*.7,21+Math.floor(i/4)*.45,-30.6);scene.add(bulb);
+  }
+});
+
+function person(uniform=0xdddeda,skin=0x916149){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,2.2,12),mat(uniform));body.position.y=2.25;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(skin));head.position.y=3.65;g.add(head);
+  [-.13,.13].forEach(x=>{
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+    eye.position.set(x,3.68,.34);g.add(eye);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshBasicMaterial({color:0x111111}));
+    pupil.position.set(x,3.68,.375);g.add(pupil);
+  });
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x24160e));
+  hair.position.set(0,3.72,0);g.add(hair);
+  [-.34,.34].forEach(x=>{
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,1.7,10),mat(0xe8e5dc));
+    leg.position.set(x,.85,0);
+    leg.userData.personLeg=x>0?'right':'left';
+    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,1.45,10),mat(0xe8e5dc));
+    calf.position.set(0,-1.55,0);
+    leg.add(calf);
+    g.add(leg);
+  });
+  [-.7,.7].forEach(x=>{
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,1.65,10),mat(skin));
+    arm.position.set(x,2.35,0);
+    arm.rotation.z=x>0?-0.35:0.35;
+    // The model faces the camera. From the camera/batter view, anatomical
+    // right is on screen-left (negative world X) and anatomical left is on
+    // screen-right (positive world X).
+    arm.userData.personArm=x>0?'left':'right';
+    g.add(arm);
+  });
+  return g;
+}
+
+const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
+// Build a compact, balanced batting stance rather than a standing/rigid pose.
+const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
+// A compact baseball stance: the batter is viewed from behind the plate and
+// the body/legs settle slightly lower before the rotational swing.
+batter.children.forEach(child=>{
+  if(child.geometry?.type==='CylinderGeometry'){
+    child.position.z=-.08;
+  }
+});
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0xc79a32));
+helmet.position.set(0,3.48,0);batter.add(helmet);
+const batLength=6.2;
+const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
+bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
+const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
+bat.updateMatrix();
+const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
+bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
+bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
+bat.userData.basePosition=bat.position.clone();
+bat.userData.baseQuaternion=bat.quaternion.clone();
+
+// Plate-space guide.
+const plateArcPoints=[
+  new THREE.Vector3(-1.05,1.55,18.0),
+  new THREE.Vector3(0.0,1.18,18.0),
+  new THREE.Vector3(1.05,1.55,18.0)
+];
+const plateArc=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(plateArcPoints),
+  new THREE.LineBasicMaterial({color:0xd7aa5c,transparent:true,opacity:.65})
+);
+scene.add(plateArc);
+
+// Store stance values so pitch/windup and swing poses can animate cleanly.
+batter.userData.basePosition=batter.position.clone();
+batter.userData.baseRotation=batter.rotation.clone();
+const batterLegs=batter.children.filter(child=>child.geometry?.type==='CylinderGeometry');
+const batterArms=batterLegs.length ? [] : [];
+
+const pitcherWindup={
+  baseRotation:pitcher.rotation.clone(),
+  basePosition:pitcher.position.clone()
+};
+const catcher=person(0x26394b);catcher.position.set(.1,0,19.2);catcher.scale.setScalar(.72);catcher.visible=false;
+
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),mat(0xf7f5e8,.25));
+ball.castShadow=true;scene.add(ball);
+
+for(let i=-2;i<=2;i++){
+  const seamCurve=new THREE.EllipseCurve(0,0,.105,.105,0,Math.PI*2,false,0);
+  const seamPoints=seamCurve.getPoints(32).map(p=>new THREE.Vector3(p.x,p.y,i*.018));
+  const seam=new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(seamPoints),
+    new THREE.LineBasicMaterial({color:0xc62828})
+  );
+  seam.rotation.x=Math.PI*.5+i*.10;
+  ball.add(seam);
+}
+
+const hitBall=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(0xf8f6ed,.22));
+hitBall.visible=false;scene.add(hitBall);
+for(let i=-1;i<=1;i++){
+  const seamCurve=new THREE.EllipseCurve(0,0,.132,.132,0,Math.PI*2,false,0);
+  const seamPoints=seamCurve.getPoints(28).map(p=>new THREE.Vector3(p.x,p.y,i*.018));
+  const seam=new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(seamPoints),
+    new THREE.LineBasicMaterial({color:0xc62828})
+  );
+  seam.rotation.x=Math.PI*.5+i*.12;
+  hitBall.add(seam);
+}
+
+const hitTrailGeometry=new THREE.BufferGeometry();
+const hitTrailPositions=new Float32Array(12*3);
+hitTrailGeometry.setAttribute('position',new THREE.BufferAttribute(hitTrailPositions,3));
+const hitTrail=new THREE.Line(hitTrailGeometry,new THREE.LineBasicMaterial({
+  color:0xffffff,
+  transparent:true,
+  opacity:.35
+}));
+hitTrail.visible=false;
+scene.add(hitTrail);
+
+const foulLines=[
+  [new THREE.Vector3(-.15,.04,18),new THREE.Vector3(-35,.04,-30)],
+  [new THREE.Vector3(.15,.04,18),new THREE.Vector3(35,.04,-30)]
+];
+foulLines.forEach(points=>{
+  scene.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({color:0xf3e8a6})
+  ));
+});
+
+const zonePoints=[new THREE.Vector3(-.72,1.12,18.43),new THREE.Vector3(.72,1.12,18.43),new THREE.Vector3(.72,2.52,18.43),new THREE.Vector3(-.72,2.52,18.43)];
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xf2fff5,transparent:true,opacity:.62})));
+
+function batterBoxLine(from,to){
+  const geometry=new THREE.BufferGeometry().setFromPoints([from,to]);
+  scene.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95})));
+}
+// Original chalk batter-box outlines around the plate-side batter position.
+batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-5.9,.03,21.8));
+batterBoxLine(new THREE.Vector3(-2.7,.03,15.7),new THREE.Vector3(-2.7,.03,21.8));
+batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-2.7,.03,15.7));
+batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8));
+
+const pitchers={
+  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP']},
+  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER']},
+  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER']},
+  clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER']}
+};
+
+function applyPitcherAppearance(){
+  const p=pitchers[current];
+  pitcher.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>pitcher.remove(child));
+  const body=pitcher.children.find(child=>child.geometry?.type==='CylinderGeometry'&&child.position.y===2.25);
+  const hair=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y>3.7);
+  const head=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
+  const jerseyColors={randy:0x0b5d73,skenes:0xf0c330,chapman:0x1a2b50,clemens:0x17365d};
+  const hairColors={randy:0x33251d,skenes:0xc9a36a,chapman:0x241a16,clemens:0x8a3d24};
+  const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
+  if(body)body.material.color.setHex(jerseyColors[current]);
+  if(head)head.material.color.setHex(skinColors[current]);
+  pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.material.color.setHex(skinColors[current]));
+  if(hair){
+    hair.material.color.setHex(hairColors[current]);
+    hair.scale.set(1,1,1);
+  }
+
+  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
+  pitcher.scale.set(scales[current],scales[current],scales[current]);
+  const addAccent=(geometry,material,x,y,z)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    mesh.userData.pitcherAppearance=true;
+    pitcher.add(mesh);
+    return mesh;
+  };
+  if(current==='randy'){
+    [-.34,.34].forEach(x=>{
+      const lock=addAccent(new THREE.CapsuleGeometry(.09,.55,4,8),mat(hairColors.randy),x,3.28,-.02);
+      lock.rotation.z=x>0?-0.12:.12;
+    });
+  }else if(current==='skenes'){
+    if(hair){hair.scale.set(1.02,.72,1.02);}
+  }else if(current==='chapman'){
+    addAccent(new THREE.SphereGeometry(.16,12,8),mat(hairColors.chapman),0,3.42,.34).scale.set(1.15,.28,.18);
+  }else if(current==='clemens'){
+    addAccent(new THREE.SphereGeometry(.16,12,8),mat(hairColors.clemens),0,3.42,.34).scale.set(1.15,.22,.18);
+  }
+}
+let current='randy',active=false,startTime=0,duration=1450,pitchLocation={x:.05,y:1.1};
+let swingUntil=0,pitchTimeout,pitchSfxTimeout,hitUntil=0,hitStart=0;
+let ballsCount=0,strikesCount=0,outsCount=0,hitsCount=0;
+let hitPhysics=null;
+let pitchResultLocked=false;
+let nextPitchToken=0;
+let pitchKind='4-SEAM FASTBALL';
+let pitchReadoutVelocity=97;
+let batterScore=0;
+let pitcherScore=0;
+let atBatNumber=1;
+let pendingOutcomeCall=null;
+let pendingScore=null;
+let pendingHitResult=null;
+let gameStarted=false;
+let lastBallSpinNow=0;
+applyPitcherAppearance();
+
+let audioContext=null;
+let masterGain=null;
+let crowdSource=null;
+let soundMuted=false;
+let hitSampleBuffer=null;
+let catchSampleBuffer=null;
+let sampleLoading=false;
+const umpireCallBuffers=new Map();
+let organStarted=false;
+let organTimer=null;
+let organGain=null;
+let startMusicStarted=false;
+let startMusicTimer=null;
+
+function startScreenMusic(){
+  const audio=ensureAudio();
+  if(!audio || startMusicStarted)return;
+  startMusicStarted=true;
+  const melody=[392,493.88,587.33,493.88,440,523.25,659.25,587.33];
+  let index=0;
+  const playPhrase=()=>{
+    if(soundMuted || gameStarted)return;
+    const now=audio.currentTime;
+    [0,melody[index%melody.length],melody[index%melody.length]*1.5].forEach((frequency,i)=>{
+      if(!frequency)return;
+      const oscillator=audio.createOscillator();
+      const gain=audio.createGain();
+      oscillator.type=i===0?'triangle':'square';
+      oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(i===0?.055:.026,now+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.18);
+      oscillator.connect(gain).connect(masterGain);
+      oscillator.start(now);
+      oscillator.stop(now+.2);
+    });
+    index++;
+  };
+  playPhrase();
+  startMusicTimer=setInterval(playPhrase,230);
+}
+
+function startOrgan(){
+  const audio=ensureAudio();
+  if(!audio || organStarted)return;
+  organStarted=true;
+  organGain=audio.createGain();
+  organGain.gain.value=.055;
+  organGain.connect(masterGain);
+  const chords=[[196,246.94,293.66,392],[174.61,220,261.63,349.23],[146.83,196,246.94,329.63],[174.61,220,261.63,349.23]];
+  let chordIndex=0;
+  const playChord=()=>{
+    if(soundMuted)return;
+    const now=audio.currentTime;
+    const closeCount=(ballsCount>=3||strikesCount>=2);
+    organGain.gain.setTargetAtTime(closeCount?.11:.055,audio.currentTime,.08);
+    chords[chordIndex%chords.length].forEach((frequency,i)=>{
+      const oscillator=audio.createOscillator();
+      const gain=audio.createGain();
+      oscillator.type=i===3?'triangle':'sawtooth';
+      oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(closeCount?.035/(i+1):.024/(i+1),now+.035);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.72);
+      oscillator.connect(gain).connect(organGain);
+      oscillator.start(now);
+      oscillator.stop(now+.76);
+    });
+    chordIndex++;
+  };
+  playChord();
+  organTimer=setInterval(playChord,620);
+}
+
+async function loadAudioSample(url){
+  const audio=audioContext;
+  if(!audio)return null;
+  const response=await fetch(url);
+  if(!response.ok)throw new Error(`Unable to load ${url}: ${response.status}`);
+  return audio.decodeAudioData(await response.arrayBuffer());
+}
+
+async function loadImpactSamples(){
+  if(sampleLoading || (hitSampleBuffer && catchSampleBuffer))return;
+  sampleLoading=true;
+  try{
+    [hitSampleBuffer,catchSampleBuffer]=await Promise.all([
+      loadAudioSample('./assets/audio/baseball-hit-impact-oncontact.mp3'),
+      loadAudioSample('./assets/audio/baseball-catch-oncontact.mp3')
+    ]);
+  }catch(error){
+    console.error('Unable to load baseball impact samples',error);
+  }finally{
+    sampleLoading=false;
+  }
+}
+
+function playImpactSample(buffer, duration=.9, volume=1.8){
+  const audio=ensureAudio();
+  if(!audio || !buffer)return;
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  const trimGain=audio.createGain();
+  trimGain.gain.value=volume;
+  source.connect(trimGain).connect(masterGain);
+  source.start(0,0,Math.min(duration,buffer.duration));
+}
+
+function ensureAudio(){
+  if(!audioContext){
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)return null;
+    audioContext=new AudioContextClass();
+    masterGain=audioContext.createGain();
+    masterGain.gain.value=soundMuted?0:1.15;
+    const impactLimiter=audioContext.createDynamicsCompressor();
+    impactLimiter.threshold.value=-14;
+    impactLimiter.knee.value=8;
+    impactLimiter.ratio.value=12;
+    impactLimiter.attack.value=.001;
+    impactLimiter.release.value=.16;
+    masterGain.connect(impactLimiter).connect(audioContext.destination);
+    startCrowdAmbience();
+    startOrgan();
+    loadImpactSamples();
+    loadUmpireCalls();
+  }
+  if(audioContext.state==='suspended')audioContext.resume();
+  return audioContext;
+}
+
+function startCrowdAmbience(){
+  if(!audioContext || crowdSource)return;
+  const seconds=3;
+  const length=audioContext.sampleRate*seconds;
+  const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  let smoothed=0;
+  for(let i=0;i<length;i++){
+    smoothed=(smoothed+(Math.random()*2-1)*.035)/1.035;
+    data[i]=smoothed*3;
+  }
+  crowdSource=audioContext.createBufferSource();
+  crowdSource.buffer=buffer;
+  crowdSource.loop=true;
+  const filter=audioContext.createBiquadFilter();
+  filter.type='lowpass';
+  filter.frequency.value=1400;
+  const crowdGain=audioContext.createGain();
+  crowdGain.gain.value=.018;
+  crowdSource.connect(filter).connect(crowdGain).connect(masterGain);
+  crowdSource.start();
+}
+
+function noise(duration=.1,volume=.08,frequency=1800){
+  const audio=ensureAudio();
+  if(!audio)return;
+  const length=Math.ceil(audio.sampleRate*duration);
+  const buffer=audio.createBuffer(1,length,audio.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  const filter=audio.createBiquadFilter();
+  filter.type='bandpass';
+  filter.frequency.value=frequency;
+  const gain=audio.createGain();
+  gain.gain.setValueAtTime(volume,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  source.connect(filter).connect(gain).connect(masterGain);
+  source.start();
+}
+
+function tone(frequency,duration=.12,volume=.07,type='sine',delay=0){
+  const audio=ensureAudio();
+  if(!audio)return;
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
+  const start=audio.currentTime+delay;
+  oscillator.type=type;
+  oscillator.frequency.setValueAtTime(frequency,start);
+  gain.gain.setValueAtTime(volume,start);
+  gain.gain.exponentialRampToValueAtTime(.001,start+duration);
+  oscillator.connect(gain).connect(masterGain);
+  oscillator.start(start);
+  oscillator.stop(start+duration);
+}
+
+const umpireCallFiles={
+  strike:'./assets/audio/umpire-strike.mp3',
+  ball:'./assets/audio/umpire-ball.mp3',
+  strike3:'./assets/audio/umpire-strike-3.mp3',
+  strikeout:'./assets/audio/umpire-strikeout.mp3',
+  walk:'./assets/audio/umpire-walk.mp3'
+};
+
+async function loadUmpireCalls(){
+  await Promise.all(Object.entries(umpireCallFiles).map(async([name,url])=>{
+    try{umpireCallBuffers.set(name,await loadAudioSample(url));}
+    catch(error){/* Call recording is optional until licensed assets are supplied. */}
+  }));
+}
+
+async function loadLocalUmpireCalls(files){
+  const audio=ensureAudio();
+  if(!audio)return;
+  for(const file of files){
+    const name=file.name.toLowerCase();
+    let call=null;
+    if(name.includes('strikeout'))call='strikeout';
+    else if(name.includes('strike')&&name.includes('3'))call='strike3';
+    else if(name.includes('strike'))call='strike';
+    else if(name.includes('walk'))call='walk';
+    else if(name.includes('ball'))call='ball';
+    if(!call)continue;
+    const buffer=await audio.decodeAudioData(await file.arrayBuffer());
+    umpireCallBuffers.set(call,buffer);
+  }
+}
+
+function umpireSay(call){
+  const aliases={
+    'Strike!':'strike','Strike':'strike','Strike 3!':'strike3','Strike 3':'strike3',
+    'Strikeout!':'strikeout','Strikeout':'strikeout','Ball!':'ball','Ball':'ball','Walk':'walk'
+  };
+  const buffer=umpireCallBuffers.get(aliases[call]||call);
+  if(!buffer)return;
+  playImpactSample(buffer,Math.min(buffer.duration,3),3);
+}
+
+function transient(duration=.08,volume=.1,filterType='highpass',frequency=2500,delay=0){
+  const audio=ensureAudio();
+  if(!audio)return;
+  const length=Math.ceil(audio.sampleRate*(duration+delay));
+  const buffer=audio.createBuffer(1,length,audio.sampleRate);
+  const data=buffer.getChannelData(0);
+  let previous=0;
+  for(let i=0;i<length;i++){
+    const random=Math.random()*2-1;
+    previous=previous*.70+random*.30;
+    const t=i/audio.sampleRate;
+    const attack=Math.min(1,t/(1/audio.sampleRate*2));
+    const envelope=Math.exp(-t*55)*attack;
+    data[i]=(random*.82+previous*.18)*envelope;
+  }
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  const filter=audio.createBiquadFilter();
+  filter.type=filterType;
+  filter.frequency.value=frequency;
+  if(filterType==='bandpass')filter.Q.value=.7;
+  const gain=audio.createGain();
+  const start=audio.currentTime+delay;
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+.001);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  source.connect(filter).connect(gain).connect(masterGain);
+  source.start(start);
+  source.stop(start+duration+.02);
+}
+
+function organicImpact(duration,volume,lowFrequency=900,delay=0){
+  const audio=ensureAudio();
+  if(!audio)return;
+  const length=Math.ceil(audio.sampleRate*(duration+delay));
+  const buffer=audio.createBuffer(1,length,audio.sampleRate);
+  const data=buffer.getChannelData(0);
+  let brown=0;
+  for(let i=0;i<length;i++){
+    const white=Math.random()*2-1;
+    brown=(brown+(.018*white))/(1.018);
+    const t=i/audio.sampleRate;
+    const envelope=Math.exp(-t*32);
+    data[i]=(white*.72+brown*.48)*envelope;
+  }
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  const highpass=audio.createBiquadFilter();
+  highpass.type='highpass';
+  highpass.frequency.value=18;
+  const lowpass=audio.createBiquadFilter();
+  lowpass.type='lowpass';
+  lowpass.frequency.value=lowFrequency;
+  lowpass.Q.value=.55;
+  const gain=audio.createGain();
+  const start=audio.currentTime+delay;
+  gain.gain.setValueAtTime(volume,start);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  source.connect(highpass).connect(lowpass).connect(gain).connect(masterGain);
+  source.start(start);
+  source.stop(start+duration+.02);
+}
+
+function playPitchSound(kind){
+  const offspeed=kind==='CHANGEUP'||kind==='SPLINKER'||kind==='SPLITTER';
+  noise(kind==='SLIDER'?.34:.28,.045,offspeed?950:2400);
+  tone(offspeed?170:230,.18,.035,'triangle');
+}
+
+function playSwingSound(){
+  noise(.09,.11,1500);
+  tone(520,.08,.025,'triangle');
+}
+
+function playMissSound(){
+  tone(220,.11,.055,'square');
+  tone(150,.14,.04,'square',.09);
+}
+
+function playHitSound(contactQuality=.75){
+  if(!hitSampleBuffer){
+    loadImpactSamples();
+    return;
+  }
+  playImpactSample(hitSampleBuffer,.80,3.5);
+}
+
+function playCatchSound(){
+  playImpactSample(catchSampleBuffer,.55,2.15);
+}
+
+function playCrowdCheer(){
+  noise(1.1,.085,850);
+  tone(330,.65,.018,'sine');
+  tone(440,.85,.014,'sine',.12);
+}
+
+function playCallSound(type){
+  if(type==='strike'){
+    organicImpact(.09,.16,95);
+    organicImpact(.09,.11,95,.12);
+    sayStrikeCall();
+  }else{
+    organicImpact(.16,.12,65);
+    umpireSay('Ball!');
+  }
+}
+
+function sayStrikeCall(){
+  umpireSay(strikesCount>=3?'Strike 3!':'Strike!');
+}
+
+function launchHit(contactQuality,outcome){
+  const exitVelocityMps=32+contactQuality*18;
+  let launchAngleDeg;
+  let speedScale=1;
+  if(outcome==='Home Run'){
+    launchAngleDeg=26+Math.random()*8;
+  }else if(outcome==='Triple'||outcome==='Double'){
+    launchAngleDeg=18+Math.random()*14;
+  }else if(outcome==='Single'){
+    launchAngleDeg=10+Math.random()*16;
+  }else if(outcome==='Pop Up'){
+    launchAngleDeg=48+Math.random()*12;
+    speedScale=.78;
+  }else{
+    launchAngleDeg=3+Math.random()*5;
+    speedScale=.72;
+  }
+  const sprayDeg=(pitchLocation.x/0.48)*18+(Math.random()*2-1)*12;
+  const angle=THREE.MathUtils.degToRad(sprayDeg);
+  const launch=THREE.MathUtils.degToRad(launchAngleDeg);
+  const speed=(exitVelocityMps*1.22)*.68*speedScale;
+  hitPhysics={
+    origin:new THREE.Vector3(-.15,1.35,17.9),
+    velocity:new THREE.Vector3(Math.sin(angle)*speed*Math.cos(launch),speed*Math.sin(launch),-Math.cos(angle)*speed*Math.cos(launch)),
+    start:performance.now(),
+    previous:performance.now()
+  };
+  hitBall.position.copy(hitPhysics.origin);
+  hitBall.scale.setScalar(3.2);
+  hitBall.visible=true;
+  hitTrail.visible=true;
+  hitBall.userData.homeRunCalled=false;
+}
+
+function showPitchReadout(){
+  const readout=document.getElementById('pitchReadout');
+  if(!readout)return;
+  const landing=getPitchLanding();
+  const projected=landing.clone().project(camera);
+  const left=(projected.x*.5+.5)*innerWidth;
+  const top=(-projected.y*.5+.5)*innerHeight;
+  readout.textContent=pitchReadoutVelocity+' MPH';
+  readout.style.left=Math.min(innerWidth-70,left+14)+'px';
+  readout.style.top=Math.max(8,top-18)+'px';
+  readout.className='pitch-readout';
+  void readout.offsetWidth;
+  readout.classList.add('show');
+  window.setTimeout(()=>readout.classList.remove('show'),1400);
+}
+
+function getPitchMotion(kind,progress){
+  const isSlider=kind==='SLIDER';
+  const isOffspeed=kind==='CHANGEUP'||kind==='SPLINKER'||kind==='SPLITTER';
+  const handedDirection=pitchers[current].hand==='L'?-1:1;
+  const movementOnset=isSlider||isOffspeed?THREE.MathUtils.smoothstep(progress,.28,1):progress;
+  const breakAmount=isSlider?1.05:isOffspeed?.55:.16;
+  const breakCurve=Math.pow(movementOnset,2)*breakAmount*(pitchLocation.x>=0?1:-1);
+  const drop=isOffspeed?.72:isSlider?-0.28:0;
+  const offspeedTail=isOffspeed?Math.sin(progress*Math.PI)*.22*(pitchLocation.x>=0?-1:1)*handedDirection:0;
+  const sliderLate=isSlider?Math.sin(progress*Math.PI*1.15)*.28*(pitchLocation.x>=0?-1:1)*handedDirection:0;
+  return {breakCurve,drop,tail:offspeedTail+sliderLate};
+}
+
+function getPitchLanding(){
+  const motion=getPitchMotion(pitchKind,1);
+  return new THREE.Vector3(
+    pitchLocation.x+motion.breakCurve+motion.tail,
+    pitchLocation.y-motion.drop,
+    18.44
+  );
+}
+
+function isPitchInZone(){
+  const landing=getPitchLanding();
+  return landing.x>=-.72&&landing.x<=.72&&landing.y>=1.12&&landing.y<=2.52;
+}
+
+const $=id=>document.getElementById(id);
+const pci=$('pci');
+let pciX=innerWidth*.5,pciY=innerHeight*.49;
+const pciRaycaster=new THREE.Raycaster();
+const pciPlane=new THREE.Plane(new THREE.Vector3(0,0,1),-18.44);
+
+function getPCIWorldTarget(){
+  const ndcX=(pciX/innerWidth)*2-1;
+  const ndcY=-(pciY/innerHeight)*2+1;
+  pciRaycaster.setFromCamera(new THREE.Vector2(ndcX,ndcY),camera);
+  const target=new THREE.Vector3();
+  return pciRaycaster.ray.intersectPlane(pciPlane,target) ? target : null;
+}
+
+function updatePCI(e){
+  const rect=renderer.domElement.getBoundingClientRect();
+  pciX=Math.max(rect.left+45,Math.min(rect.right-45,e.clientX));
+  pciY=Math.max(rect.top+55,Math.min(rect.bottom-55,e.clientY));
+  pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';
+}
+renderer.domElement.addEventListener('pointermove',updatePCI);
+
+function pitch(){
+  if(!gameStarted || active)return;
+  ensureAudio();
+  pitchResultLocked=false;
+  active=true;
+  const p=pitchers[current];
+  duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.72;
+  let targetX=(Math.random()*2-1)*.48;
+  let targetY=1.12+Math.random()*1.40;
+  const mustThrowStrike=ballsCount>=3||strikesCount>=2;
+  if(mustThrowStrike&&Math.random()<.78){
+    targetX=(Math.random()*2-1)*.58;
+    targetY=1.22+Math.random()*1.18;
+  }
+  pitchLocation={x:targetX,y:targetY};
+  pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
+  $('pitchType').textContent=pitchKind;
+  const displayedVelocity=p.velo+Math.round(Math.random()*3-1);
+  pitchReadoutVelocity=displayedVelocity;
+  $('pitchVelocity').textContent=displayedVelocity+' MPH';
+  const windupDelay=570+Math.random()*180;
+  startTime=performance.now()+windupDelay;
+  ball.visible=false;
+  clearTimeout(pitchTimeout);
+  clearTimeout(pitchSfxTimeout);
+  pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),windupDelay);
+  pitchTimeout=setTimeout(()=>{
+    if(!active || pitchResultLocked)return;
+    pitchResultLocked=true;
+    const inZone=isPitchInZone();
+    // The visual pitch reaches the plate at this exact timer boundary.
+    // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
+    playCatchSound();
+    showPitchReadout();
+    if(inZone){
+      strikesCount++;
+      playCallSound('strike');
+      if(strikesCount>=3){
+        outsCount++;
+        announceResult('Strikeout');
+        finishAtBat({pitcherPoints:1,delay:3600});
+      }else{
+        message('STRIKE!');
+        updateCount();
+        scheduleNextPitch(4400);
+      }
+    }else{
+      ballsCount++;
+      if(ballsCount>=4){
+        announceResult('Walk');
+        finishAtBat({batterPoints:1,delay:3600});
+      }else{
+        playCallSound('ball');
+        message('BALL');
+        updateCount();
+        scheduleNextPitch(4400);
+      }
+    }
+    active=false;ball.visible=false;
+  },windupDelay+duration+55);
+}
+
+function message(text){
+  const el=$('contactMessage');el.textContent=text;el.className='';void el.offsetWidth;el.classList.add('show-message');
+}
+
+function swing(){
+  if(!gameStarted)return;
+  ensureAudio();
+  if(!active){pitch();return;}
+  const now=performance.now();if(now<startTime)return;
+  if(pitchResultLocked)return;
+  const p=(now-startTime)/duration;
+  pitchResultLocked=true;
+  clearTimeout(pitchTimeout);swingUntil=now+1050;
+  batter.userData.swingStart=now;
+  batter.userData.swingRecoverStart=0;
+  const pciTarget=getPCIWorldTarget();
+  batter.userData.swingTarget=pciTarget ? pciTarget.clone() : ball.position.clone();
+  if(pciTarget && pciTarget.distanceTo(ball.position)<1.15){
+    batter.userData.swingTarget=ball.position.clone();
+  }
+  const timingError=Math.abs(p-.92);
+  if(p<.78){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);return;}
+  if(p>1.06){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);return;}
+
+  const inZone=isPitchInZone();
+  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=2?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);return;}
+
+  const ballScreen=new THREE.Vector3();
+  ball.getWorldPosition(ballScreen).project(camera);
+  const ballScreenX=(ballScreen.x*.5+.5)*innerWidth;
+  const ballScreenY=(-ballScreen.y*.5+.5)*innerHeight;
+  const pciError=Math.hypot(pciX-ballScreenX,pciY-ballScreenY)/Math.max(70,Math.min(innerWidth,innerHeight)*.13);
+  if(timingError>.08 || pciError>.42){
+    strikesCount++;
+    sayStrikeCall();
+    playMissSound();
+    playCatchSound();
+    message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
+    active=false;ball.visible=false;updateCount();
+    if(strikesCount>=3){outsCount++;announceResult('Strikeout');finishAtBat({pitcherPoints:1,delay:5000});}else scheduleNextPitch(4400);
+    return;
+  }
+
+  hitsCount++;
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.05-timingError*3.2,.08,1);
+  playHitSound(contactQuality);
+  active=false;
+  ball.visible=false;
+  let outcome;
+  let batterPoints;
+  let pitcherPoints=0;
+  const difficultContact=contactQuality>.82?-.12:Math.random()<.72?-0.24:-0.14;
+  const adjustedQuality=THREE.MathUtils.clamp(contactQuality+difficultContact,0,1);
+  if(adjustedQuality>.97&&launchHitResultWillClearFence(contactQuality)){outcome='Home Run';batterPoints=4;}
+  else if(adjustedQuality>.88){outcome=Math.random()<.08?'Triple':'Double';batterPoints=outcome==='Triple'?3:2;}
+  else if(adjustedQuality>.62){outcome='Single';batterPoints=1;}
+  else if(Math.random()<.55){outcome='Pop Up';batterPoints=0;pitcherPoints=1;}
+  else{outcome='Ground Out';batterPoints=0;pitcherPoints=1;}
+  hitBall.userData.foul=false;
+  pendingOutcomeCall=outcome;
+  pendingHitResult={outcome,batterPoints,pitcherPoints};
+  hitStart=now;hitUntil=now+1700;
+  launchHit(contactQuality,outcome);
+  updateCount();
+}
+
+function launchHitResultWillClearFence(contactQuality){
+  return contactQuality>.96&&Math.random()<.09;
+}
+
+function scheduleNextPitch(delay){
+  const token=++nextPitchToken;
+  setTimeout(()=>{
+    if(token===nextPitchToken)pitch();
+  },delay);
+}
+
+function announceResult(text){
+  message(text.toUpperCase());
+  if(pendingScore){
+    batterScore+=pendingScore.batterPoints;
+    pitcherScore+=pendingScore.pitcherPoints;
+    pendingScore=null;
+    updateDuelScore();
+  }
+}
+
+function updateDuelScore(){
+  if(document.getElementById('batterScore'))$('batterScore').textContent=batterScore;
+  if(document.getElementById('pitcherScore'))$('pitcherScore').textContent=pitcherScore;
+  if(document.getElementById('atBatNumber'))$('atBatNumber').textContent=atBatNumber;
+}
+
+function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
+  atBatNumber++;
+  ballsCount=0;
+  strikesCount=0;
+  updateCount();
+  pendingScore={batterPoints,pitcherPoints};
+  active=false;
+  scheduleNextPitch(delay);
+}
+
+function updateCount(){
+  $('outs').textContent=outsCount;
+  if($('countText'))$('countText').textContent=`${ballsCount}-${strikesCount}`;
+  if(organGain&&audioContext){
+    const closeCount=ballsCount>=3||strikesCount>=2||(ballsCount===2&&strikesCount===2);
+    organGain.gain.setTargetAtTime(closeCount?.11:.055,audioContext.currentTime,.08);
+  }
+}
+
+document.getElementById('swingButton').addEventListener('click',swing);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();swing();}});
+const soundToggle=document.getElementById('soundToggle');
+soundToggle.addEventListener('click',()=>{
+  ensureAudio();
+  soundMuted=!soundMuted;
+  if(masterGain){
+    masterGain.gain.setTargetAtTime(soundMuted?0:1.15,audioContext.currentTime,.025);
+  }
+  soundToggle.setAttribute('aria-pressed',String(soundMuted));
+  soundToggle.setAttribute('aria-label',soundMuted?'Unmute sound':'Mute sound');
+  soundToggle.textContent=soundMuted?'SOUND OFF':'SOUND ON';
+});
+// Default PCI to the center of the raised strike zone.
+pciX=innerWidth*.5;
+pciY=innerHeight*.49;
+if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';}
+
+function resize(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+window.addEventListener('resize',resize);
+
+function getPitcherThrowingHandPosition(){
+  const throwingSide=pitchers[current].hand==='L'?'left':'right';
+  const throwingArm=pitcher.children.find(child=>child.userData.personArm===throwingSide);
+  if(!throwingArm)return new THREE.Vector3(pitchers[current].hand==='L'?-.55:.55,pitcher.position.y+1.25,pitcher.position.z);
+  pitcher.updateMatrixWorld(true);
+  const hand=throwingArm.localToWorld(new THREE.Vector3(0,-.825,0));
+  return hand;
+}
+
+function animate(now){
+  requestAnimationFrame(animate);
+  const windDuration=720;
+  if(active&&now<startTime){
+    const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
+    // Knee lift, balance point, then a powerful forward drive and release.
+    if(windProgress<.48){
+      pitcher.rotation.x=-.95;
+      pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
+      pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
+      const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
+      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
+        leg.rotation.x=index===0?1.57*lift:.12*lift;
+        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
+        if(calf)calf.rotation.x=-1.57*lift;
+      });
+    }else{
+      const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
+      pitcher.rotation.x=-.95*(1-drive);
+      pitcher.rotation.z=-.58*(1-drive)+.18*drive;
+      pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
+      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
+        leg.rotation.x=THREE.MathUtils.lerp(index===0?1.57:0,0,drive);
+        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
+        if(calf)calf.rotation.x=THREE.MathUtils.lerp(-1.57,0,drive);
+      });
+    }
+  }else{
+    pitcher.rotation.z=0;
+    pitcher.rotation.x=0;
+    pitcher.position.copy(pitcherWindup.basePosition);
+    pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+      leg.rotation.set(0,0,0);
+      leg.children.forEach(child=>child.rotation.set(0,0,0));
+    });
+  }
+
+  const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
+  pitcherArms.forEach(arm=>{
+    arm.rotation.z=arm.userData.personArm==='right'?-0.35:0.35;
+  });
+  if(pitcherArms.length){
+    const delivery=active&&now>=startTime-windDuration&&now<startTime+duration*.18
+      ? THREE.MathUtils.clamp((now-(startTime-windDuration))/(windDuration+duration*.18),0,1)
+      : 0;
+    const releasePhase=active&&now>=startTime
+      ? THREE.MathUtils.clamp((now-startTime)/(duration*.18),0,1)
+      : 0;
+    const throwingSide=pitchers[current].hand==='L'?'left':'right';
+    const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
+    if(throwingArm){
+      if(releasePhase>0){
+        throwingArm.rotation.x=THREE.MathUtils.lerp(-1.95,.95,releasePhase);
+        throwingArm.rotation.z=THREE.MathUtils.lerp(.15,-.15,releasePhase);
+      }else if(delivery>0){
+        throwingArm.rotation.x=-1.95*(1-THREE.MathUtils.smoothstep(delivery,0,.55));
+      }
+    }
+    const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
+    if(gloveArm){
+      gloveArm.rotation.x=releasePhase>0?.35:-.18;
+    }
+  }
+
+  if(batter.userData.swingStart){
+    const swingDuration=900;
+    const elapsed=now-batter.userData.swingStart;
+    const swingProgress=elapsed/swingDuration;
+    if(swingProgress<=1){
+      const load=THREE.MathUtils.smoothstep(swingProgress,0,.18);
+      const stride=THREE.MathUtils.smoothstep(swingProgress,.12,.62);
+      const finish=THREE.MathUtils.smoothstep(swingProgress,.52,1);
+      batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
+      batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
+      batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
+      batter.position.x=batter.userData.basePosition.x+Math.sin(stride*Math.PI)*.18;
+      batter.updateMatrixWorld(true);
+      const downDirection=new THREE.Vector3(-.18,-.97,.12).normalize();
+      const levelDirection=new THREE.Vector3(.08,.98,.16).normalize();
+      const contactDirection=new THREE.Vector3(.22,.96,.08).normalize();
+      const followDirection=new THREE.Vector3(.82,.57,-.08).normalize();
+      const fullFollowDirection=new THREE.Vector3(-.72,.69,.12).normalize();
+      const downQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),downDirection);
+      const levelQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),levelDirection);
+      const contactQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),contactDirection);
+      const followQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),followDirection);
+      const fullFollowQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),fullFollowDirection);
+
+      if(swingProgress<.18){
+        bat.quaternion.copy(bat.userData.baseQuaternion).slerp(downQuaternion,THREE.MathUtils.smoothstep(swingProgress,0,.18));
+      }else if(swingProgress<.48){
+        bat.quaternion.copy(downQuaternion).slerp(levelQuaternion,THREE.MathUtils.smoothstep(swingProgress,.18,.48));
+      }else if(swingProgress<.58){
+        bat.quaternion.copy(levelQuaternion).slerp(contactQuaternion,THREE.MathUtils.smoothstep(swingProgress,.48,.58));
+      }else if(swingProgress<.78){
+        bat.quaternion.copy(contactQuaternion).slerp(followQuaternion,THREE.MathUtils.smoothstep(swingProgress,.58,.78));
+      }else{
+        bat.quaternion.copy(followQuaternion).slerp(fullFollowQuaternion,THREE.MathUtils.smoothstep(swingProgress,.78,1));
+      }
+      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+      bat.scale.y=1;
+      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+    }else if(elapsed<1120){
+      if(!batter.userData.swingRecoverStart){
+        batter.userData.swingRecoverStart=now;
+        batter.userData.swingFinishQuaternion=bat.quaternion.clone();
+        batter.userData.swingFinishPosition=batter.position.clone();
+        batter.userData.swingFinishRotation=batter.rotation.clone();
+      }
+      const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/200,0,1);
+      batter.position.lerpVectors(batter.userData.swingFinishPosition,batter.userData.basePosition,recover);
+      batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
+      batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,0,recover);
+      bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
+      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+    }else{
+      batter.userData.swingStart=0;
+      batter.userData.swingRecoverStart=0;
+      batter.rotation.copy(batter.userData.baseRotation);
+      batter.rotation.z=0;
+      batter.position.copy(batter.userData.basePosition);
+      bat.position.copy(bat.userData.basePosition);
+      bat.quaternion.copy(bat.userData.baseQuaternion);
+      bat.scale.y=1;
+    }
+  }
+  if(hitPhysics && hitBall.visible){
+    const dt=Math.min(.033,(now-hitPhysics.previous)/1000);
+    hitPhysics.previous=now;
+    hitPhysics.velocity.y-=9.81*dt;
+    const drag=.995;
+    hitPhysics.velocity.multiplyScalar(drag);
+    hitBall.position.addScaledVector(hitPhysics.velocity,dt);
+    hitBall.rotation.x+=dt*18;
+    hitBall.rotation.y+=dt*31;
+    hitBall.rotation.z+=dt*22;
+    const positions=hitTrail.geometry.attributes.position.array;
+    for(let i=11;i>0;i--){
+      positions[i*3]=positions[(i-1)*3];
+      positions[i*3+1]=positions[(i-1)*3+1];
+      positions[i*3+2]=positions[(i-1)*3+2];
+    }
+    positions[0]=hitBall.position.x;
+    positions[1]=hitBall.position.y;
+    positions[2]=hitBall.position.z;
+    hitTrail.geometry.attributes.position.needsUpdate=true;
+    hitTrail.position.set(0,0,0);
+    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='Home Run'&&hitBall.position.z<-30&&hitBall.position.y>1.2){
+      hitBall.userData.homeRunCalled=true;
+      finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
+      announceResult('Home Run');
+      pendingOutcomeCall=null;
+      pendingHitResult=null;
+    }
+    if(hitBall.position.y<=.12){
+      hitBall.position.y=.12;
+      if(hitPhysics.velocity.y<0){
+        hitPhysics.velocity.y=-hitPhysics.velocity.y*.28;
+        hitPhysics.velocity.x*=.72;
+        hitPhysics.velocity.z*=.72;
+      }
+      if(hitPhysics.velocity.length()<2.5){
+        if(pendingOutcomeCall&&pendingHitResult){
+          const foulBoundary=35*(18-hitBall.position.z)/48;
+          const isFoul=hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
+          if(isFoul){
+            announceResult('Foul');
+            if(strikesCount<2){strikesCount++;sayStrikeCall();}
+            updateCount();
+            scheduleNextPitch(4400);
+          }else{
+            finishAtBat({batterPoints:pendingHitResult.batterPoints,pitcherPoints:pendingHitResult.pitcherPoints,delay:5000});
+            announceResult(pendingHitResult.outcome);
+          }
+          pendingOutcomeCall=null;
+          pendingHitResult=null;
+        }
+        hitBall.visible=false;
+        hitTrail.visible=false;
+        hitPhysics=null;
+      }
+    }
+  }
+  if(active&&now>=startTime){
+    const p=Math.min(1,(now-startTime)/duration);
+    const motion=getPitchMotion(pitchKind,p);
+    const handPosition=getPitcherThrowingHandPosition();
+    ball.visible=true;
+    ball.position.set(
+      THREE.MathUtils.lerp(handPosition.x,pitchLocation.x,p)+motion.breakCurve+motion.tail,
+      THREE.MathUtils.lerp(handPosition.y,pitchLocation.y,p)-Math.sin(p*Math.PI)*.18-motion.drop*Math.pow(p,3)-(pitchKind==='SLIDER'?Math.sin(p*Math.PI)*.12:0),
+      THREE.MathUtils.lerp(handPosition.z,18.44,p)
+    );
+    ball.scale.setScalar(.7+p*1.9);
+  }else if(active&&now<startTime){
+    ball.visible=true;
+    ball.position.copy(getPitcherThrowingHandPosition());
+    ball.scale.setScalar(.8);
+  }else ball.visible=false;
+  const spinSeconds=lastBallSpinNow ? (now-lastBallSpinNow)/1000 : 0;
+  lastBallSpinNow=now;
+  if(ball.visible){
+    const handedDirection=pitchers[current].hand==='L'?-1:1;
+    const spin=pitchKind==='SLIDER'?{x:22,y:8,z:26}:pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?{x:14,y:18,z:9}:{x:31,y:5,z:12};
+    ball.rotation.x+=spin.x*spinSeconds*handedDirection;
+    ball.rotation.y+=spin.y*spinSeconds;
+    ball.rotation.z+=spin.z*spinSeconds*handedDirection;
+  }
+  renderer.render(scene,camera);
+}
+
+requestAnimationFrame(animate);
+
+function applySelectedPitcher(){
+  const p=pitchers[current];
+  $('pitcherName').textContent=p.name;
+  $('cardName').textContent=p.name;
+  $('veloRating').textContent=p.velo;
+  $('controlRating').textContent=p.control;
+  $('breakRating').textContent=p.break;
+  $('pitchRepertoire').textContent=p.pitches.join(' · ');
+  $('pitcherNumber').textContent=p.number;
+  applyPitcherAppearance();
+}
+
+document.querySelectorAll('#pitcherChoices button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('#pitcherChoices button').forEach(choice=>choice.classList.remove('selected'));
+    button.classList.add('selected');
+    current=button.dataset.pitcher;
+  });
+});
+
+const startButton=document.getElementById('startButton');
+const startScreen=document.getElementById('startScreen');
+startScreen.addEventListener('pointerdown',()=>{
+  ensureAudio();
+  startScreenMusic();
+},{once:false});
+startButton.addEventListener('click',()=>{
+  ensureAudio();
+  applySelectedPitcher();
+  gameStarted=true;
+  if(startMusicTimer)clearInterval(startMusicTimer);
+  startScreen.classList.add('hidden');
+  updateDuelScore();
+  message('PLAY BALL!');
+  setTimeout(pitch,2800);
+});

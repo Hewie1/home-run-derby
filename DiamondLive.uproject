@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "Category": "Games",
+  "Description": "Original console-style baseball at-bat prototype",
+  "Modules": [
+    {
+      "Name": "DiamondLive",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

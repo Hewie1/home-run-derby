@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diamond Live</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game">
+    <section id="startScreen" class="start-screen" aria-label="Start game">
+      <div class="start-card">
+        <div class="start-brand"><b>DIAMOND</b><span>LIVE</span></div>
+        <p>CHALLENGE MATCHUP</p>
+        <h1>Choose your pitcher</h1>
+        <div class="pitcher-choices" id="pitcherChoices">
+          <button class="selected" type="button" data-pitcher="randy"><b>RJ</b><span>Randy Johnson</span><small>LEFT · 51</small></button>
+          <button type="button" data-pitcher="skenes"><b>PS</b><span>Paul Skenes</span><small>RIGHT · 30</small></button>
+          <button type="button" data-pitcher="chapman"><b>AC</b><span>Aroldis Chapman</span><small>LEFT · 54</small></button>
+          <button type="button" data-pitcher="clemens"><b>RC</b><span>Roger Clemens</span><small>RIGHT · 21</small></button>
+        </div>
+        <button id="startButton" type="button">START GAME</button>
+      </div>
+    </section>
+    <div id="viewport"></div>
+    <header class="top-hud">
+      <div class="brand"><b>DIAMOND</b><span>LIVE</span></div>
+      <div class="matchup"><span>CHALLENGE MATCHUP</span><strong id="pitcherName">R. Johnson</strong></div>
+      <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Mute sound">SOUND ON</button>
+    </header>
+    <section class="duel-hud" aria-label="Match score and at-bat count">
+      <div class="duel-score"><span>BATTER</span><b id="batterScore">0</b></div>
+      <div class="at-bat"><span>AT-BAT</span><b id="atBatNumber">1</b></div>
+      <div class="duel-score"><span>PITCHER</span><b id="pitcherScore">0</b></div>
+      <div class="count"><b id="countText">0-0</b><span>O <b id="outs">0</b></span></div>
+    </section>
+    <div class="pitch-info"><span id="pitchType">4-SEAM FASTBALL</span><b id="pitchVelocity">97 MPH</b></div>
+    <div id="pitchReadout" class="pitch-readout"></div>
+    <div id="contactMessage"></div>
+    <div class="pci" id="pci"><div class="pci-inner"></div></div>
+    <div class="bottom-panel">
+      <div class="pitcher-card">
+        <div class="number" id="pitcherNumber">51</div>
+        <div><small>OPPOSING PITCHER</small><strong id="cardName">Randy Johnson</strong><small id="pitchRepertoire">4-SEAM FASTBALL · SLIDER · CHANGEUP</small></div>
+        <div class="ratings"><span>V<b id="veloRating">97</b></span><span>C<b id="controlRating">92</b></span><span>B<b id="breakRating">95</b></span></div>
+      </div>
+      <button id="swingButton" type="button"><b>SWING</b><small>SPACE</small></button>
+    </div>
+  </main>
+  <script src="./node_modules/three/build/three.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
