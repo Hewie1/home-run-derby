@@ -866,6 +866,7 @@ function swing(){
       sayStrikeCall();
       playMissSound();
       message('FOUL!');
+      playHitSound(.55);
       active=false;
       hitBall.userData.foul=true;
       pendingOutcomeCall='Foul';
@@ -1220,7 +1221,7 @@ function animate(now){
         const isFoul=hitBall.userData.foul||hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
         if(isFoul){
           announceResult('Foul');
-          if(strikesCount<2){strikesCount++;sayStrikeCall();}
+          if(!hitBall.userData.foul&&strikesCount<2){strikesCount++;sayStrikeCall();}
           updateCount();
           scheduleNextPitch(4400);
         }else{
