@@ -835,7 +835,7 @@ function swing(){
   if(p>1.06){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=2?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const ballScreen=new THREE.Vector3();
   ball.getWorldPosition(ballScreen).project(camera);
@@ -994,8 +994,19 @@ pciY=innerHeight*.49;
 if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';}
 
 function resize(){
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight);
+
+  // Keep the PCI centered in the strike zone after orientation or window changes.
+  pciX=innerWidth*.5;
+  pciY=innerHeight*.49;
+  if(pci){
+    pci.style.left=pciX+'px';
+    pci.style.top=pciY+'px';
+    pci.style.transform='translate(-50%,-50%)';
+  }
 }
 window.addEventListener('resize',resize);
 
