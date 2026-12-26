@@ -637,7 +637,7 @@ function sayStrikeCall(){
   umpireSay(strikesCount>=3?'Strike 3!':'Strike!');
 }
 
-function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0){
+function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
   const exitVelocityMps=32+contactQuality*18;
   let launchAngleDeg;
   let speedScale=1;
@@ -663,18 +663,18 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
   const speed=(exitVelocityMps*1.22)*.68*speedScale;
-  const contactOrigin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
-  const contactTime=performance.now()+470;
+  const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
+  const contactTime=performance.now();
   hitPhysics={
-    origin:contactOrigin,
+    origin:launchOrigin,
     velocity:new THREE.Vector3(Math.sin(angle)*speed*Math.cos(launch),speed*Math.sin(launch),-Math.cos(angle)*speed*Math.cos(launch)),
     start:contactTime,
     previous:contactTime
   };
   hitBall.position.copy(hitPhysics.origin);
   hitBall.scale.setScalar(3.2);
-  hitBall.visible=false;
-  hitTrail.visible=false;
+  hitBall.visible=true;
+  hitTrail.visible=true;
   hitBall.userData.homeRunCalled=false;
 }
 
@@ -887,6 +887,8 @@ function swing(){
   }
 
   hitsCount++;
+  // Save the actual pitch-ball position before hiding the incoming pitch.
+  const contactOrigin=ball.position.clone();
   const contactQuality=THREE.MathUtils.clamp(1-pciError*.92-timingError*2.8,.10,1);
   playHitSound(contactQuality);
   active=false;
@@ -906,14 +908,14 @@ function swing(){
   pendingOutcomeCall=outcome;
   pendingHitResult={outcome,batterPoints,pitcherPoints};
   hitStart=now;hitUntil=now+1700;
-  launchHit(contactQuality,outcome,pciOffsetX,pciOffsetY,(p-.92)/.20);
+  launchHit(contactQuality,outcome,pciOffsetX,pciOffsetY,(p-.92)/.20,contactOrigin);
   updateCount();
 }
 
 function launchFoulBall(contactOffsetX=0,timingOffset=0){
   const origin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
   const side=Math.sign(contactOffsetX*.65+timingOffset*.35)||(Math.random()<.5?-1:1);
-  const contactTime=performance.now()+470;
+  const contactTime=performance.now();
   hitPhysics={
     origin,
     velocity:new THREE.Vector3(side*(12+Math.random()*2),11.5+Math.random()*2,-5.2),
@@ -922,8 +924,8 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
   };
   hitBall.position.copy(origin);
   hitBall.scale.setScalar(3.2);
-  hitBall.visible=false;
-  hitTrail.visible=false;
+  hitBall.visible=true;
+  hitTrail.visible=true;
   hitBall.userData.homeRunCalled=false;
 }
 function launchHitResultWillClearFence(contactQuality){
@@ -1187,10 +1189,6 @@ function animate(now){
     }
   }
   if(hitPhysics && now>=hitPhysics.start){
-    // Keep the ball hidden during the contact-to-launch delay so it never
-    // appears stationary before its physics simulation begins.
-    hitBall.visible=true;
-    hitTrail.visible=true;
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
