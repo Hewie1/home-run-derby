@@ -1227,9 +1227,9 @@ function animate(now){
           let points=0;
           let pitcherPoints=1;
           if(launchAngle>=44){result='Pop Up';}
-          else if(hitDistance>=39&&exitSpeed>=43){result='Triple';points=3;pitcherPoints=0;}
-          else if(hitDistance>=24&&exitSpeed>=35){result='Double';points=2;pitcherPoints=0;}
-          else if(hitDistance>=9&&exitSpeed>=27){result='Single';points=1;pitcherPoints=0;}
+          else if(hitDistance>=38&&exitSpeed>=42){result='Triple';points=3;pitcherPoints=0;}
+          else if(hitDistance>=18&&exitSpeed>=31){result='Double';points=2;pitcherPoints=0;}
+          else if(hitDistance>=8&&exitSpeed>=25){result='Single';points=1;pitcherPoints=0;}
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
