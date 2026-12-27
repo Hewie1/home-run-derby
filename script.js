@@ -161,8 +161,11 @@ scene.add(plateArc);
 // Store stance values so pitch/windup and swing poses can animate cleanly.
 batter.userData.basePosition=batter.position.clone();
 batter.userData.baseRotation=batter.rotation.clone();
-const batterLegs=batter.children.filter(child=>child.geometry?.type==='CylinderGeometry');
-const batterArms=batterLegs.length ? [] : [];
+const batterLegs=batter.children.filter(child=>child.userData.personLeg);
+const batterArms=batter.children.filter(child=>child.userData.personArm);
+batterArms.forEach(arm=>{
+  arm.userData.baseRotation=arm.rotation.clone();
+});
 
 const pitcherWindup={
   baseRotation:pitcher.rotation.clone(),
@@ -556,9 +559,15 @@ function umpireSay(call){
   const key=aliases[call]||call;
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
+  const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!'};
+  // Use browser speech for strike calls so the umpire is still audible if an
+  // optional recording fails to decode or the browser cannot play its buffer.
+  if((key==='strike'||key==='strike3'||key==='strikeout')&&'speechSynthesis' in window&&!soundMuted){
+    speakCall(fallbackCalls[key]);
+    return;
+  }
   const buffer=umpireCallBuffers.get(key);
   if(!buffer){
-    const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!'};
     if(fallbackCalls[key])speakCall(fallbackCalls[key]);
     return;
   }
@@ -835,6 +844,10 @@ function pitch(){
     hitPhysics=null;
   }
   ensureAudio();
+  // A foul flag belongs to the previous batted ball, not the next pitch.
+  // Clear it before any new pitch can legitimately produce a strike call.
+  hitBall.userData.foul=false;
+  hitBall.userData.foulAnnounced=false;
   pitchResultLocked=false;
   active=true;
   const p=pitchers[current];
@@ -1247,6 +1260,15 @@ function animate(now){
       batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
       batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
       batter.position.x=batter.userData.basePosition.x+Math.sin(stride*Math.PI)*.18;
+      const armDrive=THREE.MathUtils.smoothstep(swingProgress,.16,.68);
+      const armFinish=THREE.MathUtils.smoothstep(swingProgress,.68,1);
+      batterArms.forEach(arm=>{
+        const base=arm.userData.baseRotation;
+        const side=arm.userData.personArm==='right'?-1:1;
+        arm.rotation.x=base.x+armDrive*.78-armFinish*.12;
+        arm.rotation.y=base.y+side*armDrive*.22;
+        arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
+      });
       batter.updateMatrixWorld(true);
       const downDirection=new THREE.Vector3(-.18,-.97,.12).normalize();
       const levelDirection=new THREE.Vector3(.08,.98,.16).normalize();
@@ -1279,11 +1301,15 @@ function animate(now){
         batter.userData.swingFinishQuaternion=bat.quaternion.clone();
         batter.userData.swingFinishPosition=batter.position.clone();
         batter.userData.swingFinishRotation=batter.rotation.clone();
+        batter.userData.swingFinishArmRotations=batterArms.map(arm=>arm.rotation.clone());
       }
-      const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/200,0,1);
+      const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/260,0,1);
       batter.position.lerpVectors(batter.userData.swingFinishPosition,batter.userData.basePosition,recover);
       batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
-      batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,0,recover);
+      batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,batter.userData.baseRotation.z,recover);
+      batterArms.forEach((arm,index)=>{
+        arm.rotation.copy(batter.userData.swingFinishArmRotations[index]).slerp(batter.userData.baseRotation,recover);
+      });
       bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
       const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
       bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
@@ -1291,8 +1317,8 @@ function animate(now){
       batter.userData.swingStart=0;
       batter.userData.swingRecoverStart=0;
       batter.rotation.copy(batter.userData.baseRotation);
-      batter.rotation.z=0;
       batter.position.copy(batter.userData.basePosition);
+      batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
       bat.position.copy(bat.userData.basePosition);
       bat.quaternion.copy(bat.userData.baseQuaternion);
       bat.scale.y=1;
