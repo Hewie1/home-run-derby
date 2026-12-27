@@ -643,11 +643,18 @@ const umpireCallFiles={
   walk:'./assets/audio/umpire-walk.mp3'
 };
 
-async function loadUmpireCalls(){
-  await Promise.all(Object.entries(umpireCallFiles).map(async([name,url])=>{
-    try{umpireCallBuffers.set(name,await loadAudioSample(url));}
-    catch(error){/* Call recording is optional until licensed assets are supplied. */}
+let umpireCallsLoading=null;
+function loadUmpireCalls(){
+  if(umpireCallsLoading)return umpireCallsLoading;
+  umpireCallsLoading=Promise.all(Object.entries(umpireCallFiles).map(async([name,url])=>{
+    try{
+      const buffer=await loadAudioSample(url);
+      if(buffer)umpireCallBuffers.set(name,buffer);
+    }catch(error){
+      console.error('Unable to load recorded umpire call:',name,url,error);
+    }
   }));
+  return umpireCallsLoading;
 }
 
 async function loadLocalUmpireCalls(files){
@@ -690,7 +697,17 @@ function umpireSay(call){
   const recordedKey=key==='strikeout'?'strike3':key;
   const buffer=umpireCallBuffers.get(recordedKey);
   if(!buffer){
-    if(fallbackCalls[key])speakCall(fallbackCalls[key]);
+    // If the recorded clip is still decoding, wait for it instead of
+    // substituting browser-generated speech for the human umpire voice.
+    if((key==='strike'||key==='strike3'||key==='strikeout')&&umpireCallsLoading){
+      umpireCallsLoading.then(()=>{
+        if(umpireCallBuffers.has(recordedKey))umpireSay(call);
+      });
+      return;
+    }
+    // Strike calls must remain the original human recordings. Never replace
+    // a missing recording with speech synthesis.
+    if(key!=='strike'&&key!=='strike3'&&key!=='strikeout'&&fallbackCalls[key])speakCall(fallbackCalls[key]);
     return;
   }
   if(key==='strike'||key==='strike3'||key==='strikeout'){
