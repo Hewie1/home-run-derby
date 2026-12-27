@@ -898,8 +898,8 @@ function swing(){
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
   // This keeps the visual PCI position and the resulting spray/launch direction aligned.
-  const pciTarget=getPCIWorldTarget();
-  const contactDelta=pciTarget ? pciTarget.clone().sub(ball.position) : new THREE.Vector3();
+  const contactPCIWorld=getPCIWorldTarget();
+  const contactDelta=contactPCIWorld ? contactPCIWorld.clone().sub(ball.position) : new THREE.Vector3();
   const pciOffsetX=THREE.MathUtils.clamp(contactDelta.x/.62,-1.35,1.35);
   // PCI above the ball means the bat meets its underside, producing upward lift.
   const pciOffsetY=THREE.MathUtils.clamp(contactDelta.y/.52,-1.35,1.35);
