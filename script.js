@@ -884,11 +884,13 @@ function classifyHitByLocation(position,launchAngleDeg=0){
   if(depth<18)return 'Ground Out';
   // A ball through a side gap can beat the infield even before reaching deep outfield.
   if(depth<27)return lane>.62?'Single':'Ground Out';
-  // Shallow outfield hits are singles; deeper balls are judged by the gap/corner reached.
+  // Shallow and medium-depth outfield hits overwhelmingly stay singles or doubles.
   if(depth<34)return 'Single';
   if(depth<41)return lane>.66?'Double':'Single';
-  if(depth<46)return lane>.34&&lane<.82?'Triple':'Double';
-  return lane>.72?'Double':'Triple';
+  if(depth<49)return lane>.48&&lane<.86?'Double':'Single';
+  // Triples are now exceptional: only very deep balls into a narrow gap qualify.
+  if(depth>=54&&lane>.52&&lane<.78)return 'Triple';
+  return 'Double';
 }
 
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
@@ -1045,6 +1047,9 @@ function placePCI(x,y){
   const zoneCenterY=rect.top+rect.height*.49;
   pciX=THREE.MathUtils.clamp(x,zoneCenterX-rect.width*.16,zoneCenterX+rect.width*.16);
   pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.18);
+  pci.style.display='block';
+  pci.style.visibility='visible';
+  pci.style.opacity='1';
   pci.style.left=pciX+'px';
   pci.style.top=pciY+'px';
   pci.style.transform='translate(-50%,-50%)';
@@ -1438,7 +1443,7 @@ soundToggle.addEventListener('click',()=>{
 // Default PCI to the center of the raised strike zone.
 pciX=innerWidth*.5;
 pciY=innerHeight*.49;
-if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';}
+if(pci){pci.style.display='block';pci.style.visibility='visible';pci.style.opacity='1';pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';}
 
 function resize(){
   camera.aspect=innerWidth/innerHeight;
@@ -1450,6 +1455,9 @@ function resize(){
   pciX=innerWidth*.5;
   pciY=innerHeight*.49;
   if(pci){
+    pci.style.display='block';
+    pci.style.visibility='visible';
+    pci.style.opacity='1';
     pci.style.left=pciX+'px';
     pci.style.top=pciY+'px';
     pci.style.transform='translate(-50%,-50%)';
