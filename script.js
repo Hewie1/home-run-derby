@@ -1312,7 +1312,8 @@ function animate(now){
         const isFoul=hitBall.userData.foul||hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
         if(isFoul){
           announceResult('Foul');
-          if(strikesCount<2){strikesCount++;sayStrikeCall();}
+          // A foul can add a strike to the count, but never play or display a separate strike call.
+          if(strikesCount<2)strikesCount++;
           updateCount();
           scheduleNextPitch(4400);
         }else{
