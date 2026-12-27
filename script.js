@@ -1308,7 +1308,13 @@ function animate(now){
       batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
       batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,batter.userData.baseRotation.z,recover);
       batterArms.forEach((arm,index)=>{
-        arm.rotation.copy(batter.userData.swingFinishArmRotations[index]).slerp(batter.userData.baseRotation,recover);
+        const finish=batter.userData.swingFinishArmRotations[index];
+        const base=arm.userData.baseRotation;
+        arm.rotation.set(
+          THREE.MathUtils.lerp(finish.x,base.x,recover),
+          THREE.MathUtils.lerp(finish.y,base.y,recover),
+          THREE.MathUtils.lerp(finish.z,base.z,recover)
+        );
       });
       bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
       const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
