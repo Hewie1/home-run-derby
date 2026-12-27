@@ -4,8 +4,8 @@ scene.background=new THREE.Color(0x08111b);
 scene.fog=new THREE.FogExp2(0x08111b,.006);
 
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
-camera.position.set(0,3.05,34.5);
-camera.lookAt(0,1.78,16.8);
+camera.position.set(0,2.15,23.5);
+camera.lookAt(0,1.45,-13);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
@@ -238,16 +238,12 @@ function person(uniform=0xdddeda,skin=0x916149){
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x241b16));
   hair.position.set(0,3.72,0);g.add(hair);
   [-.34,.34].forEach(x=>{
-    // Pivot the complete leg at the hip so the batter can lift his lead knee.
-    const leg=new THREE.Group();
-    leg.position.set(x,1.55,-.08);leg.userData.personLeg=x>0?'right':'left';
-    const upperLeg=new THREE.Mesh(new THREE.CylinderGeometry(.25,.21,.82,16),pantsMat);
-    upperLeg.position.y=-.41;leg.add(upperLeg);
-    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.205,.16,.76,16),pantsMat);
-    calf.position.set(0,-1.20,0);leg.add(calf);
-    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.36,.18,.66),mat(0x25292d,.58));
-    shoe.position.set(0,-1.53,.18);leg.add(shoe);
-    g.add(leg);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
+    leg.position.set(x,.85,0);leg.userData.personLeg=x>0?'right':'left';
+    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
+    calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
+    shoe.position.set(x,.12,.17);g.add(shoe);
   });
   [-.7,.7].forEach(x=>{
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
@@ -262,53 +258,7 @@ function person(uniform=0xdddeda,skin=0x916149){
 
 const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
-
-const batter=person(0xe0ded5);batter.position.set(-2.25,0,20.75);batter.scale.setScalar(.99);batter.rotation.y=Math.PI/2;scene.add(batter);
-// Replace the rigid one-piece batter arms with two connected, animated arm chains.
-// The pitcher keeps the simpler arms used by the existing delivery animation.
-batter.children.filter(child=>child.userData.personArm).forEach(child=>child.visible=false);
-const batterArmMaterial=mat(0x95694f,.86);
-const batterSleeveMaterial=mat(0xe0ded5,.72);
-function makeArmBone(radius){
-  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius*.88,radius,1,14),batterArmMaterial);
-  batter.add(mesh);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
-}
-function makeArmJoint(radius,material=batterArmMaterial){
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,14,12),material);
-  batter.add(mesh);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
-}
-const batterArmRig=[
-  {side:-1,upper:makeArmBone(.145),lower:makeArmBone(.115),shoulder:makeArmJoint(.205,batterSleeveMaterial),elbow:makeArmJoint(.125),hand:makeArmJoint(.145)},
-  {side:1,upper:makeArmBone(.145),lower:makeArmBone(.115),shoulder:makeArmJoint(.205,batterSleeveMaterial),elbow:makeArmJoint(.125),hand:makeArmJoint(.145)}
-];
-function placeArmBone(mesh,a,b){
-  const direction=new THREE.Vector3().subVectors(b,a);
-  mesh.position.copy(a).add(b).multiplyScalar(.5);
-  mesh.scale.set(1,direction.length(),1);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
-}
-function updateBatterArmRig(progress=0){
-  const drive=THREE.MathUtils.clamp(progress,0,1);
-  // Both hands stay together on the handle; elbows bend and tuck as the torso turns.
-  const grip=new THREE.Vector3(-.55,2.55,.12);
-  batterArmRig.forEach((arm,index)=>{
-    const side=arm.side;
-    const shoulder=new THREE.Vector3(side*.57,2.82,-.015);
-    const elbowRest=new THREE.Vector3(side*.40,2.36,.28);
-    const elbowDrive=new THREE.Vector3(side*.18,2.48,.38);
-    const elbow=elbowRest.lerp(elbowDrive,drive);
-    const wrist=new THREE.Vector3(grip.x+(index===0?-.12:.12),grip.y+(index===0?-.035:.035),grip.z+.015);
-    arm.shoulder.position.copy(shoulder);
-    arm.elbow.position.copy(elbow);
-    arm.hand.position.copy(wrist);
-    placeArmBone(arm.upper,shoulder,elbow);
-    placeArmBone(arm.lower,elbow,wrist);
-  });
-}
-
-// A soft camera-side fill keeps the batter's uniform, face, and leg motion readable.
-const batterFill=new THREE.PointLight(0xffe5c7,15,13,2);
-batterFill.position.set(-5.2,5.2,25.5);scene.add(batterFill);
+const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
 // the body/legs settle slightly lower before the rotational swing.
 batter.children.forEach(child=>{
@@ -320,7 +270,7 @@ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Mat
 helmet.position.set(0,3.48,0);batter.add(helmet);
 const batLength=6.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
-bat.position.set(-.55,2.55,-.10);bat.rotation.z=-1.18;bat.rotation.x=.16;batter.add(bat);
+bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
 bat.updateMatrix();
 const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
@@ -343,11 +293,9 @@ scene.add(plateArc);
 
 // Store stance values so pitch/windup and swing poses can animate cleanly.
 batter.userData.basePosition=batter.position.clone();
-batter.userData.pitchLoadStart=0;
 batter.userData.baseRotation=batter.rotation.clone();
 const batterLegs=batter.children.filter(child=>child.userData.personLeg);
 const batterArms=batter.children.filter(child=>child.userData.personArm);
-updateBatterArmRig(0);
 batterArms.forEach(arm=>{
   arm.userData.baseRotation=arm.rotation.clone();
 });
@@ -426,20 +374,18 @@ foulLines.forEach(points=>{
   ));
 });
 
-const zonePoints=[new THREE.Vector3(-.88,1.05,18.43),new THREE.Vector3(.88,1.05,18.43),new THREE.Vector3(.88,2.65,18.43),new THREE.Vector3(-.88,2.65,18.43)];
-const strikeZoneFill=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.60),new THREE.MeshBasicMaterial({color:0x8de7e9,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));
-strikeZoneFill.position.set(0,1.85,18.42);scene.add(strikeZoneFill);
-scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1})));
+const zonePoints=[new THREE.Vector3(-.72,1.12,18.43),new THREE.Vector3(.72,1.12,18.43),new THREE.Vector3(.72,2.52,18.43),new THREE.Vector3(-.72,2.52,18.43)];
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xf2fff5,transparent:true,opacity:.62})));
 
 function batterBoxLine(from,to){
   const geometry=new THREE.BufferGeometry().setFromPoints([from,to]);
   scene.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95})));
 }
 // Original chalk batter-box outlines around the plate-side batter position.
-batterBoxLine(new THREE.Vector3(-3.62,.04,16.9),new THREE.Vector3(-3.62,.04,21.15));
-batterBoxLine(new THREE.Vector3(-.98,.04,16.9),new THREE.Vector3(-.98,.04,21.15));
-batterBoxLine(new THREE.Vector3(-3.62,.04,16.9),new THREE.Vector3(-.98,.04,16.9));
-batterBoxLine(new THREE.Vector3(-3.62,.04,21.15),new THREE.Vector3(-.98,.04,21.15));
+batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-5.9,.03,21.8));
+batterBoxLine(new THREE.Vector3(-2.7,.03,15.7),new THREE.Vector3(-2.7,.03,21.8));
+batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-2.7,.03,15.7));
+batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8));
 
 const pitchers={
   // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
@@ -1041,7 +987,7 @@ function updatePCI(e){
   pciY=Math.max(zoneCenterY-rect.height*.18,Math.min(zoneCenterY+rect.height*.18,e.clientY));
   pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';
 }
-window.addEventListener('pointermove',updatePCI,{passive:true});
+renderer.domElement.addEventListener('pointermove',updatePCI);
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
@@ -1089,7 +1035,6 @@ function pitch(){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
   startTime=performance.now()+windupDelay;
-  batter.userData.pitchLoadStart=startTime-520;
   ball.visible=false;
   clearTimeout(pitchTimeout);
   clearTimeout(pitchSfxTimeout);
@@ -1157,7 +1102,6 @@ function swing(){
   pitchResultLocked=true;
   clearTimeout(pitchTimeout);swingUntil=now+1050;
   batter.userData.swingStart=now;
-  batter.userData.legPlantStart=now;
   batter.userData.swingRecoverStart=0;
   const pciTarget=getPCIWorldTarget();
   batter.userData.swingTarget=pciTarget ? pciTarget.clone() : ball.position.clone();
@@ -1165,41 +1109,11 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  // A swing-and-miss does not stop the pitch mid-flight. Let the ball reach
-  // the plate, then resolve the strike at the same point as a taken strike.
-  const resolveSwingMiss=()=>{
-    playMissSound();
-    const arrivalTime=startTime+duration*1.13;
-    const remainingFlight=Math.max(0,arrivalTime-performance.now());
-    pitchTimeout=setTimeout(()=>{
-      if(gameOver)return;
-      ball.visible=false;
-      active=false;
-      pitchLocationMarker.position.copy(getPitchLanding());
-      pitchLocationMarker.scale.setScalar(1);
-      pitchLocationMarker.material.opacity=.9;
-      pitchLocationMarker.visible=true;
-      pitchMarkerStart=performance.now();
-      pitchMarkerUntil=pitchMarkerStart+650;
-      playCatchSound();
-      strikesCount++;
-      sayStrikeCall();
-      message(strikesCount>=3?'STRIKEOUT':'STRIKE!');
-      updateCount();
-      if(strikesCount>=3){
-        outsCount++;
-        finishAtBat({pitcherPoints:1,delay:5000});
-        announceResult('Strikeout');
-      }else{
-        scheduleNextPitch(4400);
-      }
-    },remainingFlight);
-  };
-  if(p<.72){resolveSwingMiss();return;}
-  if(p>1.12){resolveSwingMiss();return;}
+  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){resolveSwingMiss();return;}
+  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
   // This keeps the visual PCI position and the resulting spray/launch direction aligned.
@@ -1239,8 +1153,13 @@ function swing(){
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
   if(timingError>.215 || pciError>.96){
-    message('SWING AND MISS');
-    resolveSwingMiss();
+    strikesCount++;
+    sayStrikeCall();
+    playMissSound();
+    playCatchSound();
+    message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
+    active=false;ball.visible=false;updateCount();
+    if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
     return;
   }
 
@@ -1442,7 +1361,7 @@ function animate(now){
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
         leg.rotation.x=index===0?1.57*lift:.12*lift;
-        const calf=leg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
+        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
         if(calf)calf.rotation.x=-1.57*lift;
       });
     }else{
@@ -1494,29 +1413,18 @@ function animate(now){
   }
 
   if(batter.userData.swingStart){
-    const swingDuration=760;
+    const swingDuration=900;
     const elapsed=now-batter.userData.swingStart;
     const swingProgress=elapsed/swingDuration;
     if(swingProgress<=1){
       const load=THREE.MathUtils.smoothstep(swingProgress,0,.18);
       const stride=THREE.MathUtils.smoothstep(swingProgress,.12,.62);
       const finish=THREE.MathUtils.smoothstep(swingProgress,.52,1);
-      // Transfer the gathered lead leg into the stride, planting early in the swing.
-      const legPlant=THREE.MathUtils.smoothstep(swingProgress,.10,.39);
-      const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
-      const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
-      if(leadLeg){
-        leadLeg.rotation.z=THREE.MathUtils.lerp(-.38,0,legPlant);
-        const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
-        if(leadCalf)leadCalf.rotation.z=THREE.MathUtils.lerp(.42,0,legPlant);
-      }
-      if(trailLeg)trailLeg.rotation.z=-.035*legPlant;
-      batter.rotation.y=Math.PI/2+load*.10-Math.sin(stride*Math.PI)*.34+finish*.13;
-      batter.rotation.z=-Math.sin(stride*Math.PI)*.075;
+      batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
+      batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
       batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
-      batter.position.x=batter.userData.basePosition.x+Math.sin(stride*Math.PI)*.24;
+      batter.position.x=batter.userData.basePosition.x+Math.sin(stride*Math.PI)*.18;
       const armDrive=THREE.MathUtils.smoothstep(swingProgress,.16,.68);
-      batter.userData.armDrive=armDrive;
       const armFinish=THREE.MathUtils.smoothstep(swingProgress,.68,1);
       batterArms.forEach(arm=>{
         const base=arm.userData.baseRotation;
@@ -1560,7 +1468,6 @@ function animate(now){
         batter.userData.swingFinishArmRotations=batterArms.map(arm=>arm.rotation.clone());
       }
       const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/260,0,1);
-      batter.userData.armDrive=1-recover;
       batter.position.lerpVectors(batter.userData.swingFinishPosition,batter.userData.basePosition,recover);
       batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
       batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,batter.userData.baseRotation.z,recover);
@@ -1582,44 +1489,11 @@ function animate(now){
       batter.rotation.copy(batter.userData.baseRotation);
       batter.position.copy(batter.userData.basePosition);
       batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
-      // Keep the bat connected to the hands while it gently rocks in the stance.
-      // A more readable MLB-style pre-pitch bat waggle: the barrel rocks
-      // side-to-side with a smaller lift/drop, continuing through the pitch flight.
-      const idleSway=Math.sin(now*.0024)*.028+Math.sin(now*.0012+1.2)*.008;
-      const idleTilt=Math.sin(now*.0018+1.1)*.012;
-      const idleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(idleTilt,0,idleSway));
-      bat.quaternion.copy(bat.userData.baseQuaternion).multiply(idleRotation);
-      const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-      bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
+      bat.position.copy(bat.userData.basePosition);
+      bat.quaternion.copy(bat.userData.baseQuaternion);
       bat.scale.y=1;
     }
   }
-  // Gather the lead leg during the pitcher's windup, then hold it raised
-  // until swing input. The swing branch above plants it with the hitter's stride.
-  if(!batter.userData.swingStart){
-    batter.userData.armDrive=0;
-    batter.rotation.copy(batter.userData.baseRotation);
-    batter.position.copy(batter.userData.basePosition);
-    batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
-    const loadProgress=active&&batter.userData.pitchLoadStart
-      ?THREE.MathUtils.smoothstep((now-batter.userData.pitchLoadStart)/360,0,1):0;
-    const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
-    const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
-    if(leadLeg){
-      leadLeg.rotation.z=-.38*loadProgress;
-      const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
-      if(leadCalf)leadCalf.rotation.z=.42*loadProgress;
-    }
-    if(trailLeg)trailLeg.rotation.z=0;
-    const waggle=Math.sin(now*.0024)*.028+Math.sin(now*.0012+1.1)*.008;
-    const lift=Math.sin(now*.0020+.7)*.012;
-    const waggleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(lift,0,waggle));
-    bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggleRotation);
-    const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-    bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
-    bat.scale.y=1;
-  }
-  updateBatterArmRig(batter.userData.armDrive||0);
   if(pitchLocationMarker.visible){
     const markerLife=THREE.MathUtils.clamp((pitchMarkerUntil-now)/(pitchMarkerUntil-pitchMarkerStart),0,1);
     pitchLocationMarker.material.opacity=.9*markerLife;
