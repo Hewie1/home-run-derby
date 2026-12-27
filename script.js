@@ -52,14 +52,26 @@ const stand=new THREE.Mesh(new THREE.BoxGeometry(110,18,18),mat(0x20252c,.7));
 stand.position.set(0,8,-42);scene.add(stand);
 const fanGeometry=new THREE.BoxGeometry(.22,.32,.16);
 const fanMaterials=[0x6e8ba3,0xc2ad91,0x3e5268,0xb96c55].map(color=>mat(color));
+const fanPositions=[[],[],[],[]];
 for(let r=0;r<7;r++){
   const tier=new THREE.Mesh(new THREE.BoxGeometry(112,2+r*.15,3),mat(r%2?0x29323b:0x343e49));
   tier.position.set(0,2+r*2,-34-r*.9);scene.add(tier);
   for(let c=0;c<85;c++){
-    const fan=new THREE.Mesh(fanGeometry,fanMaterials[(c+r)%4]);
-    fan.position.set(-54+c*1.28,3+r*1.85,-33-r*.9);scene.add(fan);
+    fanPositions[(c+r)%4].push(new THREE.Vector3(-54+c*1.28,3+r*1.85,-33-r*.9));
   }
 }
+// Instance the crowd figures by material instead of creating 595 individual draw calls.
+fanPositions.forEach((positions,index)=>{
+  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
+  const transform=new THREE.Object3D();
+  positions.forEach((position,instanceIndex)=>{
+    transform.position.copy(position);
+    transform.updateMatrix();
+    fans.setMatrixAt(instanceIndex,transform.matrix);
+  });
+  fans.instanceMatrix.needsUpdate=true;
+  scene.add(fans);
+});
 const wall=new THREE.Mesh(new THREE.BoxGeometry(110,1.2,.8),mat(0x153f61));
 wall.position.set(0,2.1,-30.2);scene.add(wall);
 
@@ -527,6 +539,15 @@ async function loadLocalUmpireCalls(files){
   }
 }
 
+function speakCall(text,rate=.9,pitch=.85){
+  if(soundMuted||!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.rate=rate;
+  utterance.pitch=pitch;
+  window.speechSynthesis.speak(utterance);
+}
+
 function umpireSay(call){
   const aliases={
     'Strike!':'strike','Strike':'strike','Strike 3!':'strike3','Strike 3':'strike3',
@@ -536,7 +557,11 @@ function umpireSay(call){
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
   const buffer=umpireCallBuffers.get(key);
-  if(!buffer)return;
+  if(!buffer){
+    const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!'};
+    if(fallbackCalls[key])speakCall(fallbackCalls[key]);
+    return;
+  }
   if(key==='strike'||key==='strike3'){
     const audio=ensureAudio();
     if(!audio)return;
@@ -1026,13 +1051,8 @@ function announceResult(text){
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
   if(isFoulCall)hitBall.userData.foulAnnounced=true;
   message(isFoulCall?'FOUL!':text.toUpperCase());
-  if(isFoulCall && 'speechSynthesis' in window){
-    window.speechSynthesis.cancel();
-    const call=new SpeechSynthesisUtterance('Foul ball!');
-    call.rate=.9;
-    call.pitch=.85;
-    window.speechSynthesis.speak(call);
-  }
+  if(isFoulCall)speakCall('Foul ball!');
+  if(text==='Walk')umpireSay('Walk');
   if(pendingScore){
     batterScore+=pendingScore.batterPoints;
     pitcherScore+=pendingScore.pitcherPoints;
@@ -1114,6 +1134,7 @@ soundToggle.addEventListener('click',()=>{
   if(masterGain){
     masterGain.gain.setTargetAtTime(soundMuted?0:1.15,audioContext.currentTime,.025);
   }
+  if(soundMuted&&'speechSynthesis' in window)window.speechSynthesis.cancel();
   soundToggle.setAttribute('aria-pressed',String(soundMuted));
   soundToggle.setAttribute('aria-label',soundMuted?'Unmute sound':'Mute sound');
   soundToggle.textContent=soundMuted?'SOUND OFF':'SOUND ON';
@@ -1467,13 +1488,7 @@ startButton.addEventListener('click',()=>{
   startScreen.classList.add('hidden');
   updateDuelScore();
   message('PLAY BALL!');
-  if('speechSynthesis' in window){
-    window.speechSynthesis.cancel();
-    const announcement=new SpeechSynthesisUtterance('Play ball!');
-    announcement.rate=.82;
-    announcement.pitch=.75;
-    window.speechSynthesis.speak(announcement);
-  }
+  speakCall('Play ball!',.82,.75);
   scheduleNextPitch(2800);
 });
 
