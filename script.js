@@ -1458,16 +1458,14 @@ function animate(now){
     const gather=smooth(windProgress,0,.2);
     const lift=smooth(windProgress,.14,isChapman?.62:.58);
     const stride=smooth(windProgress,isChapman?.58:.52,.94);
-    const settle=smooth(windProgress,.88,1);
-    const legLift=isChapman?1.52:isRandy?1.12:1.22;
+        const legLift=isChapman?1.52:isRandy?1.12:1.22;
     pitcher.position.y=pitcherWindup.basePosition.y+.10*Math.sin(gather*Math.PI)+.08*lift*(1-stride);
     pitcher.rotation.x=THREE.MathUtils.lerp(-.045,isChapman?-.13:-.075,lift)*(1-stride)+.12*stride;
     pitcher.rotation.z=(isChapman?-.17:isRandy?-.12:-.10)*lift*(1-stride)+.10*stride;
     pitcher.rotation.y=pitcherWindup.baseRotation.y+.035*Math.sin(windProgress*Math.PI*2);
     pitcherLegs.forEach((leg,index)=>{
       const liftLeg=index===0;
-      const side=leg.userData.personLeg==='right'?1:-1;
-      if(liftLeg){
+            if(liftLeg){
         leg.rotation.x=legLift*lift-.34*stride;
         leg.rotation.z=(isChapman?-.22:-.10)*lift*(1-stride);
       }else{
