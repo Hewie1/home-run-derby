@@ -323,6 +323,13 @@ for(let i=-2;i<=2;i++){
 const hitBall=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(0xf8f6ed,.22));
 hitBall.visible=false;scene.add(hitBall);
 
+// Broadcast-style translucent marker showing the pitch's exact plate location.
+const pitchLocationMarker=new THREE.Mesh(new THREE.SphereGeometry(.11,20,16),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.28,metalness:0,transparent:true,opacity:.34,depthWrite:false}));
+pitchLocationMarker.visible=false;
+pitchLocationMarker.renderOrder=8;
+scene.add(pitchLocationMarker);
+let pitchMarkerUntil=0;
+
 // Reusable contact flash and independently animated sparks.
 const contactFlash=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshBasicMaterial({color:0xffe7a1,transparent:true,opacity:0}));
 contactFlash.visible=false;scene.add(contactFlash);
@@ -848,9 +855,9 @@ function sayStrikeCall(){
 }
 
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
-  // Exit speed falls sharply on mishits; centered barrel contact carries best.
+  // Give fair contact a livelier exit speed so routine contact produces more playable hits.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const exitVelocityMps=24+quality*30;
+  const exitVelocityMps=29+quality*34;
   // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
   // PCI location controls vertical launch: underside = lift, top = ground ball.
@@ -868,7 +875,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const sprayDeg=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*2.5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.46*(.38+quality*.72)*(0.78+timingQuality*.22);
+  const speed=(exitVelocityMps*1.22)*.53*(.48+quality*.68)*(0.82+timingQuality*.18);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -996,6 +1003,8 @@ function pitch(){
   hitBall.userData.foul=false;
   hitBall.userData.foulAnnounced=false;
   pitchResultLocked=false;
+  pitchLocationMarker.visible=false;
+  pitchMarkerUntil=0;
   active=true;
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
@@ -1035,6 +1044,11 @@ function pitch(){
     try{
       const inZone=isPitchInZone();
       // The visual pitch reaches the plate at this exact timer boundary.
+      // Leave a translucent baseball at the precise crossing point, like a TV pitch-location replay.
+      pitchLocationMarker.position.copy(getPitchLanding());
+      pitchLocationMarker.scale.setScalar(2.6);
+      pitchLocationMarker.visible=true;
+      pitchMarkerUntil=performance.now()+1900;
       // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
       playCatchSound();
       $('pitchType').textContent=pitchKind;
@@ -1135,7 +1149,7 @@ function swing(){
   }
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
-  if(timingError>.175 || pciError>.78){
+  if(timingError>.215 || pciError>.96){
     strikesCount++;
     sayStrikeCall();
     playMissSound();
@@ -1477,6 +1491,7 @@ function animate(now){
       bat.scale.y=1;
     }
   }
+  if(pitchLocationMarker.visible && now>=pitchMarkerUntil)pitchLocationMarker.visible=false;
   if(contactFlash.visible){
     const effectProgress=THREE.MathUtils.clamp((contactEffectUntil-now)/520,0,1);
     contactFlash.scale.setScalar(1.1+(1-effectProgress)*3.2);
