@@ -320,6 +320,21 @@ for(let i=-2;i<=2;i++){
   ball.add(seam);
 }
 
+// Make the pitch itself ghosted only after a swing-and-miss, then restore it
+// for the next pitch. The seams fade with the ball so they do not look opaque.
+function setPitchBallGhost(enabled){
+  ball.material.transparent=enabled;
+  ball.material.opacity=enabled?.38:1;
+  ball.material.depthWrite=!enabled;
+  ball.material.needsUpdate=true;
+  ball.children.forEach(seam=>{
+    if(!seam.material)return;
+    seam.material.transparent=enabled;
+    seam.material.opacity=enabled?.42:1;
+    seam.material.needsUpdate=true;
+  });
+}
+
 const hitBall=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(0xf8f6ed,.22));
 hitBall.visible=false;scene.add(hitBall);
 
@@ -1004,6 +1019,7 @@ function pitch(){
   hitBall.userData.foul=false;
   hitBall.userData.foulAnnounced=false;
   pitchResultLocked=false;
+  setPitchBallGhost(false);
   pitchLocationMarker.visible=false;
   pitchMarkerUntil=0;
   active=true;
@@ -1099,6 +1115,7 @@ function resolveSwingMiss(){
   const remaining=Math.max(0,pitchEndTime-now);
   clearTimeout(pitchTimeout);
   pitchResultLocked=true;
+  setPitchBallGhost(true);
   playMissSound();
   message('SWING AND MISS');
   setTimeout(()=>{
