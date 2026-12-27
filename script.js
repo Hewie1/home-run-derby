@@ -8,8 +8,10 @@ camera.position.set(0,2.15,23.5);
 camera.lookAt(0,1.45,-13);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+// Adapt render resolution to sustained frame rate instead of letting the GPU stall.
+const renderQuality={min:.85,max:Math.min(devicePixelRatio,1.5),sampleStart:performance.now(),frames:0};
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -22,7 +24,7 @@ scene.add(new THREE.HemisphereLight(0xc8ddf4,0x514638,.92));
 const sun=new THREE.DirectionalLight(0xffedcf,2.15);
 sun.position.set(-24,34,18);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
 sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
 sun.shadow.camera.near=1;sun.shadow.camera.far=110;
@@ -1396,7 +1398,7 @@ if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='tr
 function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(renderQuality.current??renderQuality.max);
   renderer.setSize(innerWidth,innerHeight);
 
   // Keep the PCI centered in the strike zone after orientation or window changes.
@@ -1421,6 +1423,24 @@ function getPitcherThrowingHandPosition(){
 
 function animate(now){
   requestAnimationFrame(animate);
+  renderQuality.frames++;
+  const qualityElapsed=now-renderQuality.sampleStart;
+  if(qualityElapsed>=2000){
+    if(qualityElapsed<=4500){
+      const measuredFps=renderQuality.frames/(qualityElapsed/1000);
+      const current=renderQuality.current??renderQuality.max;
+      let next=current;
+      if(measuredFps<50)next=Math.max(renderQuality.min,current-.12);
+      else if(measuredFps>58)next=Math.min(renderQuality.max,current+.06);
+      if(Math.abs(next-current)>.001){
+        renderQuality.current=next;
+        renderer.setPixelRatio(next);
+        renderer.setSize(innerWidth,innerHeight);
+      }
+    }
+    renderQuality.sampleStart=now;
+    renderQuality.frames=0;
+  }
   const windDuration=720;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
