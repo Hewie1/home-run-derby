@@ -1039,15 +1039,31 @@ function getPCIWorldTarget(){
   return pciRaycaster.ray.intersectPlane(pciPlane,target) ? target : null;
 }
 
-function updatePCI(e){
+function placePCI(x,y){
   const rect=renderer.domElement.getBoundingClientRect();
   const zoneCenterX=rect.left+rect.width*.5;
   const zoneCenterY=rect.top+rect.height*.49;
-  pciX=Math.max(zoneCenterX-rect.width*.16,Math.min(zoneCenterX+rect.width*.16,e.clientX));
-  pciY=Math.max(zoneCenterY-rect.height*.18,Math.min(zoneCenterY+rect.height*.18,e.clientY));
-  pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';
+  pciX=THREE.MathUtils.clamp(x,zoneCenterX-rect.width*.16,zoneCenterX+rect.width*.16);
+  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.18);
+  pci.style.left=pciX+'px';
+  pci.style.top=pciY+'px';
+  pci.style.transform='translate(-50%,-50%)';
+}
+function updatePCI(e){
+  if(e.pointerType==='touch' && e.buttons===0)return;
+  placePCI(e.clientX,e.clientY);
 }
 renderer.domElement.addEventListener('pointermove',updatePCI);
+// Fine PCI adjustment is also available from the keyboard for precise control.
+document.addEventListener('keydown',e=>{
+  const key=e.key.toLowerCase();
+  const directions={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
+  if(!directions[key] || e.code==='Space')return;
+  if(!gameStarted || gameOver)return;
+  e.preventDefault();
+  const step=e.shiftKey?18:9;
+  placePCI(pciX+directions[key][0]*step,pciY+directions[key][1]*step);
+});
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
@@ -1064,6 +1080,7 @@ function pitch(){
   hitBall.userData.foul=false;
   hitBall.userData.foulAnnounced=false;
   pitchResultLocked=false;
+  pci.dataset.contact='';
   setPitchInfoVisible(false);
   setPitchBallGhost(false);
   pitchLocationMarker.visible=false;
@@ -1223,6 +1240,11 @@ function swing(){
   // PCI above the ball means the bat meets its underside, producing upward lift.
   const pciOffsetY=THREE.MathUtils.clamp(contactDelta.y/.52,-1.35,1.35);
   const pciError=Math.hypot(pciOffsetX,pciOffsetY);
+  // Give immediate visual feedback for how precisely the PCI center met the ball.
+  const pciGrade=pciError<=.18?'perfect':pciError<=.42?'great':pciError<=.78?'good':'weak';
+  pci.dataset.contact=pciGrade;
+  if(pci.contactGradeTimer)clearTimeout(pci.contactGradeTimer);
+  pci.contactGradeTimer=setTimeout(()=>{pci.dataset.contact='';},850);
   // Edge contact in any direction has a stronger chance to go foul.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
   if(timingError<=.075 && edgeContact>.28){

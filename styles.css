@@ -63,3 +63,32 @@
 .pitcher-choices button small{font-size:12px}
 #startButton{padding:16px 46px;font-size:26px}
 @media(max-width:700px){.start-card{width:calc(100% - 24px);padding:34px 20px}.start-brand{font-size:44px}.start-card h1{font-size:34px;margin-bottom:22px}.pitcher-choices{gap:9px}.pitcher-choices button{grid-template-columns:40px 1fr;min-height:68px;padding:7px 8px}.pitcher-choices button b{font-size:25px}.pitcher-choices button span{font-size:17px}.pitcher-choices button small{font-size:9px}#startButton{padding:13px 30px;font-size:21px}}
+
+/* Precision PCI: layered target rings, center sweet spot, and contact feedback. */
+.pci{
+  width:64px!important;height:64px!important;
+  border:1px solid rgba(240,248,242,.82)!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle,rgba(5,13,20,.06) 0 18%,rgba(5,13,20,.12) 19% 48%,rgba(5,13,20,.04) 49% 100%);
+  box-shadow:0 0 0 1px rgba(5,12,20,.55),0 0 12px rgba(0,0,0,.42),inset 0 0 12px rgba(0,0,0,.24);
+  transition:border-color .08s linear,box-shadow .08s linear;
+}
+.pci-ring{position:absolute;left:50%;top:50%;border:1px solid rgba(255,255,255,.48);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.pci-ring-outer{width:82%;height:82%;border-style:dashed;border-color:rgba(99,213,220,.82)}
+.pci-ring-mid{width:54%;height:54%;border-color:rgba(255,255,255,.72)}
+.pci-inner{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:23%!important;height:23%!important;transform:translate(-50%,-50%);border:1px solid rgba(99,213,220,.95)!important;border-radius:50%;background:rgba(99,213,220,.12)}
+.pci-inner i{position:absolute;left:50%;top:50%;width:3px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 5px #63d5dc}
+.pci-cross{position:absolute;left:50%;top:50%;background:rgba(255,255,255,.72);transform:translate(-50%,-50%);pointer-events:none}
+.pci-cross-x{width:118%;height:1px}
+.pci-cross-y{width:1px;height:118%}
+.pci-center-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #07131a;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 7px rgba(99,213,220,.95)}
+.pci-tick{position:absolute;background:#63d5dc;box-shadow:0 0 4px rgba(99,213,220,.7)}
+.pci-tick-top,.pci-tick-bottom{left:50%;width:2px;height:6px;transform:translateX(-50%)}
+.pci-tick-top{top:-5px}.pci-tick-bottom{bottom:-5px}
+.pci-tick-left,.pci-tick-right{top:50%;width:6px;height:2px;transform:translateY(-50%)}
+.pci-tick-left{left:-5px}.pci-tick-right{right:-5px}
+.pci[data-contact="perfect"]{border-color:#fff!important;box-shadow:0 0 0 2px rgba(99,213,220,.95),0 0 22px rgba(99,213,220,.9)}
+.pci[data-contact="great"]{border-color:#8dffbd!important;box-shadow:0 0 16px rgba(100,255,160,.8)}
+.pci[data-contact="good"]{border-color:#ffd36c!important;box-shadow:0 0 14px rgba(255,190,70,.72)}
+.pci[data-contact="weak"]{border-color:#ff8a78!important;box-shadow:0 0 12px rgba(255,90,70,.65)}
+@media(max-width:700px){.pci{width:58px!important;height:58px!important}}
