@@ -911,7 +911,7 @@ function swing(){
     if(Math.random()<foulChance){
       // A foul strike is charged once, after the ball is confirmed foul on landing.
       playMissSound();
-      message('FOUL!');
+      // Wait until the ball lands before announcing the foul.
       playHitSound(.55);
       active=false;
       hitBall.userData.foul=true;
@@ -994,7 +994,15 @@ function scheduleNextPitch(delay){
 }
 
 function announceResult(text){
-  message(text.toUpperCase());
+  const isFoulCall=text.toLowerCase().startsWith('foul');
+  message(isFoulCall?'FOUL!':text.toUpperCase());
+  if(isFoulCall && 'speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const call=new SpeechSynthesisUtterance('Foul ball!');
+    call.rate=.9;
+    call.pitch=.85;
+    window.speechSynthesis.speak(call);
+  }
   if(pendingScore){
     batterScore+=pendingScore.batterPoints;
     pitcherScore+=pendingScore.pitcherPoints;
