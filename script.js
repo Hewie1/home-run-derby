@@ -1095,6 +1095,36 @@ function message(text){
   const el=$('contactMessage');el.textContent=text;el.className='';void el.offsetWidth;el.classList.add('show-message');
 }
 
+function resolveSwingMiss(now,missMessage){
+  strikesCount++;
+  playMissSound();
+  if(strikesCount>=3){
+    // On a swinging strikeout, let the live pitch finish its trip to the plate.
+    // The ball is caught and disappears at the same point as a called strike.
+    message('STRIKEOUT');
+    updateCount();
+    const timeToPlate=Math.max(0,startTime+duration*1.13-now);
+    setTimeout(()=>{
+      playCatchSound();
+      sayStrikeCall();
+      active=false;
+      ball.visible=false;
+      outsCount++;
+      updateCount();
+      finishAtBat({pitcherPoints:1,delay:5000});
+      announceResult('Strikeout');
+    },timeToPlate);
+  }else{
+    sayStrikeCall();
+    playCatchSound();
+    message(missMessage);
+    active=false;
+    ball.visible=false;
+    updateCount();
+    scheduleNextPitch(4400);
+  }
+}
+
 function swing(){
   if(!gameStarted || gameOver)return;
   ensureAudio();
@@ -1113,11 +1143,11 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
-  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p<.72){resolveSwingMiss(now,'STRIKE!');return;}
+  if(p>1.12){resolveSwingMiss(now,'STRIKE!');return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(!inZone && timingError>.18){resolveSwingMiss(now,'STRIKE!');return;}
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
   // This keeps the visual PCI position and the resulting spray/launch direction aligned.
@@ -1157,13 +1187,7 @@ function swing(){
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
   if(timingError>.175 || pciError>.78){
-    strikesCount++;
-    sayStrikeCall();
-    playMissSound();
-    playCatchSound();
-    message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
-    active=false;ball.visible=false;updateCount();
-    if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
+    resolveSwingMiss(now,'SWING AND MISS');
     return;
   }
 
