@@ -1504,6 +1504,9 @@ function animate(now){
     bat.quaternion.copy(waggleRotation).multiply(bat.userData.baseQuaternion);
     const restingBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
     bat.position.copy(batHandPosition).addScaledVector(restingBarrelDirection,batLength*.5);
+    // Add a small, unmistakable depth waggle around the hands. The batter's
+    // local X axis points toward/away from the camera in this view.
+    bat.position.x+=Math.sin(now*.0035)*.24;
     bat.scale.y=1;
   }
   if(pitchLocationMarker.visible){
