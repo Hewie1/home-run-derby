@@ -1284,7 +1284,6 @@ function animate(now){
         }else{
           const hitDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
           const launchAngle=hitPhysics?.launchAngleDeg??0;
-          const exitSpeed=hitPhysics?.exitVelocityMps??0;
           let result='Ground Out';
           let points=0;
           let pitcherPoints=1;
@@ -1330,7 +1329,8 @@ function animate(now){
     }
   }
   if(active&&now>=startTime){
-    const p=Math.min(1,(now-startTime)/duration);
+    // Let the ball travel just beyond the plate so late swings have a real timing window.
+    const p=Math.min(1.13,(now-startTime)/duration);
     const motion=getPitchMotion(pitchKind,p);
     const handPosition=getPitcherThrowingHandPosition();
     ball.visible=true;
