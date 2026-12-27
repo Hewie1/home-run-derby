@@ -987,7 +987,7 @@ function updatePCI(e){
   pciY=Math.max(zoneCenterY-rect.height*.18,Math.min(zoneCenterY+rect.height*.18,e.clientY));
   pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';
 }
-renderer.domElement.addEventListener('pointermove',updatePCI);
+window.addEventListener('pointermove',updatePCI,{passive:true});
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
@@ -1489,8 +1489,13 @@ function animate(now){
       batter.rotation.copy(batter.userData.baseRotation);
       batter.position.copy(batter.userData.basePosition);
       batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
-      bat.position.copy(bat.userData.basePosition);
-      bat.quaternion.copy(bat.userData.baseQuaternion);
+      // Keep the bat connected to the hands while it gently rocks in the stance.
+      const idleSway=Math.sin(now*.00235)*.052;
+      const idleTilt=Math.sin(now*.0017+1.1)*.022;
+      const idleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(idleTilt,0,idleSway));
+      bat.quaternion.copy(bat.userData.baseQuaternion).multiply(idleRotation);
+      const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+      bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
       bat.scale.y=1;
     }
   }
