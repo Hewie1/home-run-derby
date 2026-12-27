@@ -1367,6 +1367,8 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   updateDuelScore();
   pendingScore={batterPoints,pitcherPoints};
   active=false;
+  // Let the batter step out of the box between at-bats, then return before the next pitch.
+  batter.userData.atBatWalkStart=performance.now();
   scheduleNextPitch(delay);
 }
 
@@ -1569,6 +1571,34 @@ function animate(now){
       bat.position.copy(bat.userData.basePosition);
       bat.quaternion.copy(bat.userData.baseQuaternion);
       bat.scale.y=1;
+    }
+  }
+  if(batter.userData.atBatWalkStart){
+    const walkElapsed=(now-batter.userData.atBatWalkStart)/1000;
+    const walkOut=THREE.MathUtils.smoothstep(walkElapsed,0,.78);
+    const walkBack=THREE.MathUtils.smoothstep(walkElapsed,1.55,2.38);
+    const walkOffset=1.65*(walkOut-walkBack);
+    const walking=walkElapsed<.78||(walkElapsed>=1.55&&walkElapsed<2.38);
+    const gait=walking?Math.sin(walkElapsed*Math.PI*3.2):0;
+    batter.position.x=batter.userData.basePosition.x-walkOffset;
+    batter.position.y=batter.userData.basePosition.y+(walking?Math.abs(gait)*.045:0);
+    batter.rotation.y=batter.userData.baseRotation.y+(walking?Math.sin(walkElapsed*Math.PI*1.6)*.045:0);
+    batterLegs.forEach(leg=>{
+      const side=leg.userData.personLeg==='right'?1:-1;
+      leg.rotation.x=walking?gait*.32*side:0;
+    });
+    batterArms.forEach(arm=>{
+      const side=arm.userData.personArm==='right'?1:-1;
+      const base=arm.userData.baseRotation;
+      arm.rotation.x=base.x+(walking?-gait*.12*side:0);
+      arm.rotation.z=base.z+(walking?gait*.08*side:0);
+    });
+    if(walkElapsed>=2.42){
+      batter.userData.atBatWalkStart=0;
+      batter.position.copy(batter.userData.basePosition);
+      batter.rotation.copy(batter.userData.baseRotation);
+      batterLegs.forEach(leg=>leg.rotation.set(0,0,0));
+      batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
     }
   }
   if(pitchLocationMarker.visible){
