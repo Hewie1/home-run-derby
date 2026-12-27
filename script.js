@@ -670,6 +670,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
     velocity:new THREE.Vector3(Math.sin(angle)*speed*Math.cos(launch),speed*Math.sin(launch),-Math.cos(angle)*speed*Math.cos(launch)),
     start:contactTime,
     previous:contactTime,
+    previousPosition:launchOrigin.clone(),
     launchAngleDeg,
     exitVelocityMps,
     contactQuality:quality
@@ -856,7 +857,7 @@ function pitch(){
     }finally{
       active=false;ball.visible=false;
     }
-  },windupDelay+duration+55);
+  },windupDelay+duration*1.13);
 }
 
 function message(text){
@@ -944,7 +945,8 @@ function swing(){
   pendingHitResult={outcome,batterPoints,pitcherPoints};
   hitStart=now;hitUntil=now+1700;
   launchHit(contactQuality,outcome,pciOffsetX,pciOffsetY,(p-.92)/.20,contactOrigin);
-  pendingHitResult.outcome=hitPhysics.launchAngleDeg>=44?'Pop Up':'In Play';
+  // Keep every fair batted ball eligible for a home run; decide pop-up status after its landing distance is known.
+  pendingHitResult.outcome='In Play';
   updateCount();
 }
 
@@ -956,7 +958,8 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
     origin,
     velocity:new THREE.Vector3(side*(12+Math.random()*2),11.5+Math.random()*2,-5.2),
     start:contactTime,
-    previous:contactTime
+    previous:contactTime,
+    previousPosition:origin.clone()
   };
   hitBall.position.copy(origin);
   hitBall.scale.setScalar(3.2);
@@ -1264,14 +1267,22 @@ function animate(now){
     positions[2]=hitBall.position.z;
     hitTrail.geometry.attributes.position.needsUpdate=true;
     hitTrail.position.set(0,0,0);
-    // A home run is only awarded when the ball actually clears the outfield wall.
-    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&hitBall.position.z<-30.2&&hitBall.position.y>2.7){
-      hitBall.userData.homeRunCalled=true;
-      finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
-      announceResult('Home Run');
-      pendingOutcomeCall=null;
-      pendingHitResult=null;
+    // Interpolate the exact wall crossing so fast hits cannot skip the fence check.
+    const wallZ=-30.2;
+    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&hitPhysics.previousPosition&&hitPhysics.previousPosition.z>=wallZ&&hitBall.position.z<wallZ){
+      const crossingT=(wallZ-hitPhysics.previousPosition.z)/(hitBall.position.z-hitPhysics.previousPosition.z);
+      const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
+      const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
+      const fairBoundary=35*(18-wallZ)/48;
+      if(crossingY>2.7&&Math.abs(crossingX)<=fairBoundary){
+        hitBall.userData.homeRunCalled=true;
+        finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
+        announceResult('Home Run');
+        pendingOutcomeCall=null;
+        pendingHitResult=null;
+      }
     }
+    hitPhysics.previousPosition.copy(hitBall.position);
     const resolveLandedBall=()=>{
       if(pendingOutcomeCall&&pendingHitResult){
         const foulBoundary=35*(18-hitBall.position.z)/48;
@@ -1284,14 +1295,14 @@ function animate(now){
         }else{
           const hitDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
           const launchAngle=hitPhysics?.launchAngleDeg??0;
-          const exitSpeed=hitPhysics?.exitVelocityMps??0;
           let result='Ground Out';
           let points=0;
           let pitcherPoints=1;
-          if(launchAngle>=44){result='Pop Up';}
-          else if(hitDistance>=38&&exitSpeed>=42){result='Triple';points=3;pitcherPoints=0;}
-          else if(hitDistance>=18&&exitSpeed>=31){result='Double';points=2;pitcherPoints=0;}
-          else if(hitDistance>=8&&exitSpeed>=25){result='Single';points=1;pitcherPoints=0;}
+          // Actual travel distance determines the hit; extra speed gates caused long hits to be called singles.
+          if(hitDistance>=38){result='Triple';points=3;pitcherPoints=0;}
+          else if(hitDistance>=18){result='Double';points=2;pitcherPoints=0;}
+          else if(launchAngle>=44&&hitDistance<18){result='Pop Up';}
+          else if(hitDistance>=8){result='Single';points=1;pitcherPoints=0;}
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
@@ -1330,7 +1341,8 @@ function animate(now){
     }
   }
   if(active&&now>=startTime){
-    const p=Math.min(1,(now-startTime)/duration);
+    // Let the ball travel just beyond the plate so late swings have a real timing window.
+    const p=Math.min(1.13,(now-startTime)/duration);
     const motion=getPitchMotion(pitchKind,p);
     const handPosition=getPitcherThrowingHandPosition();
     ball.visible=true;
