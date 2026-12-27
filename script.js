@@ -4,8 +4,8 @@ scene.background=new THREE.Color(0x08111b);
 scene.fog=new THREE.FogExp2(0x08111b,.006);
 
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
-camera.position.set(0,3.15,34.5);
-camera.lookAt(0,1.72,1.5);
+camera.position.set(0,3.05,34.5);
+camera.lookAt(0,1.78,16.8);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
@@ -240,13 +240,13 @@ function person(uniform=0xdddeda,skin=0x916149){
   [-.34,.34].forEach(x=>{
     // Pivot the complete leg at the hip so the batter can lift his lead knee.
     const leg=new THREE.Group();
-    leg.position.set(x,.85,-.08);leg.userData.personLeg=x>0?'right':'left';
-    const upperLeg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
-    leg.add(upperLeg);
-    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
-    calf.position.set(0,-1.55,0);leg.add(calf);
-    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
-    shoe.position.set(0,-.73,.17);leg.add(shoe);
+    leg.position.set(x,1.55,-.08);leg.userData.personLeg=x>0?'right':'left';
+    const upperLeg=new THREE.Mesh(new THREE.CylinderGeometry(.25,.21,.82,16),pantsMat);
+    upperLeg.position.y=-.41;leg.add(upperLeg);
+    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.205,.16,.76,16),pantsMat);
+    calf.position.set(0,-1.20,0);leg.add(calf);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.36,.18,.66),mat(0x25292d,.58));
+    shoe.position.set(0,-1.53,.18);leg.add(shoe);
     g.add(leg);
   });
   [-.7,.7].forEach(x=>{
@@ -277,7 +277,7 @@ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Mat
 helmet.position.set(0,3.48,0);batter.add(helmet);
 const batLength=6.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
-bat.position.set(-.55,2.55,-.10);bat.rotation.z=-.78;bat.rotation.x=.38;batter.add(bat);
+bat.position.set(-.55,2.55,-.10);bat.rotation.z=-1.18;bat.rotation.x=.16;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
 bat.updateMatrix();
 const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
@@ -382,20 +382,20 @@ foulLines.forEach(points=>{
   ));
 });
 
-const zonePoints=[new THREE.Vector3(-.82,1.08,18.43),new THREE.Vector3(.82,1.08,18.43),new THREE.Vector3(.82,2.62,18.43),new THREE.Vector3(-.82,2.62,18.43)];
-const strikeZoneFill=new THREE.Mesh(new THREE.PlaneGeometry(1.64,1.54),new THREE.MeshBasicMaterial({color:0x8de7e9,transparent:true,opacity:.075,depthWrite:false,side:THREE.DoubleSide}));
+const zonePoints=[new THREE.Vector3(-.88,1.05,18.43),new THREE.Vector3(.88,1.05,18.43),new THREE.Vector3(.88,2.65,18.43),new THREE.Vector3(-.88,2.65,18.43)];
+const strikeZoneFill=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.60),new THREE.MeshBasicMaterial({color:0x8de7e9,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));
 strikeZoneFill.position.set(0,1.85,18.42);scene.add(strikeZoneFill);
-scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xf5ffff,transparent:true,opacity:.95})));
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1})));
 
 function batterBoxLine(from,to){
   const geometry=new THREE.BufferGeometry().setFromPoints([from,to]);
   scene.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95})));
 }
 // Original chalk batter-box outlines around the plate-side batter position.
-batterBoxLine(new THREE.Vector3(-4.95,.035,15.7),new THREE.Vector3(-4.95,.035,21.8));
-batterBoxLine(new THREE.Vector3(-1.05,.035,15.7),new THREE.Vector3(-1.05,.035,21.8));
-batterBoxLine(new THREE.Vector3(-4.95,.035,15.7),new THREE.Vector3(-1.05,.035,15.7));
-batterBoxLine(new THREE.Vector3(-4.95,.035,21.8),new THREE.Vector3(-1.05,.035,21.8));
+batterBoxLine(new THREE.Vector3(-3.62,.04,16.9),new THREE.Vector3(-3.62,.04,21.15));
+batterBoxLine(new THREE.Vector3(-.98,.04,16.9),new THREE.Vector3(-.98,.04,21.15));
+batterBoxLine(new THREE.Vector3(-3.62,.04,16.9),new THREE.Vector3(-.98,.04,16.9));
+batterBoxLine(new THREE.Vector3(-3.62,.04,21.15),new THREE.Vector3(-.98,.04,21.15));
 
 const pitchers={
   // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
@@ -1462,9 +1462,9 @@ function animate(now){
       const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
       const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
       if(leadLeg){
-        leadLeg.rotation.z=THREE.MathUtils.lerp(-.62,0,legPlant);
+        leadLeg.rotation.z=THREE.MathUtils.lerp(-.38,0,legPlant);
         const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
-        if(leadCalf)leadCalf.rotation.z=THREE.MathUtils.lerp(.82,0,legPlant);
+        if(leadCalf)leadCalf.rotation.z=THREE.MathUtils.lerp(.42,0,legPlant);
       }
       if(trailLeg)trailLeg.rotation.z=-.035*legPlant;
       batter.rotation.y=Math.PI/2+load*.10-Math.sin(stride*Math.PI)*.34+finish*.13;
@@ -1539,8 +1539,8 @@ function animate(now){
       // Keep the bat connected to the hands while it gently rocks in the stance.
       // A more readable MLB-style pre-pitch bat waggle: the barrel rocks
       // side-to-side with a smaller lift/drop, continuing through the pitch flight.
-      const idleSway=Math.sin(now*.0028)*.065+Math.sin(now*.0014+1.2)*.014;
-      const idleTilt=Math.sin(now*.0020+1.1)*.022;
+      const idleSway=Math.sin(now*.0024)*.028+Math.sin(now*.0012+1.2)*.008;
+      const idleTilt=Math.sin(now*.0018+1.1)*.012;
       const idleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(idleTilt,0,idleSway));
       bat.quaternion.copy(bat.userData.baseQuaternion).multiply(idleRotation);
       const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
@@ -1559,13 +1559,13 @@ function animate(now){
     const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
     const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
     if(leadLeg){
-      leadLeg.rotation.z=-.62*loadProgress;
+      leadLeg.rotation.z=-.38*loadProgress;
       const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
-      if(leadCalf)leadCalf.rotation.z=.82*loadProgress;
+      if(leadCalf)leadCalf.rotation.z=.42*loadProgress;
     }
     if(trailLeg)trailLeg.rotation.z=0;
-    const waggle=Math.sin(now*.0032)*.075+Math.sin(now*.0016+1.1)*.018;
-    const lift=Math.sin(now*.0026+.7)*.025;
+    const waggle=Math.sin(now*.0024)*.028+Math.sin(now*.0012+1.1)*.008;
+    const lift=Math.sin(now*.0020+.7)*.012;
     const waggleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(lift,0,waggle));
     bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggleRotation);
     const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
