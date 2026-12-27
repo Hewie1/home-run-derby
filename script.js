@@ -7,13 +7,13 @@ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
 camera.position.set(0,2.15,23.5);
 camera.lookAt(0,1.45,-13);
 
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+// Prioritize stable frame delivery over expensive full-resolution rendering.
+const renderQuality={min:.55,max:Math.min(devicePixelRatio,1),current:Math.min(devicePixelRatio,1),sampleStart:performance.now(),frames:0};
+renderer.setPixelRatio(renderQuality.current);
 renderer.setSize(innerWidth,innerHeight);
-// Adapt render resolution to sustained frame rate instead of letting the GPU stall.
-const renderQuality={min:.85,max:Math.min(devicePixelRatio,1.5),sampleStart:performance.now(),frames:0};
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// Dynamic shadows are a major GPU cost in this detailed stadium; the baked lighting remains.
+renderer.shadowMap.enabled=false;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 viewport.appendChild(renderer.domElement);
@@ -23,8 +23,7 @@ viewport.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc8ddf4,0x514638,.92));
 const sun=new THREE.DirectionalLight(0xffedcf,2.15);
 sun.position.set(-24,34,18);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
+sun.castShadow=false;
 sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
 sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
 sun.shadow.camera.near=1;sun.shadow.camera.far=110;
@@ -880,8 +879,8 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const timingQuality=1-Math.abs(timing);
 
   // A centered barrel impact carries; mishits lose a substantial amount of speed.
-  const exitVelocityMps=25+quality*24;
-  const speed=12+quality*23+timingQuality*2;
+  const exitVelocityMps=30+quality*25;
+  const speed=16+quality*27+timingQuality*2;
 
   // Early contact pulls to the left side; late contact sends the ball the other way.
   // PCI adds a smaller, predictable spray adjustment instead of the old
@@ -898,7 +897,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   // Hitting above/below the ball changes launch angle; timing has only a
   // modest secondary effect. The range favors grounders, liners and fly balls.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    19+verticalContact*29+timing*6+(Math.random()-.5)*2,
+    21+verticalContact*29+timing*6+(Math.random()-.5)*2,
     -12,58
   );
   const angle=THREE.MathUtils.degToRad(sprayDeg);
@@ -1430,8 +1429,8 @@ function animate(now){
       const measuredFps=renderQuality.frames/(qualityElapsed/1000);
       const current=renderQuality.current??renderQuality.max;
       let next=current;
-      if(measuredFps<50)next=Math.max(renderQuality.min,current-.12);
-      else if(measuredFps>58)next=Math.min(renderQuality.max,current+.06);
+      if(measuredFps<55)next=Math.max(renderQuality.min,current-.15);
+      else if(measuredFps>59)next=Math.min(renderQuality.max,current+.04);
       if(Math.abs(next-current)>.001){
         renderQuality.current=next;
         renderer.setPixelRatio(next);
@@ -1616,7 +1615,8 @@ function animate(now){
       hitBall.position.y=groundY;
       hitPhysics.velocity.y=0;
       const horizontalSpeed=Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z);
-      const rollingFriction=Math.pow(.994,dt*60);
+      const infieldRoll=Math.hypot(hitBall.position.x,18.44-hitBall.position.z)<18;
+      const rollingFriction=Math.pow(infieldRoll?.86:.994,dt*60);
       hitPhysics.velocity.x*=rollingFriction;
       hitPhysics.velocity.z*=rollingFriction;
       hitBall.position.x+=hitPhysics.velocity.x*dt;
@@ -1627,7 +1627,7 @@ function animate(now){
         const rollAxis=new THREE.Vector3(direction.z,0,-direction.x);
         hitBall.rotateOnWorldAxis(rollAxis,rollDistance/.13);
       }
-      if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<.12 || (now-hitPhysics.landedAt)>18000){
+      if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<(infieldRoll?.65:.12) || (now-hitPhysics.landedAt)>(infieldRoll?2400:18000)){
         hitPhysics.velocity.set(0,0,0);
         hitPhysics.stopAfterRoll=true;
       }
