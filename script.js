@@ -1494,15 +1494,15 @@ function animate(now){
       bat.scale.y=1;
     }
   }else{
-    // Rest the bat over the back shoulder, angled toward the camera.
-    // A very small yaw gives the hitter a quiet, natural pre-pitch waggle.
-    // Rotate around the batter's local vertical axis so the barrel visibly
-    // rocks toward and away from the camera, rather than twisting in place.
-    const waggle=Math.sin(now*.0032)*.13;
+    // Keep the bat resting over the back shoulder and waggle it toward
+    // and away from the camera by rotating in the batter's parent space.
+    // Pre-multiplication is important: post-multiplication twists around
+    // the bat's own length and barely moves the barrel.
+    const waggle=Math.sin(now*.003)*.11;
     const waggleRotation=new THREE.Quaternion().setFromAxisAngle(
       new THREE.Vector3(0,1,0),waggle
     );
-    bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggleRotation);
+    bat.quaternion.copy(waggleRotation).multiply(bat.userData.baseQuaternion);
     const restingBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
     bat.position.copy(batHandPosition).addScaledVector(restingBarrelDirection,batLength*.5);
     bat.scale.y=1;
