@@ -1068,11 +1068,12 @@ function pitch(){
   targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
   pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
-  $('pitchType').textContent='';
-  $('pitchVelocity').textContent='';
   const pitchBaseVelocity=p.pitchVelos?.[pitchKind]??p.velo;
   const displayedVelocity=pitchBaseVelocity+Math.round(Math.random()*2-1);
   pitchReadoutVelocity=displayedVelocity;
+  // Keep the broadcast pitch label visible from release through the next pitch.
+  $('pitchType').textContent=pitchKind;
+  $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   const windupDelay=570+Math.random()*180;
