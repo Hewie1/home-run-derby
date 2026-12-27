@@ -268,24 +268,14 @@ batter.children.forEach(child=>{
 });
 const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0xc79a32));
 helmet.position.set(0,3.48,0);batter.add(helmet);
-// The camera is behind the batter, so the bat barrel must point away
-// from the camera and out toward the field to remain on screen.
-const batLength=4.0;
-const bat=new THREE.Mesh(
-  new THREE.CylinderGeometry(.24,.105,batLength,20),
-  new THREE.MeshStandardMaterial({
-    color:0xffc45e,emissive:0x5b2c00,emissiveIntensity:.42,
-    roughness:.42,metalness:.02
-  })
-);
-const batHandPosition=new THREE.Vector3(-.55,2.85,.35);
-batter.add(bat);
-// Angle the bat diagonally across the camera view: its depth component
-// brings it toward the screen while its sideways component prevents
-// it from disappearing end-on into the camera.
-const batRestDirection=new THREE.Vector3(-.58,.55,.60).normalize();
-bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
+const batLength=6.2;
+const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
+bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
+const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
+bat.updateMatrix();
+const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
 bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
+bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
 bat.userData.basePosition=bat.position.clone();
 bat.userData.baseQuaternion=bat.quaternion.clone();
 
@@ -1503,16 +1493,6 @@ function animate(now){
       bat.quaternion.copy(bat.userData.baseQuaternion);
       bat.scale.y=1;
     }
-  }else{
-    // Visible pre-pitch waggle while keeping the handle anchored at the hands.
-    const waggle=Math.sin(now*.0032)*.12;
-    const waggleRotation=new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0,0,1),waggle
-    );
-    bat.quaternion.copy(waggleRotation).multiply(bat.userData.baseQuaternion);
-    const restingBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-    bat.position.copy(batHandPosition).addScaledVector(restingBarrelDirection,batLength*.5);
-    bat.scale.y=1;
   }
   if(pitchLocationMarker.visible){
     const markerLife=THREE.MathUtils.clamp((pitchMarkerUntil-now)/(pitchMarkerUntil-pitchMarkerStart),0,1);
