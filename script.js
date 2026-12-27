@@ -909,6 +909,10 @@ function swing(){
   if(timingError<=.075 && edgeContact>.28){
     const foulChance=THREE.MathUtils.clamp(.30+(edgeContact-.28)*1.05,.30,.90);
     if(Math.random()<foulChance){
+      // Stop the delayed pitch-at-plate callback from announcing a strike after foul contact.
+      clearTimeout(pitchTimeout);
+      clearTimeout(pitchSfxTimeout);
+      pitchResultLocked=true;
       // A foul strike is charged once, after the ball is confirmed foul on landing.
       playMissSound();
       // Wait until the ball lands before announcing the foul.
