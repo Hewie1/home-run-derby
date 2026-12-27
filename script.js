@@ -202,21 +202,6 @@ fascia.position.set(0,15.8,-31.5);scene.add(fascia);
   const truss=new THREE.Mesh(new THREE.BoxGeometry(.24,1.2,20),mat(0x68737a,.48));
   truss.position.set(x,17.2,-40);scene.add(truss);
 });
-const boardCanvas=document.createElement('canvas');boardCanvas.width=1024;boardCanvas.height=384;
-const boardCtx=boardCanvas.getContext('2d');
-boardCtx.fillStyle='#071725';boardCtx.fillRect(0,0,1024,384);
-boardCtx.fillStyle='#153c59';boardCtx.fillRect(18,18,988,348);
-boardCtx.textAlign='center';
-boardCtx.fillStyle='#e7b75d';boardCtx.font='bold 38px Arial';
-boardCtx.fillText('HOME RUN DERBY',512,170);
-boardCtx.fillStyle='#c8d4dc';boardCtx.font='28px Arial';
-boardCtx.fillText('PLAY BALL',512,292);
-const boardTexture=new THREE.CanvasTexture(boardCanvas);
-if(THREE.SRGBColorSpace)boardTexture.colorSpace=THREE.SRGBColorSpace;
-const scoreboard=new THREE.Mesh(new THREE.PlaneGeometry(19,7.1),new THREE.MeshBasicMaterial({map:boardTexture}));
-scoreboard.position.set(0,11.2,-31.05);scene.add(scoreboard);
-
-
 const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.2,7.2,1.15,48),mat(0x9b704f));
 mound.position.set(0,.575,-13.2);scene.add(mound);
 const moundTop=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,.08,32),mat(0x92704d));
