@@ -1116,8 +1116,6 @@ function resolveSwingMiss(){
   clearTimeout(pitchTimeout);
   pitchResultLocked=true;
   setPitchBallGhost(true);
-  playMissSound();
-  message('SWING AND MISS');
   setTimeout(()=>{
     if(gameOver)return;
     pitchLocationMarker.position.copy(getPitchLanding());
@@ -1126,18 +1124,22 @@ function resolveSwingMiss(){
     pitchLocationMarker.visible=true;
     pitchMarkerStart=performance.now();
     pitchMarkerUntil=pitchMarkerStart+650;
+    // Resolve a swing-and-miss exactly like a taken pitch called for a strike.
     playCatchSound();
-    sayStrikeCall();
+    $('pitchType').textContent=pitchKind;
+    $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
+    showPitchReadout();
     strikesCount++;
-    updateCount();
+    playCallSound('strike');
     active=false;
     ball.visible=false;
     if(strikesCount>=3){
       outsCount++;
-      finishAtBat({pitcherPoints:1,delay:5000});
+      finishAtBat({pitcherPoints:1,delay:3600});
       announceResult('Strikeout');
     }else{
       message('STRIKE!');
+      updateCount();
       scheduleNextPitch(4400);
     }
   },remaining);
