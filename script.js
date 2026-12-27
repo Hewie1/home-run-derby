@@ -1393,7 +1393,7 @@ function animate(now){
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
         leg.rotation.x=index===0?1.57*lift:.12*lift;
-        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
+        const calf=leg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
         if(calf)calf.rotation.x=-1.57*lift;
       });
     }else{
@@ -1547,7 +1547,7 @@ function animate(now){
     const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
     if(leadLeg){
       leadLeg.rotation.z=-.62*kickLift;
-      const leadCalf=leadLeg.children.find(child=>child.geometry?.type==='CylinderGeometry');
+      const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
       if(leadCalf)leadCalf.rotation.z=.82*kickLift;
     }
     if(trailLeg)trailLeg.rotation.z=.035*Math.sin(now*.002);
