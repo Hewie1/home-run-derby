@@ -1494,13 +1494,12 @@ function animate(now){
       bat.scale.y=1;
     }
   }else{
-    // Keep the bat resting over the back shoulder and waggle it toward
-    // and away from the camera by rotating in the batter's parent space.
-    // Pre-multiplication is important: post-multiplication twists around
-    // the bat's own length and barely moves the barrel.
-    const waggle=Math.sin(now*.003)*.11;
+    // Keep the bat planted over the back shoulder. The camera is on the
+    // batter's local -X side, so waggle around local Z to move the barrel
+    // slightly toward and away from the screen (not around the bat shaft).
+    const waggle=Math.sin(now*.003)*.065;
     const waggleRotation=new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0,1,0),waggle
+      new THREE.Vector3(0,0,1),waggle
     );
     bat.quaternion.copy(waggleRotation).multiply(bat.userData.baseQuaternion);
     const restingBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
