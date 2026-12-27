@@ -1430,28 +1430,45 @@ function getPitcherThrowingHandPosition(){
 function animate(now){
   requestAnimationFrame(animate);
   const windDuration=720;
+  const pitcherStyle=current;
+  const isChapman=pitcherStyle==='chapman';
+  const isSkenes=pitcherStyle==='skenes';
+  const isRandy=pitcherStyle==='randy';
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
-    // Knee lift, balance point, then a powerful forward drive and release.
+    // Skenes brings the glove up to his face and holds it there before the leg lift.
+    const gloveSide=pitchers[current].hand==='L'?'right':'left';
+    const gloveArm=pitcher.children.find(child=>child.userData.personArm===gloveSide);
+    if(isSkenes&&gloveArm){
+      const glovePrep=THREE.MathUtils.smoothstep(windProgress,0,.34);
+      gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,1.22,glovePrep);
+      gloveArm.rotation.x=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.x,-.32,glovePrep);
+    }
+    // Chapman coils his lift leg farther back and gathers more before driving forward.
+    const liftAngle=isChapman?2.12:1.57;
+    const calfAngle=isChapman?-1.92:-1.57;
+    const bodyLean=isChapman?-1.08:-.95;
+    const bodyTurn=isChapman?-.76:-.58;
+    const bodyLift=isChapman?1.12:.95;
     if(windProgress<.48){
-      pitcher.rotation.x=-.95;
-      pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
-      pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
+      pitcher.rotation.x=bodyLean;
+      pitcher.rotation.z=bodyTurn*THREE.MathUtils.smoothstep(windProgress,0,.48);
+      pitcher.position.y=pitcherWindup.basePosition.y+bodyLift*THREE.MathUtils.smoothstep(windProgress,0,.48);
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
-        leg.rotation.x=index===0?1.57*lift:.12*lift;
+        leg.rotation.x=index===0?liftAngle*lift:.12*lift;
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=-1.57*lift;
+        if(calf)calf.rotation.x=calfAngle*lift;
       });
     }else{
       const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
-      pitcher.rotation.x=-.95*(1-drive);
-      pitcher.rotation.z=-.58*(1-drive)+.18*drive;
-      pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
+      pitcher.rotation.x=bodyLean*(1-drive);
+      pitcher.rotation.z=bodyTurn*(1-drive)+.18*drive;
+      pitcher.position.y=pitcherWindup.basePosition.y+bodyLift*(1-drive);
       pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
-        leg.rotation.x=THREE.MathUtils.lerp(index===0?1.57:0,0,drive);
+        leg.rotation.x=THREE.MathUtils.lerp(index===0?liftAngle:0,0,drive);
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=THREE.MathUtils.lerp(-1.57,0,drive);
+        if(calf)calf.rotation.x=THREE.MathUtils.lerp(index===0?calfAngle:0,0,drive);
       });
     }
   }else{
@@ -1480,14 +1497,24 @@ function animate(now){
     if(throwingArm){
       if(releasePhase>0){
         throwingArm.rotation.x=THREE.MathUtils.lerp(-1.95,.95,releasePhase);
-        throwingArm.rotation.z=THREE.MathUtils.lerp(.15,-.15,releasePhase);
+        // Randy Johnson delivers from a distinctly lower, more sidearm slot.
+        throwingArm.rotation.z=isRandy
+          ? THREE.MathUtils.lerp(.82,.48,releasePhase)
+          : THREE.MathUtils.lerp(.15,-.15,releasePhase);
       }else if(delivery>0){
         throwingArm.rotation.x=-1.95*(1-THREE.MathUtils.smoothstep(delivery,0,.55));
+        if(isRandy)throwingArm.rotation.z=THREE.MathUtils.lerp(.82,.48,THREE.MathUtils.smoothstep(delivery,.15,.75));
       }
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
-      gloveArm.rotation.x=releasePhase>0?.35:-.18;
+      if(isSkenes&&active&&now<startTime){
+        const prep=THREE.MathUtils.smoothstep(delivery,0,.34);
+        gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,1.22,prep);
+        gloveArm.rotation.x=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.x,-.32,prep);
+      }else{
+        gloveArm.rotation.x=releasePhase>0?.35:-.18;
+      }
     }
   }
 
