@@ -1048,6 +1048,7 @@ function pitch(){
   hitBall.userData.foul=false;
   hitBall.userData.foulAnnounced=false;
   pitchResultLocked=false;
+  document.querySelector('.pitch-info')?.classList.remove('is-visible');
   setPitchBallGhost(false);
   pitchLocationMarker.visible=false;
   pitchMarkerUntil=0;
@@ -1071,9 +1072,6 @@ function pitch(){
   const pitchBaseVelocity=p.pitchVelos?.[pitchKind]??p.velo;
   const displayedVelocity=pitchBaseVelocity+Math.round(Math.random()*2-1);
   pitchReadoutVelocity=displayedVelocity;
-  // Keep the broadcast pitch label visible from release through the next pitch.
-  $('pitchType').textContent=pitchKind;
-  $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   const windupDelay=570+Math.random()*180;
@@ -1102,6 +1100,7 @@ function pitch(){
       playCatchSound();
       $('pitchType').textContent=pitchKind;
       $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
+      document.querySelector('.pitch-info')?.classList.add('is-visible');
       showPitchReadout();
       if(inZone){
         strikesCount++;
@@ -1158,6 +1157,7 @@ function resolveSwingMiss(){
     playCatchSound();
     $('pitchType').textContent=pitchKind;
     $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
+    document.querySelector('.pitch-info')?.classList.add('is-visible');
     showPitchReadout();
     strikesCount++;
     playCallSound('strike');
