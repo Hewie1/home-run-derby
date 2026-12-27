@@ -279,7 +279,7 @@ function applyPitcherAppearance(){
   }
 }
 let current='randy',active=false,startTime=0,duration=1450,pitchLocation={x:.05,y:1.1};
-let swingUntil=0,pitchTimeout,pitchSfxTimeout,hitUntil=0,hitStart=0;
+let swingUntil=0,pitchTimeout,pitchSfxTimeout,hitUntil=0,hitStart=0,activeUmpireStrikeSource=null;
 let ballsCount=0,strikesCount=0,outsCount=0,hitsCount=0;
 let hitPhysics=null;
 let pitchResultLocked=false;
@@ -532,8 +532,25 @@ function umpireSay(call){
     'Strike!':'strike','Strike':'strike','Strike 3!':'strike3','Strike 3':'strike3',
     'Strikeout!':'strikeout','Strikeout':'strikeout','Ball!':'ball','Ball':'ball','Walk':'walk'
   };
-  const buffer=umpireCallBuffers.get(aliases[call]||call);
+  const key=aliases[call]||call;
+  // Never play an umpire strike call while a foul ball is being announced/resolved.
+  if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
+  const buffer=umpireCallBuffers.get(key);
   if(!buffer)return;
+  if(key==='strike'||key==='strike3'){
+    const audio=ensureAudio();
+    if(!audio)return;
+    if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){}}
+    const source=audio.createBufferSource();
+    const gain=audio.createGain();
+    source.buffer=buffer;
+    gain.gain.value=3;
+    source.connect(gain).connect(masterGain);
+    activeUmpireStrikeSource=source;
+    source.onended=()=>{if(activeUmpireStrikeSource===source)activeUmpireStrikeSource=null;};
+    source.start(0,0,Math.min(buffer.duration,3));
+    return;
+  }
   playImpactSample(buffer,Math.min(buffer.duration,3),3);
 }
 
@@ -1315,6 +1332,8 @@ function animate(now){
         const foulBoundary=35*(18-hitBall.position.z)/48;
         const isFoul=hitBall.userData.foul||hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
         if(isFoul){
+          hitBall.userData.foul=true;
+          if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){} activeUmpireStrikeSource=null;}
           announceResult('Foul');
           // A foul can add a strike to the count, but never play or display a separate strike call.
           if(strikesCount<2)strikesCount++;
