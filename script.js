@@ -1109,11 +1109,41 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
-  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  // A swing-and-miss does not stop the pitch mid-flight. Let the ball reach
+  // the plate, then resolve the strike at the same point as a taken strike.
+  const resolveSwingMiss=()=>{
+    playMissSound();
+    const arrivalTime=startTime+duration*1.13;
+    const remainingFlight=Math.max(0,arrivalTime-performance.now());
+    pitchTimeout=setTimeout(()=>{
+      if(gameOver)return;
+      ball.visible=false;
+      active=false;
+      pitchLocationMarker.position.copy(getPitchLanding());
+      pitchLocationMarker.scale.setScalar(1);
+      pitchLocationMarker.material.opacity=.9;
+      pitchLocationMarker.visible=true;
+      pitchMarkerStart=performance.now();
+      pitchMarkerUntil=pitchMarkerStart+650;
+      playCatchSound();
+      strikesCount++;
+      sayStrikeCall();
+      message(strikesCount>=3?'STRIKEOUT':'STRIKE!');
+      updateCount();
+      if(strikesCount>=3){
+        outsCount++;
+        finishAtBat({pitcherPoints:1,delay:5000});
+        announceResult('Strikeout');
+      }else{
+        scheduleNextPitch(4400);
+      }
+    },remainingFlight);
+  };
+  if(p<.72){resolveSwingMiss();return;}
+  if(p>1.12){resolveSwingMiss();return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(!inZone && timingError>.18){resolveSwingMiss();return;}
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
   // This keeps the visual PCI position and the resulting spray/launch direction aligned.
@@ -1153,13 +1183,8 @@ function swing(){
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
   if(timingError>.215 || pciError>.96){
-    strikesCount++;
-    sayStrikeCall();
-    playMissSound();
-    playCatchSound();
-    message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
-    active=false;ball.visible=false;updateCount();
-    if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
+    message('SWING AND MISS');
+    resolveSwingMiss();
     return;
   }
 
