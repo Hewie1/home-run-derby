@@ -945,7 +945,8 @@ function swing(){
   pendingHitResult={outcome,batterPoints,pitcherPoints};
   hitStart=now;hitUntil=now+1700;
   launchHit(contactQuality,outcome,pciOffsetX,pciOffsetY,(p-.92)/.20,contactOrigin);
-  pendingHitResult.outcome=hitPhysics.launchAngleDeg>=44?'Pop Up':'In Play';
+  // Keep every fair batted ball eligible for a home run; decide pop-up status after its landing distance is known.
+  pendingHitResult.outcome='In Play';
   updateCount();
 }
 
@@ -1300,8 +1301,8 @@ function animate(now){
           // Actual travel distance determines the hit; extra speed gates caused long hits to be called singles.
           if(hitDistance>=38){result='Triple';points=3;pitcherPoints=0;}
           else if(hitDistance>=18){result='Double';points=2;pitcherPoints=0;}
+          else if(launchAngle>=44&&hitDistance<18){result='Pop Up';}
           else if(hitDistance>=8){result='Single';points=1;pitcherPoints=0;}
-          else if(launchAngle>=38){result='Pop Up';}
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
