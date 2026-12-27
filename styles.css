@@ -50,3 +50,16 @@
 .game-over-card h1{margin:0 0 10px;font:800 64px "Barlow Condensed";color:#63d5dc}
 .game-over-card p{margin:0 0 26px;font:800 20px "Barlow Condensed";letter-spacing:.08em}
 #playAgainButton{border:2px solid #63d5dc;background:#63d5dc;color:#071018;padding:12px 30px;font:800 20px "Barlow Condensed";cursor:pointer}
+
+/* Larger, easier-to-read pitcher selection lobby. */
+.start-card{width:min(660px,calc(100% - 36px));padding:62px 52px;border-width:2px}
+.start-brand{font-size:60px}
+.start-card p{font-size:12px;margin:22px 0 8px}
+.start-card h1{font-size:46px;margin-bottom:34px}
+.pitcher-choices{gap:14px;margin-bottom:30px}
+.pitcher-choices button{grid-template-columns:58px 1fr;min-height:82px;padding:10px 14px;border-width:2px}
+.pitcher-choices button b{font-size:34px}
+.pitcher-choices button span{font-size:23px}
+.pitcher-choices button small{font-size:12px}
+#startButton{padding:16px 46px;font-size:26px}
+@media(max-width:700px){.start-card{width:calc(100% - 24px);padding:34px 20px}.start-brand{font-size:44px}.start-card h1{font-size:34px;margin-bottom:22px}.pitcher-choices{gap:9px}.pitcher-choices button{grid-template-columns:40px 1fr;min-height:68px;padding:7px 8px}.pitcher-choices button b{font-size:25px}.pitcher-choices button span{font-size:17px}.pitcher-choices button small{font-size:9px}#startButton{padding:13px 30px;font-size:21px}}
