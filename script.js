@@ -901,7 +901,7 @@ function swing(){
   if(timingError<=.075 && edgeContact>.28){
     const foulChance=THREE.MathUtils.clamp(.30+(edgeContact-.28)*1.05,.30,.90);
     if(Math.random()<foulChance){
-      if(strikesCount<2){strikesCount++;sayStrikeCall();}
+      // A foul strike is charged once, after the ball is confirmed foul on landing.
       playMissSound();
       message('FOUL!');
       playHitSound(.55);
@@ -952,6 +952,7 @@ function swing(){
 
 function launchFoulBall(contactOffsetX=0,timingOffset=0){
   const origin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
+  ball.visible=false;
   const side=Math.sign(contactOffsetX*.65+timingOffset*.35)||(Math.random()<.5?-1:1);
   const contactTime=performance.now();
   hitPhysics={
@@ -1320,8 +1321,11 @@ function animate(now){
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
         hitPhysics.velocity.y=0;
-        if(pendingHitResult?.outcome==='Pop Up'){
-          // Pop-ups disappear immediately on their first ground contact.
+        const landingDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
+        const isShortPopUp=hitPhysics.launchAngleDeg>=44&&landingDistance<18;
+        if(isShortPopUp){
+          // Classify a short, steep fly at first ground contact and stop it there.
+          pendingHitResult.outcome='Pop Up';
           resolveLandedBall();
         }else{
           // Preserve most of the ball's forward and lateral momentum on contact.
