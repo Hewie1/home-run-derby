@@ -1448,6 +1448,7 @@ function animate(now){
   const throwingSide=pitchers[current].hand==='L'?'left':'right';
   const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
   const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
+  const releasePhase=active&&now>=startTime?THREE.MathUtils.clamp((now-startTime)/360,0,1):0;
   const windActive=active&&now<startTime;
   const windProgress=windActive?THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1):0;
   const smooth=(v,a,b)=>THREE.MathUtils.smoothstep(v,a,b);
@@ -1490,7 +1491,7 @@ function animate(now){
     if(gloveArm){
       if(isSkenes){
         const bringToFace=smooth(windProgress,.02,.25);
-        const hold=1-smooth(windProgress,.42,.64);
+        const hold=1-smooth(windProgress,.78,.96);
         gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,2.48,bringToFace)*hold+gloveArm.userData.baseRotation.z*(1-hold);
         gloveArm.rotation.x=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.x,-.22,bringToFace)*hold;
       }else{
@@ -1499,16 +1500,23 @@ function animate(now){
         gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.72,reach)*(1-stride)-.18*stride;
       }
     }
+  }else if(active&&now>=startTime&&releasePhase<1){
+    const follow=smooth(releasePhase,0,1);
+    pitcher.position.y=pitcherWindup.basePosition.y+.05*(1-follow);
+    pitcher.rotation.x=THREE.MathUtils.lerp(.12,.015,follow);
+    pitcher.rotation.z=THREE.MathUtils.lerp(.10,.015,follow);
+    pitcherLegs.forEach((leg,index)=>{
+      leg.rotation.x=index===0?THREE.MathUtils.lerp(-.34,-.55,follow):THREE.MathUtils.lerp(.24,.08,follow);
+      leg.rotation.z=0;
+    });
   }else{
     pitcher.rotation.copy(pitcherWindup.baseRotation);
     pitcher.position.copy(pitcherWindup.basePosition);
     pitcherLegs.forEach(leg=>{
+      leg.traverse(child=>child.rotation.set(0,0,0));
       leg.rotation.set(0,0,0);
-      leg.children.forEach(child=>child.rotation.set(0,0,0));
     });
   }
-  const releasePhase=active&&now>=startTime
-    ?THREE.MathUtils.clamp((now-startTime)/(duration*.2),0,1):0;
   if(throwingArm){
     if(releasePhase>0){
       const snap=smooth(releasePhase,0,.72);
