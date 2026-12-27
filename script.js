@@ -1609,7 +1609,7 @@ function animate(now){
       }
       if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<.12 || (now-hitPhysics.landedAt)>18000){
         hitPhysics.velocity.set(0,0,0);
-        resolveLandedBall();
+        hitPhysics.stopAfterRoll=true;
       }
     }else{
       hitPhysics.velocity.y-=(hitBall.userData.foul?16.5:9.81)*dt;
@@ -1654,9 +1654,9 @@ function animate(now){
     // Interpolate the exact wall crossing so fast hits cannot skip the fence check.
     const wallZ=-30.2;
     if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&previousPosition.z>=wallZ&&hitBall.position.z<wallZ){
-      const crossingT=(wallZ-hitPhysics.previousPosition.z)/(hitBall.position.z-hitPhysics.previousPosition.z);
-      const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
-      const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
+      const crossingT=(wallZ-previousPosition.z)/(hitBall.position.z-previousPosition.z);
+      const crossingX=THREE.MathUtils.lerp(previousPosition.x,hitBall.position.x,crossingT);
+      const crossingY=THREE.MathUtils.lerp(previousPosition.y,hitBall.position.y,crossingT);
       const fairBoundary=35*(18-wallZ)/48;
       if(crossingY>2.7&&Math.abs(crossingX)<=fairBoundary){
         hitBall.userData.homeRunCalled=true;
@@ -1699,6 +1699,9 @@ function animate(now){
       hitTrail.visible=false;
       hitPhysics=null;
     };
+    if(hitPhysics?.stopAfterRoll){
+      resolveLandedBall();
+    }
     if(hitPhysics?.landedAt && pendingOutcomeCall&&pendingHitResult){
       if(hitBall.userData.foul){
         // Foul balls are called at first ground contact, not after rolling.
