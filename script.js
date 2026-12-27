@@ -869,38 +869,82 @@ function sayStrikeCall(){
 }
 
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
-  // Exit speed falls sharply on mishits; centered barrel contact carries best.
+  // Treat the hit as a bat/ball impact: timing controls pull/opposite-field
+  // direction, PCI contact controls the impact point, and quality controls speed.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const exitVelocityMps=24+quality*30;
-  // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
-  const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
-  // PCI location controls vertical launch: underside = lift, top = ground ball.
-  // Timing adds another independent vertical component and strongly changes spray.
-  const launchAngleDeg=THREE.MathUtils.clamp(
-    18+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*52
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*17
-      +(Math.random()*2-1)*2.5,
-    -28,78
+  const timing=THREE.MathUtils.clamp(timingOffset,-1,1);
+  const horizontalContact=THREE.MathUtils.clamp(contactOffsetX,-1,1);
+  const verticalContact=THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35);
+  const timingQuality=1-Math.abs(timing);
+
+  // A centered barrel impact carries; mishits lose a substantial amount of speed.
+  const exitVelocityMps=25+quality*24;
+  const speed=12+quality*23+timingQuality*2;
+
+  // Early contact pulls to the left side; late contact sends the ball the other way.
+  // PCI adds a smaller, predictable spray adjustment instead of the old
+  // 80-degree multipliers that could turn ordinary contact behind the hitter.
+  const pitchSide=(pitchLocation?.x??0)/.48;
+  const timingSpray=timing*24;
+  const PCIHorizontalSpray=horizontalContact*27;
+  const pitchSpray=pitchSide*5;
+  const sprayDeg=THREE.MathUtils.clamp(
+    timingSpray+PCIHorizontalSpray+pitchSpray+(Math.random()-.5)*2.4,
+    -55,55
   );
-  // Horizontal contact point and swing timing combine to cover the full field.
-  // Early and late contact pull/oppo the ball; extreme PCI positions can redirect it further.
-  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*78;
-  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1.35,1.35)*82;
-  const sprayDeg=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*2.5;
+
+  // Hitting above/below the ball changes launch angle; timing has only a
+  // modest secondary effect. The range favors grounders, liners and fly balls.
+  const launchAngleDeg=THREE.MathUtils.clamp(
+    19+verticalContact*29+timing*6+(Math.random()-.5)*2,
+    -12,58
+  );
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.46*(.38+quality*.72)*(0.78+timingQuality*.22);
+  const horizontalSpeed=speed*Math.cos(launch);
+  const launchVelocity=new THREE.Vector3(
+    Math.sin(angle)*horizontalSpeed,
+    speed*Math.sin(launch),
+    -Math.cos(angle)*horizontalSpeed
+  );
+
+  // Retain a small amount of the pitch's actual incoming momentum. Sample the
+  // same path used to render the pitch so pitch movement and hit direction agree.
+  const pitchProgress=THREE.MathUtils.clamp((performance.now()-startTime)/duration,0,1.13);
+  const pitchPositionAt=progress=>{
+    const p=Math.max(0,Math.min(1.13,progress));
+    const motion=getPitchMotion(pitchKind,p);
+    const handPosition=getPitcherThrowingHandPosition();
+    const pitchEndY=Math.min(pitchLocation.y,handPosition.y-.08);
+    const pitchProgressSmooth=THREE.MathUtils.smoothstep(p,0,1);
+    const downwardArc=Math.sin(p*Math.PI)*.10+motion.drop*p*p;
+    return new THREE.Vector3(
+      THREE.MathUtils.lerp(handPosition.x,pitchLocation.x,p)+motion.breakCurve+motion.tail,
+      Math.min(handPosition.y-.015,THREE.MathUtils.lerp(handPosition.y,pitchEndY,pitchProgressSmooth)-downwardArc),
+      THREE.MathUtils.lerp(handPosition.z,18.44,p)
+    );
+  };
+  const sampleStep=.003;
+  const pitchVelocity=pitchPositionAt(pitchProgress+sampleStep)
+    .sub(pitchPositionAt(pitchProgress-sampleStep))
+    .multiplyScalar(1000/(duration*sampleStep*2));
+  launchVelocity.addScaledVector(pitchVelocity,.10);
+
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
     origin:launchOrigin,
-    velocity:new THREE.Vector3(Math.sin(angle)*speed*Math.cos(launch),speed*Math.sin(launch),-Math.cos(angle)*speed*Math.cos(launch)),
+    velocity:launchVelocity,
     start:contactTime,
     previous:contactTime,
     previousPosition:launchOrigin.clone(),
     launchAngleDeg,
     exitVelocityMps,
-    contactQuality:quality
+    contactQuality:quality,
+    sprayDeg,
+    timingOffset:timing,
+    contactOffsetX:horizontalContact,
+    contactOffsetY:verticalContact
   };
   hitBall.position.copy(hitPhysics.origin);
   hitBall.scale.setScalar(3.2);
@@ -909,7 +953,6 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   hitBall.userData.homeRunCalled=false;
   triggerBatBallAnimation(launchOrigin,contactOffsetX,contactOffsetY,timingOffset,quality,sprayDeg,launchAngleDeg,speed);
 }
-
 function triggerBatBallAnimation(origin,offsetX,offsetY,timingOffset,quality,sprayDeg,launchAngleDeg,speed){
   const now=performance.now();
   const timing=THREE.MathUtils.clamp(timingOffset,-1,1);
