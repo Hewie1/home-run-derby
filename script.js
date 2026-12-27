@@ -268,14 +268,18 @@ batter.children.forEach(child=>{
 });
 const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0xc79a32));
 helmet.position.set(0,3.48,0);batter.add(helmet);
-const batLength=6.2;
-const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
-bat.position.set(-.55,2.55,.05);bat.rotation.z=1.03;bat.rotation.x=.18;batter.add(bat);
+// The camera is behind the batter, so the bat barrel must point away
+// from the camera and out toward the field to remain on screen.
+const batLength=3.8;
+const bat=new THREE.Mesh(
+  new THREE.CylinderGeometry(.17,.075,batLength,18),
+  new THREE.MeshStandardMaterial({color:0xd5a45f,roughness:.58,metalness:.04})
+);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
-bat.updateMatrix();
-const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
-bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
+batter.add(bat);
+const batRestDirection=new THREE.Vector3(.72,.68,.05).normalize();
 bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
+bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
 bat.userData.basePosition=bat.position.clone();
 bat.userData.baseQuaternion=bat.quaternion.clone();
 
@@ -1494,19 +1498,14 @@ function animate(now){
       bat.scale.y=1;
     }
   }else{
-    // Keep the bat planted over the back shoulder. The camera is on the
-    // batter's local -X side, so waggle around local Z to move the barrel
-    // slightly toward and away from the screen (not around the bat shaft).
-    const waggle=Math.sin(now*.003)*.065;
+    // Visible pre-pitch waggle while keeping the handle anchored at the hands.
+    const waggle=Math.sin(now*.0032)*.12;
     const waggleRotation=new THREE.Quaternion().setFromAxisAngle(
       new THREE.Vector3(0,0,1),waggle
     );
     bat.quaternion.copy(waggleRotation).multiply(bat.userData.baseQuaternion);
     const restingBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
     bat.position.copy(batHandPosition).addScaledVector(restingBarrelDirection,batLength*.5);
-    // Add a small, unmistakable depth waggle around the hands. The batter's
-    // local X axis points toward/away from the camera in this view.
-    bat.position.x+=Math.sin(now*.0035)*.24;
     bat.scale.y=1;
   }
   if(pitchLocationMarker.visible){
