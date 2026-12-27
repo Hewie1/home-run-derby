@@ -132,6 +132,30 @@ fanPositions.forEach((positions,index)=>{
   fans.instanceMatrix.needsUpdate=true;
   scene.add(fans);
 });
+// Add a clearly visible upper-deck seating tier above the lower center-field crowd.
+const upperDeckFanPositions=[[],[],[],[]];
+for(let row=0;row<2;row++){
+  const deckY=14.9+row*1.25;
+  const deckZ=-38.7-row*2.45;
+  const upperTier=new THREE.Mesh(new THREE.BoxGeometry(112,1.05,3.0),mat(row%2?0x3b4650:0x303b46,.68));
+  upperTier.position.set(0,deckY,deckZ);
+  scene.add(upperTier);
+  for(let seat=0;seat<85;seat++){
+    const x=-54+seat*1.28;
+    upperDeckFanPositions[(seat+row)%4].push(new THREE.Vector3(x,deckY+.62,deckZ+.72));
+  }
+}
+upperDeckFanPositions.forEach((positions,index)=>{
+  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
+  const transform=new THREE.Object3D();
+  positions.forEach((position,instanceIndex)=>{
+    transform.position.copy(position);
+    transform.updateMatrix();
+    fans.setMatrixAt(instanceIndex,transform.matrix);
+  });
+  fans.instanceMatrix.needsUpdate=true;
+  scene.add(fans);
+});
 // Add two visible side grandstands so the field feels enclosed by a crowd.
 // Tier steps run along the foul-line sides and angle upward away from the field.
 const sideFanPositions=[[],[],[],[]];
