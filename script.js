@@ -132,6 +132,36 @@ fanPositions.forEach((positions,index)=>{
   fans.instanceMatrix.needsUpdate=true;
   scene.add(fans);
 });
+// Add two visible side grandstands so the field feels enclosed by a crowd.
+// Tier steps run along the foul-line sides and angle upward away from the field.
+const sideFanPositions=[[],[],[],[]];
+for(const sideSign of [-1,1]){
+  const sideBase=sideSign*47;
+  const sideStructure=new THREE.Mesh(new THREE.BoxGeometry(15,15,46),mat(0x202a34,.72));
+  sideStructure.position.set(sideSign*55,7.5,-11);scene.add(sideStructure);
+  for(let row=0;row<7;row++){
+    const tier=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.25,47),mat(row%2?0x303b46:0x3b4650,.68));
+    tier.position.set(sideSign*(45.5+row*1.45),2.1+row*1.82,-11);
+    scene.add(tier);
+    for(let seat=0;seat<29;seat++){
+      const z=-32+seat*1.48;
+      const colorIndex=(seat+row+(sideSign>0?1:0))%4;
+      sideFanPositions[colorIndex].push({x:sideSign*(44.7+row*1.45),y:3.0+row*1.82,z,rotationY:sideSign<0?Math.PI/2:-Math.PI/2});
+    }
+  }
+}
+sideFanPositions.forEach((positions,index)=>{
+  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
+  const transform=new THREE.Object3D();
+  positions.forEach((position,instanceIndex)=>{
+    transform.position.set(position.x,position.y,position.z);
+    transform.rotation.y=position.rotationY;
+    transform.updateMatrix();
+    fans.setMatrixAt(instanceIndex,transform.matrix);
+  });
+  fans.instanceMatrix.needsUpdate=true;
+  scene.add(fans);
+});
 const wall=new THREE.Mesh(new THREE.BoxGeometry(110,1.2,.8),mat(0x153f61));
 wall.position.set(0,2.1,-30.2);scene.add(wall);
 
@@ -609,7 +639,7 @@ const umpireCallFiles={
   strike:'./assets/audio/umpire-strike.mp3',
   ball:'./assets/audio/umpire-ball.mp3',
   strike3:'./assets/audio/umpire-strike-3.mp3',
-  strikeout:'./assets/audio/umpire-strikeout.mp3',
+  strikeout:'./assets/audio/umpire-strike-3.mp3',
   walk:'./assets/audio/umpire-walk.mp3'
 };
 
@@ -655,18 +685,15 @@ function umpireSay(call){
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
   const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!'};
-  // Use browser speech for strike calls so the umpire is still audible if an
-  // optional recording fails to decode or the browser cannot play its buffer.
-  if((key==='strike'||key==='strike3'||key==='strikeout')&&'speechSynthesis' in window&&!soundMuted){
-    speakCall(fallbackCalls[key]);
-    return;
-  }
-  const buffer=umpireCallBuffers.get(key);
+  // Prefer the original recorded umpire calls. The strike-three recording
+  // contains the classic strike/you're-out call and is also the strikeout cue.
+  const recordedKey=key==='strikeout'?'strike3':key;
+  const buffer=umpireCallBuffers.get(recordedKey);
   if(!buffer){
     if(fallbackCalls[key])speakCall(fallbackCalls[key]);
     return;
   }
-  if(key==='strike'||key==='strike3'){
+  if(key==='strike'||key==='strike3'||key==='strikeout'){
     const audio=ensureAudio();
     if(!audio)return;
     if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){}}
