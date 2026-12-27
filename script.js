@@ -182,10 +182,9 @@ const boardCanvas=document.createElement('canvas');boardCanvas.width=1024;boardC
 const boardCtx=boardCanvas.getContext('2d');
 boardCtx.fillStyle='#071725';boardCtx.fillRect(0,0,1024,384);
 boardCtx.fillStyle='#153c59';boardCtx.fillRect(18,18,988,348);
-boardCtx.fillStyle='#f1eee2';boardCtx.font='bold 76px Arial';boardCtx.textAlign='center';
-boardCtx.fillText('DIAMOND LIVE',512,142);
+boardCtx.textAlign='center';
 boardCtx.fillStyle='#e7b75d';boardCtx.font='bold 38px Arial';
-boardCtx.fillText('HOME RUN DERBY',512,218);
+boardCtx.fillText('HOME RUN DERBY',512,170);
 boardCtx.fillStyle='#c8d4dc';boardCtx.font='28px Arial';
 boardCtx.fillText('PLAY BALL',512,292);
 const boardTexture=new THREE.CanvasTexture(boardCanvas);
