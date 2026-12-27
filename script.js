@@ -873,7 +873,7 @@ function sayStrikeCall(){
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
   // Give fair contact a livelier exit speed so routine contact produces more playable hits.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const exitVelocityMps=29+quality*34;
+  const exitVelocityMps=34+quality*36;
   // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
   // PCI location controls vertical launch: underside = lift, top = ground ball.
@@ -891,7 +891,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const sprayDeg=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*2.5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.53*(.48+quality*.68)*(0.82+timingQuality*.18);
+  const speed=(exitVelocityMps*1.22)*.57*(.52+quality*.68)*(0.84+timingQuality*.16);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -1167,7 +1167,7 @@ function swing(){
   if(p>1.12){resolveSwingMiss();return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){resolveSwingMiss();return;}
+  if(!inZone && timingError>.22){resolveSwingMiss();return;}
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
   // This keeps the visual PCI position and the resulting spray/launch direction aligned.
@@ -1180,7 +1180,7 @@ function swing(){
   // Edge contact in any direction has a stronger chance to go foul.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
   if(timingError<=.075 && edgeContact>.28){
-    const foulChance=THREE.MathUtils.clamp(.30+(edgeContact-.28)*1.05,.30,.90);
+    const foulChance=THREE.MathUtils.clamp(.18+(edgeContact-.28)*.78,.18,.65);
     if(Math.random()<foulChance){
       // Cut off any strike recording that may already have started as the swing reaches contact.
       if(activeUmpireStrikeSource){
@@ -1206,7 +1206,7 @@ function swing(){
   }
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
-  if(timingError>.215 || pciError>.96){
+  if(timingError>.25 || pciError>1.12){
     resolveSwingMiss();
     return;
   }
@@ -1214,7 +1214,7 @@ function swing(){
   hitsCount++;
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
-  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.45-timingError*9.0,.02,1);
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.18-timingError*6.2,.08,1);
   playHitSound(contactQuality);
   active=false;
   ball.visible=false;
@@ -1593,7 +1593,7 @@ function animate(now){
       const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
       const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
       const fairBoundary=35*(18-wallZ)/48;
-      if(crossingY>2.7&&Math.abs(crossingX)<=fairBoundary){
+      if(crossingY>2.2&&Math.abs(crossingX)<=fairBoundary*1.08){
         hitBall.userData.homeRunCalled=true;
         finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
         announceResult('Home Run');
@@ -1621,10 +1621,10 @@ function animate(now){
           let points=0;
           let pitcherPoints=1;
           // Actual travel distance determines the hit; extra speed gates caused long hits to be called singles.
-          if(hitDistance>=38){result='Triple';points=3;pitcherPoints=0;}
-          else if(hitDistance>=18){result='Double';points=2;pitcherPoints=0;}
+          if(hitDistance>=32){result='Triple';points=3;pitcherPoints=0;}
+          else if(hitDistance>=15){result='Double';points=2;pitcherPoints=0;}
           else if(launchAngle>=44&&hitDistance<18){result='Pop Up';}
-          else if(hitDistance>=8){result='Single';points=1;pitcherPoints=0;}
+          else if(hitDistance>=6){result='Single';points=1;pitcherPoints=0;}
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
