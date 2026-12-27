@@ -1515,8 +1515,10 @@ function animate(now){
       batter.position.copy(batter.userData.basePosition);
       batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
       // Keep the bat connected to the hands while it gently rocks in the stance.
-      const idleSway=Math.sin(now*.00235)*.052;
-      const idleTilt=Math.sin(now*.0017+1.1)*.022;
+      // A more readable MLB-style pre-pitch bat waggle: the barrel rocks
+      // side-to-side with a smaller lift/drop, continuing through the pitch flight.
+      const idleSway=Math.sin(now*.0031)*.115+Math.sin(now*.00155+1.2)*.025;
+      const idleTilt=Math.sin(now*.0022+1.1)*.052;
       const idleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(idleTilt,0,idleSway));
       bat.quaternion.copy(bat.userData.baseQuaternion).multiply(idleRotation);
       const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
