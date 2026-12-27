@@ -870,28 +870,49 @@ function sayStrikeCall(){
   umpireSay(strikesCount>=3?'Strike 3!':'Strike!');
 }
 
+
+// MLB-style outcome selection: the ball's actual landing location on the field
+// determines whether it is an infield out, single, double, triple, or pop-up.
+function classifyHitByLocation(position,launchAngleDeg=0){
+  const depth=18.44-position.z;
+  const lateral=Math.abs(position.x);
+  const fairWidth=Math.max(1,35*depth/48);
+  const lane=lateral/fairWidth;
+  // A steep ball landing in the shallow infield is treated as a caught pop-up.
+  if(launchAngleDeg>=49&&depth<31)return 'Pop Up';
+  // Balls that die in front of the infield or directly at a defender are outs.
+  if(depth<18)return 'Ground Out';
+  // A ball through a side gap can beat the infield even before reaching deep outfield.
+  if(depth<27)return lane>.62?'Single':'Ground Out';
+  // Shallow outfield hits are singles; deeper balls are judged by the gap/corner reached.
+  if(depth<34)return 'Single';
+  if(depth<41)return lane>.66?'Double':'Single';
+  if(depth<46)return lane>.34&&lane<.82?'Triple':'Double';
+  return lane>.72?'Double':'Triple';
+}
+
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
   // Give fair contact a livelier exit speed so routine contact produces more playable hits.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const exitVelocityMps=40+quality*45;
-  // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
+  // Vary exit speed independently so similar contact points can produce very different outcomes.
+  const exitVelocityMps=THREE.MathUtils.clamp(34+quality*50+(Math.random()-.5)*14,28,91);
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
-  // PCI location controls vertical launch: underside = lift, top = ground ball.
-  // Timing adds another independent vertical component and strongly changes spray.
+  // PCI height and timing span hard grounders through towering flies.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    18+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*52
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*17
-      +(Math.random()*2-1)*5.5,
-    -32,82
+    17+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*58
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*22
+      +(Math.random()*2-1)*10.5,
+    -35,85
   );
-  // Horizontal contact point and swing timing combine to cover the full field.
-  // Early and late contact pull/oppo the ball; extreme PCI positions can redirect it further.
+  // Contact point and timing create pull-side, middle, and opposite-field spray.
   const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*60;
   const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1.35,1.35)*64;
-  const sprayDeg=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*2.5;
+  const rawSpray=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*4;
+  // Keep ordinary fair contact inside the foul lines while still using the full field.
+  const sprayDeg=THREE.MathUtils.clamp(rawSpray,-43,43);
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.68*(.58+quality*.72)*(0.86+timingQuality*.14);
+  const speed=(exitVelocityMps*1.22)*.68*(.52+quality*.78)*(0.84+timingQuality*.16);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -1615,16 +1636,10 @@ function animate(now){
           updateCount();
           scheduleNextPitch(4400);
         }else{
-          const hitDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
-          const launchAngle=hitPhysics?.launchAngleDeg??0;
-          let result='Ground Out';
-          let points=0;
-          let pitcherPoints=1;
-          // Actual travel distance determines the hit; extra speed gates caused long hits to be called singles.
-          if(hitDistance>=26){result='Triple';points=3;pitcherPoints=0;}
-          else if(hitDistance>=12){result='Double';points=2;pitcherPoints=0;}
-          else if(launchAngle>=40&&hitDistance<18){result='Pop Up';}
-          else if(hitDistance>=4){result='Single';points=1;pitcherPoints=0;}
+          const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0);
+          const result=hitLocation;
+          const points=result==='Home Run'?4:result==='Triple'?3:result==='Double'?2:result==='Single'?1:0;
+          const pitcherPoints=points>0?0:1;
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
@@ -1647,7 +1662,8 @@ function animate(now){
           resolveLandedBall();
         }else{
         const landingDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
-        const isShortPopUp=hitPhysics.launchAngleDeg>=44&&landingDistance<18;
+        const landingDepth=18.44-hitBall.position.z;
+        const isShortPopUp=hitPhysics.launchAngleDeg>=49&&landingDepth<31;
         if(isShortPopUp){
           // Classify a short, steep fly at first ground contact and stop it there.
           pendingHitResult.outcome='Pop Up';
