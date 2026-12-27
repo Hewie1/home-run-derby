@@ -961,13 +961,14 @@ function swing(){
 }
 
 function launchFoulBall(contactOffsetX=0,timingOffset=0){
+  hitBall.userData.foulAnnounced=false;
   const origin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
   ball.visible=false;
   const side=Math.sign(contactOffsetX*.65+timingOffset*.35)||(Math.random()<.5?-1:1);
   const contactTime=performance.now();
   hitPhysics={
     origin,
-    velocity:new THREE.Vector3(side*(12+Math.random()*2),11.5+Math.random()*2,-5.2),
+    velocity:new THREE.Vector3(side*(12+Math.random()*2),9.2+Math.random()*1.2,-5.2),
     start:contactTime,
     previous:contactTime,
     previousPosition:origin.clone()
@@ -995,6 +996,9 @@ function scheduleNextPitch(delay){
 
 function announceResult(text){
   const isFoulCall=text.toLowerCase().startsWith('foul');
+  // A foul result can be reached by more than one landing/update path; call it once per ball.
+  if(isFoulCall && hitBall.userData.foulAnnounced)return;
+  if(isFoulCall)hitBall.userData.foulAnnounced=true;
   message(isFoulCall?'FOUL!':text.toUpperCase());
   if(isFoulCall && 'speechSynthesis' in window){
     window.speechSynthesis.cancel();
@@ -1268,7 +1272,7 @@ function animate(now){
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
-    hitPhysics.velocity.y-=9.81*dt;
+    hitPhysics.velocity.y-=(hitBall.userData.foul?16.5:9.81)*dt;
     const drag=Math.pow(.995,dt*60);
     hitPhysics.velocity.multiplyScalar(drag);
     hitBall.position.addScaledVector(hitPhysics.velocity,dt);
@@ -1339,6 +1343,10 @@ function animate(now){
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
         hitPhysics.velocity.y=0;
+        if(hitBall.userData.foul){
+          // Foul balls are called at first ground contact, not after their roll finishes.
+          resolveLandedBall();
+        }else{
         const landingDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
         const isShortPopUp=hitPhysics.launchAngleDeg>=44&&landingDistance<18;
         if(isShortPopUp){
@@ -1349,6 +1357,7 @@ function animate(now){
           // Preserve most of the ball's forward and lateral momentum on contact.
           hitPhysics.velocity.x*=.96;
           hitPhysics.velocity.z*=.96;
+        }
         }
       }else{
         hitPhysics.velocity.y=0;
