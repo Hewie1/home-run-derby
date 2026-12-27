@@ -328,6 +328,7 @@ const pitchLocationMarker=new THREE.Mesh(new THREE.SphereGeometry(.11,20,16),new
 pitchLocationMarker.visible=false;
 pitchLocationMarker.renderOrder=8;
 scene.add(pitchLocationMarker);
+let pitchMarkerStart=0;
 let pitchMarkerUntil=0;
 
 // Reusable contact flash and independently animated sparks.
@@ -1044,11 +1045,13 @@ function pitch(){
     try{
       const inZone=isPitchInZone();
       // The visual pitch reaches the plate at this exact timer boundary.
-      // Leave a translucent baseball at the precise crossing point, like a TV pitch-location replay.
+      // Show a small broadcast-style dot at the exact pitch location, then fade it quickly.
       pitchLocationMarker.position.copy(getPitchLanding());
-      pitchLocationMarker.scale.setScalar(2.6);
+      pitchLocationMarker.scale.setScalar(1);
+      pitchLocationMarker.material.opacity=.9;
       pitchLocationMarker.visible=true;
-      pitchMarkerUntil=performance.now()+1900;
+      pitchMarkerStart=performance.now();
+      pitchMarkerUntil=pitchMarkerStart+650;
       // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
       playCatchSound();
       $('pitchType').textContent=pitchKind;
@@ -1491,7 +1494,11 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  if(pitchLocationMarker.visible && now>=pitchMarkerUntil)pitchLocationMarker.visible=false;
+  if(pitchLocationMarker.visible){
+    const markerLife=THREE.MathUtils.clamp((pitchMarkerUntil-now)/(pitchMarkerUntil-pitchMarkerStart),0,1);
+    pitchLocationMarker.material.opacity=.9*markerLife;
+    if(now>=pitchMarkerUntil)pitchLocationMarker.visible=false;
+  }
   if(contactFlash.visible){
     const effectProgress=THREE.MathUtils.clamp((contactEffectUntil-now)/520,0,1);
     contactFlash.scale.setScalar(1.1+(1-effectProgress)*3.2);
