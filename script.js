@@ -238,12 +238,16 @@ function person(uniform=0xdddeda,skin=0x916149){
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x241b16));
   hair.position.set(0,3.72,0);g.add(hair);
   [-.34,.34].forEach(x=>{
-    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
-    leg.position.set(x,.85,0);leg.userData.personLeg=x>0?'right':'left';
+    // Pivot the complete leg at the hip so the batter can lift his lead knee.
+    const leg=new THREE.Group();
+    leg.position.set(x,.85,-.08);leg.userData.personLeg=x>0?'right':'left';
+    const upperLeg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
+    leg.add(upperLeg);
     const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
-    calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
+    calf.position.set(0,-1.55,0);leg.add(calf);
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
-    shoe.position.set(x,.12,.17);g.add(shoe);
+    shoe.position.set(0,-.73,.17);leg.add(shoe);
+    g.add(leg);
   });
   [-.7,.7].forEach(x=>{
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
@@ -258,7 +262,10 @@ function person(uniform=0xdddeda,skin=0x916149){
 
 const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
-const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
+const batter=person(0xe0ded5);batter.position.set(-2.82,0,20.75);batter.scale.setScalar(.99);batter.rotation.y=Math.PI/2;scene.add(batter);
+// A soft camera-side fill keeps the batter's uniform, face, and leg motion readable.
+const batterFill=new THREE.PointLight(0xffe5c7,15,13,2);
+batterFill.position.set(-5.2,5.2,25.5);scene.add(batterFill);
 // A compact baseball stance: the batter is viewed from behind the plate and
 // the body/legs settle slightly lower before the rotational swing.
 batter.children.forEach(child=>{
@@ -1386,7 +1393,7 @@ function animate(now){
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
         leg.rotation.x=index===0?1.57*lift:.12*lift;
-        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
+        const calf=leg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
         if(calf)calf.rotation.x=-1.57*lift;
       });
     }else{
@@ -1533,6 +1540,18 @@ function animate(now){
     batter.rotation.copy(batter.userData.baseRotation);
     batter.position.copy(batter.userData.basePosition);
     batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
+    // MLB-style lead-leg kick: lift the knee, tuck the lower leg, then set it down.
+    const kickCycle=(now%1850)/1850;
+    const kickLift=THREE.MathUtils.smoothstep(kickCycle,.12,.34)*(1-THREE.MathUtils.smoothstep(kickCycle,.56,.78));
+    const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
+    const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
+    if(leadLeg){
+      leadLeg.rotation.z=-.62*kickLift;
+      const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
+      if(leadCalf)leadCalf.rotation.z=.82*kickLift;
+    }
+    if(trailLeg)trailLeg.rotation.z=.035*Math.sin(now*.002);
+    
     const waggle=Math.sin(now*.0042)*.26+Math.sin(now*.0021+1.1)*.045;
     const lift=Math.sin(now*.0031+.7)*.10;
     const waggleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(lift,0,waggle));
