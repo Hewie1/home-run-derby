@@ -7,7 +7,7 @@ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
 camera.position.set(0,2.15,23.5);
 camera.lookAt(0,1.45,-13);
 
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 // Render at high fidelity by default; lower resolution only when frame pacing requires it.
 const renderQuality={min:.48,max:Math.min(devicePixelRatio,1.5),current:Math.min(devicePixelRatio,1.1),sampleStart:performance.now(),frames:0,lowFpsStreak:0,highFpsStreak:0,shadowsEnabled:true};
 renderer.setPixelRatio(renderQuality.current);
@@ -1494,9 +1494,9 @@ function animate(now){
       pitcher.rotation.x=-.95*(1-drive);
       pitcher.rotation.z=-.58*(1-drive)+.18*drive;
       pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
-      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
+      pitcherLegs.forEach((leg,index)=>{
         leg.rotation.x=THREE.MathUtils.lerp(index===0?1.57:0,0,drive);
-        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
+        const calf=pitcherCalves[index];
         if(calf)calf.rotation.x=THREE.MathUtils.lerp(-1.57,0,drive);
       });
     }
