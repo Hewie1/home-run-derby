@@ -974,16 +974,24 @@ function showPitchReadout(){
 }
 
 function getPitchMotion(kind,progress){
+  const isLeftHanded=pitchers[current].hand==='L';
   const isSlider=kind==='SLIDER';
-  const isOffspeed=kind==='CHANGEUP'||kind==='SPLINKER'||kind==='SPLITTER';
-  const handedDirection=pitchers[current].hand==='L'?-1:1;
-  const movementOnset=isSlider||isOffspeed?THREE.MathUtils.smoothstep(progress,.28,1):progress;
-  // Breaking pitches follow one consistent lateral direction throughout flight.
-  const breakDirection=isSlider?-handedDirection:isOffspeed?handedDirection:0;
-  const breakAmount=isSlider?1.18:isOffspeed?.48:.06;
+  const isChangeup=kind==='CHANGEUP';
+  const isSplinker=kind==='SPLINKER';
+  const isSplitter=kind==='SPLITTER';
+  const isOffspeed=isChangeup||isSplinker||isSplitter;
+  const movementOnset=isSlider||isOffspeed?THREE.MathUtils.smoothstep(progress,.22,1):progress;
+  // Negative X breaks toward the batter's box; positive X breaks away.
+  // Sliders: lefties work in, righties work away. Changeups reverse that pattern.
+  let breakDirection=0;
+  if(isSlider)breakDirection=isLeftHanded?-1:1;
+  else if(isChangeup)breakDirection=isLeftHanded?1:-1;
+  else if(isSplinker)breakDirection=-1;
+  else if(isSplitter)breakDirection=isLeftHanded?1:-1;
+  const breakAmount=isSlider?1.18:isSplinker?.92:isChangeup?.58:isSplitter?.52:.06;
   const breakCurve=Math.pow(movementOnset,2)*breakAmount*breakDirection;
-  // Positive drop only: no pitch type receives an upward lift component.
-  const drop=isOffspeed?.58:isSlider?.34:.12;
+  // Skenes' splinker has a pronounced downward finish as well as arm-side movement.
+  const drop=isSplinker?1.02:isChangeup?.58:isSplitter?.72:isSlider?.34:.12;
   return {breakCurve,drop,tail:0};
 }
 
