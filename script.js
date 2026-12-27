@@ -262,7 +262,50 @@ function person(uniform=0xdddeda,skin=0x916149){
 
 const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
+
 const batter=person(0xe0ded5);batter.position.set(-2.25,0,20.75);batter.scale.setScalar(.99);batter.rotation.y=Math.PI/2;scene.add(batter);
+// Replace the rigid one-piece batter arms with two connected, animated arm chains.
+// The pitcher keeps the simpler arms used by the existing delivery animation.
+batter.children.filter(child=>child.userData.personArm).forEach(child=>child.visible=false);
+const batterArmMaterial=mat(0x95694f,.86);
+const batterSleeveMaterial=mat(0xe0ded5,.72);
+function makeArmBone(radius){
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius*.88,radius,1,14),batterArmMaterial);
+  batter.add(mesh);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+}
+function makeArmJoint(radius,material=batterArmMaterial){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,14,12),material);
+  batter.add(mesh);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+}
+const batterArmRig=[
+  {side:-1,upper:makeArmBone(.145),lower:makeArmBone(.115),shoulder:makeArmJoint(.205,batterSleeveMaterial),elbow:makeArmJoint(.125),hand:makeArmJoint(.145)},
+  {side:1,upper:makeArmBone(.145),lower:makeArmBone(.115),shoulder:makeArmJoint(.205,batterSleeveMaterial),elbow:makeArmJoint(.125),hand:makeArmJoint(.145)}
+];
+function placeArmBone(mesh,a,b){
+  const direction=new THREE.Vector3().subVectors(b,a);
+  mesh.position.copy(a).add(b).multiplyScalar(.5);
+  mesh.scale.set(1,direction.length(),1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+}
+function updateBatterArmRig(progress=0){
+  const drive=THREE.MathUtils.clamp(progress,0,1);
+  // Both hands stay together on the handle; elbows bend and tuck as the torso turns.
+  const grip=new THREE.Vector3(-.55,2.55,.12);
+  batterArmRig.forEach((arm,index)=>{
+    const side=arm.side;
+    const shoulder=new THREE.Vector3(side*.57,2.82,-.015);
+    const elbowRest=new THREE.Vector3(side*.40,2.36,.28);
+    const elbowDrive=new THREE.Vector3(side*.18,2.48,.38);
+    const elbow=elbowRest.lerp(elbowDrive,drive);
+    const wrist=new THREE.Vector3(grip.x+(index===0?-.12:.12),grip.y+(index===0?-.035:.035),grip.z+.015);
+    arm.shoulder.position.copy(shoulder);
+    arm.elbow.position.copy(elbow);
+    arm.hand.position.copy(wrist);
+    placeArmBone(arm.upper,shoulder,elbow);
+    placeArmBone(arm.lower,elbow,wrist);
+  });
+}
+
 // A soft camera-side fill keeps the batter's uniform, face, and leg motion readable.
 const batterFill=new THREE.PointLight(0xffe5c7,15,13,2);
 batterFill.position.set(-5.2,5.2,25.5);scene.add(batterFill);
@@ -304,6 +347,7 @@ batter.userData.pitchLoadStart=0;
 batter.userData.baseRotation=batter.rotation.clone();
 const batterLegs=batter.children.filter(child=>child.userData.personLeg);
 const batterArms=batter.children.filter(child=>child.userData.personArm);
+updateBatterArmRig(0);
 batterArms.forEach(arm=>{
   arm.userData.baseRotation=arm.rotation.clone();
 });
@@ -1472,6 +1516,7 @@ function animate(now){
       batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
       batter.position.x=batter.userData.basePosition.x+Math.sin(stride*Math.PI)*.24;
       const armDrive=THREE.MathUtils.smoothstep(swingProgress,.16,.68);
+      batter.userData.armDrive=armDrive;
       const armFinish=THREE.MathUtils.smoothstep(swingProgress,.68,1);
       batterArms.forEach(arm=>{
         const base=arm.userData.baseRotation;
@@ -1515,6 +1560,7 @@ function animate(now){
         batter.userData.swingFinishArmRotations=batterArms.map(arm=>arm.rotation.clone());
       }
       const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/260,0,1);
+      batter.userData.armDrive=1-recover;
       batter.position.lerpVectors(batter.userData.swingFinishPosition,batter.userData.basePosition,recover);
       batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
       batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,batter.userData.baseRotation.z,recover);
@@ -1551,6 +1597,7 @@ function animate(now){
   // Gather the lead leg during the pitcher's windup, then hold it raised
   // until swing input. The swing branch above plants it with the hitter's stride.
   if(!batter.userData.swingStart){
+    batter.userData.armDrive=0;
     batter.rotation.copy(batter.userData.baseRotation);
     batter.position.copy(batter.userData.basePosition);
     batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
@@ -1572,6 +1619,7 @@ function animate(now){
     bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
     bat.scale.y=1;
   }
+  updateBatterArmRig(batter.userData.armDrive||0);
   if(pitchLocationMarker.visible){
     const markerLife=THREE.MathUtils.clamp((pitchMarkerUntil-now)/(pitchMarkerUntil-pitchMarkerStart),0,1);
     pitchLocationMarker.material.opacity=.9*markerLife;
