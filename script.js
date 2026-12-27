@@ -270,14 +270,16 @@ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Mat
 helmet.position.set(0,3.48,0);batter.add(helmet);
 // The camera is behind the batter, so the bat barrel must point away
 // from the camera and out toward the field to remain on screen.
-const batLength=3.8;
+const batLength=2.8;
 const bat=new THREE.Mesh(
-  new THREE.CylinderGeometry(.17,.075,batLength,18),
-  new THREE.MeshStandardMaterial({color:0xd5a45f,roughness:.58,metalness:.04})
+  new THREE.CylinderGeometry(.22,.095,batLength,18),
+  new THREE.MeshStandardMaterial({color:0xf0bd65,roughness:.5,metalness:.03})
 );
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
 batter.add(bat);
-const batRestDirection=new THREE.Vector3(.72,.68,.05).normalize();
+// Point the barrel toward the camera, but keep it short enough to stay
+// inside the camera's near-side view instead of extending behind the camera.
+const batRestDirection=new THREE.Vector3(-.72,.68,.05).normalize();
 bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
 bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
 bat.userData.basePosition=bat.position.clone();
