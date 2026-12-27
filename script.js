@@ -1526,6 +1526,21 @@ function animate(now){
       bat.scale.y=1;
     }
   }
+  // Idle stance animation must run even when no swing has been started.
+  // The previous waggle was nested inside the swing-only branch, so it never
+  // animated while the batter was waiting for a pitch.
+  if(!batter.userData.swingStart){
+    batter.rotation.copy(batter.userData.baseRotation);
+    batter.position.copy(batter.userData.basePosition);
+    batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
+    const waggle=Math.sin(now*.0042)*.26+Math.sin(now*.0021+1.1)*.045;
+    const lift=Math.sin(now*.0031+.7)*.10;
+    const waggleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(lift,0,waggle));
+    bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggleRotation);
+    const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+    bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+    bat.scale.y=1;
+  }
   if(pitchLocationMarker.visible){
     const markerLife=THREE.MathUtils.clamp((pitchMarkerUntil-now)/(pitchMarkerUntil-pitchMarkerStart),0,1);
     pitchLocationMarker.material.opacity=.9*markerLife;
