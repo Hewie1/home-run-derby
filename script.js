@@ -4,8 +4,8 @@ scene.background=new THREE.Color(0x08111b);
 scene.fog=new THREE.FogExp2(0x08111b,.006);
 
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
-camera.position.set(0,2.15,23.5);
-camera.lookAt(0,1.45,-13);
+camera.position.set(0,2.7,28.5);
+camera.lookAt(0,1.55,-13);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
@@ -262,7 +262,7 @@ function person(uniform=0xdddeda,skin=0x916149){
 
 const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
-const batter=person(0xe0ded5);batter.position.set(-2.82,0,20.75);batter.scale.setScalar(.99);batter.rotation.y=Math.PI/2;scene.add(batter);
+const batter=person(0xe0ded5);batter.position.set(-2.25,0,20.75);batter.scale.setScalar(.99);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A soft camera-side fill keeps the batter's uniform, face, and leg motion readable.
 const batterFill=new THREE.PointLight(0xffe5c7,15,13,2);
 batterFill.position.set(-5.2,5.2,25.5);scene.add(batterFill);
@@ -300,6 +300,7 @@ scene.add(plateArc);
 
 // Store stance values so pitch/windup and swing poses can animate cleanly.
 batter.userData.basePosition=batter.position.clone();
+batter.userData.pitchLoadStart=0;
 batter.userData.baseRotation=batter.rotation.clone();
 const batterLegs=batter.children.filter(child=>child.userData.personLeg);
 const batterArms=batter.children.filter(child=>child.userData.personArm);
@@ -1042,6 +1043,7 @@ function pitch(){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
   startTime=performance.now()+windupDelay;
+  batter.userData.pitchLoadStart=startTime-520;
   ball.visible=false;
   clearTimeout(pitchTimeout);
   clearTimeout(pitchSfxTimeout);
@@ -1109,6 +1111,7 @@ function swing(){
   pitchResultLocked=true;
   clearTimeout(pitchTimeout);swingUntil=now+1050;
   batter.userData.swingStart=now;
+  batter.userData.legPlantStart=now;
   batter.userData.swingRecoverStart=0;
   const pciTarget=getPCIWorldTarget();
   batter.userData.swingTarget=pciTarget ? pciTarget.clone() : ball.position.clone();
@@ -1452,6 +1455,16 @@ function animate(now){
       const load=THREE.MathUtils.smoothstep(swingProgress,0,.18);
       const stride=THREE.MathUtils.smoothstep(swingProgress,.12,.62);
       const finish=THREE.MathUtils.smoothstep(swingProgress,.52,1);
+      // Transfer the gathered lead leg into the stride, planting early in the swing.
+      const legPlant=THREE.MathUtils.smoothstep(swingProgress,.10,.39);
+      const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
+      const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
+      if(leadLeg){
+        leadLeg.rotation.z=THREE.MathUtils.lerp(-.62,0,legPlant);
+        const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
+        if(leadCalf)leadCalf.rotation.z=THREE.MathUtils.lerp(.82,0,legPlant);
+      }
+      if(trailLeg)trailLeg.rotation.z=-.035*legPlant;
       batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
       batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
       batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
@@ -1533,25 +1546,22 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  // Idle stance animation must run even when no swing has been started.
-  // The previous waggle was nested inside the swing-only branch, so it never
-  // animated while the batter was waiting for a pitch.
+  // Gather the lead leg during the pitcher's windup, then hold it raised
+  // until swing input. The swing branch above plants it with the hitter's stride.
   if(!batter.userData.swingStart){
     batter.rotation.copy(batter.userData.baseRotation);
     batter.position.copy(batter.userData.basePosition);
     batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
-    // MLB-style lead-leg kick: lift the knee, tuck the lower leg, then set it down.
-    const kickCycle=(now%1850)/1850;
-    const kickLift=THREE.MathUtils.smoothstep(kickCycle,.12,.34)*(1-THREE.MathUtils.smoothstep(kickCycle,.56,.78));
+    const loadProgress=active&&batter.userData.pitchLoadStart
+      ?THREE.MathUtils.smoothstep((now-batter.userData.pitchLoadStart)/360,0,1):0;
     const leadLeg=batterLegs.find(leg=>leg.userData.personLeg==='right');
     const trailLeg=batterLegs.find(leg=>leg.userData.personLeg==='left');
     if(leadLeg){
-      leadLeg.rotation.z=-.62*kickLift;
+      leadLeg.rotation.z=-.62*loadProgress;
       const leadCalf=leadLeg.children.filter(child=>child.geometry?.type==='CylinderGeometry')[1];
-      if(leadCalf)leadCalf.rotation.z=.82*kickLift;
+      if(leadCalf)leadCalf.rotation.z=.82*loadProgress;
     }
-    if(trailLeg)trailLeg.rotation.z=.035*Math.sin(now*.002);
-    
+    if(trailLeg)trailLeg.rotation.z=0;
     const waggle=Math.sin(now*.0042)*.26+Math.sin(now*.0021+1.1)*.045;
     const lift=Math.sin(now*.0031+.7)*.10;
     const waggleRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(lift,0,waggle));
