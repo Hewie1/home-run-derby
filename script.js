@@ -1654,17 +1654,17 @@ function animate(now){
           resolveLandedBall();
         }else{
           // Preserve most of the ball's forward and lateral momentum on contact.
-          hitPhysics.velocity.x*=.96;
-          hitPhysics.velocity.z*=.96;
+          hitPhysics.velocity.x*=1.18;
+          hitPhysics.velocity.z*=1.18;
         }
         }
       }else{
         hitPhysics.velocity.y=0;
         const rollElapsed=(now-hitPhysics.landedAt)/1000;
-        const rollFriction=Math.pow(.988,dt*60);
+        const rollFriction=Math.pow(.996,dt*60);
         hitPhysics.velocity.x*=rollFriction;
         hitPhysics.velocity.z*=rollFriction;
-        if(hitPhysics.velocity.length()<.055 || rollElapsed>18)resolveLandedBall();
+        if(hitPhysics.velocity.length()<.08 || rollElapsed>5)resolveLandedBall();
       }
     }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
       resolveLandedBall();
