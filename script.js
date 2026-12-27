@@ -1560,6 +1560,7 @@ function animate(now){
         batter.userData.swingFinishArmRotations=batterArms.map(arm=>arm.rotation.clone());
       }
       const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/260,0,1);
+      batter.userData.armDrive=1-recover;
       batter.position.lerpVectors(batter.userData.swingFinishPosition,batter.userData.basePosition,recover);
       batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
       batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,batter.userData.baseRotation.z,recover);
