@@ -8,8 +8,8 @@ camera.position.set(0,2.15,23.5);
 camera.lookAt(0,1.45,-13);
 
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-// Prioritize stable frame delivery over expensive full-resolution rendering.
-const renderQuality={min:.55,max:Math.min(devicePixelRatio,1),current:Math.min(devicePixelRatio,1),sampleStart:performance.now(),frames:0};
+// Start below native resolution and adapt quickly to keep frame delivery smooth.
+const renderQuality={min:.38,max:Math.min(devicePixelRatio,.8),current:Math.min(devicePixelRatio,.68),sampleStart:performance.now(),frames:0};
 renderer.setPixelRatio(renderQuality.current);
 renderer.setSize(innerWidth,innerHeight);
 // Dynamic shadows are a major GPU cost in this detailed stadium; the baked lighting remains.
@@ -35,55 +35,53 @@ stadiumFill.position.set(24,16,-26);scene.add(stadiumFill);
 const warmRim=new THREE.DirectionalLight(0xffd5a0,.62);
 warmRim.position.set(0,18,-48);scene.add(warmRim);
 
-const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.05});
+const mat=(color,rough=.8)=>new THREE.MeshLambertMaterial({color});
 
 // Procedural PBR field and infield materials.
+// Small color-only turf textures keep the field detailed without costly bump-map shading.
 function makeSurfaceMaps(kind){
-  const size=512, colorCanvas=document.createElement('canvas'), heightCanvas=document.createElement('canvas');
-  colorCanvas.width=colorCanvas.height=heightCanvas.width=heightCanvas.height=size;
-  const c=colorCanvas.getContext('2d'), h=heightCanvas.getContext('2d');
-  const image=c.createImageData(size,size), heightImage=h.createImageData(size,size);
+  const size=256, canvas=document.createElement('canvas');
+  canvas.width=canvas.height=size;
+  const context=canvas.getContext('2d');
+  const image=context.createImageData(size,size);
   let seed=kind==='grass'?73421:91277;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const i=(y*size+x)*4, n=(rand()-.5);
+    const i=(y*size+x)*4,n=rand()-.5;
     if(kind==='grass'){
-      const stripe=((Math.floor(x/48)%2)===0)?1.025:.975;
-      const blade=(rand()-.5)*11;
+      const stripe=(Math.floor(x/24)%2===0)?1.025:.975;
+      const blade=(rand()-.5)*9;
       image.data[i]=Math.max(0,Math.min(255,48+blade+n*18))*stripe;
       image.data[i+1]=Math.max(0,Math.min(255,103+blade*1.6+n*15))*stripe;
       image.data[i+2]=Math.max(0,Math.min(255,43+blade+n*12))*stripe;
-      heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,145+n*75+blade*2));
     }else{
-      const grain=n*25+Math.sin(x*.11+Math.sin(y*.07)*2)*5;
+      const grain=n*22+Math.sin(x*.11+Math.sin(y*.07)*2)*4;
       image.data[i]=Math.max(0,Math.min(255,145+grain));
       image.data[i+1]=Math.max(0,Math.min(255,99+grain*.78));
       image.data[i+2]=Math.max(0,Math.min(255,66+grain*.55));
-      heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,132+n*95));
     }
-    image.data[i+3]=255;heightImage.data[i+3]=255;
+    image.data[i+3]=255;
   }
-  c.putImageData(image,0,0);h.putImageData(heightImage,0,0);
-  const color=new THREE.CanvasTexture(colorCanvas), bump=new THREE.CanvasTexture(heightCanvas);
-  color.wrapS=color.wrapT=bump.wrapS=bump.wrapT=THREE.RepeatWrapping;
-  color.repeat.set(kind==='grass'?9:5,kind==='grass'?9:5);bump.repeat.copy(color.repeat);
+  context.putImageData(image,0,0);
+  const color=new THREE.CanvasTexture(canvas);
+  color.wrapS=color.wrapT=THREE.RepeatWrapping;
+  color.repeat.set(kind==='grass'?9:5,kind==='grass'?9:5);
   if(THREE.SRGBColorSpace)color.colorSpace=THREE.SRGBColorSpace;
-  color.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  bump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  return {map:color,bumpMap:bump,bumpScale:kind==='grass'?.075:.11,roughness:kind==='grass'?.94:.88,metalness:0};
+  color.anisotropy=Math.min(2,renderer.capabilities.getMaxAnisotropy());
+  return {map:color};
 }
 const grassPBR=makeSurfaceMaps('grass'), dirtPBR=makeSurfaceMaps('dirt');
 
 
 
-const field=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:0xffffff,...grassPBR}));
+const field=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({color:0xffffff,...grassPBR}));
 field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.add(field);
 
 // The field uses a continuous PBR surface; removing oversized flat blade
 // triangles keeps the turf from reading as scattered green confetti.
 
 
-const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
+const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshLambertMaterial({color:0xffffff,...dirtPBR}));
 infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);scene.add(infield);
 
 [{x:11.5,z:0},{x:0,z:-18},{x:-11.5,z:0}].forEach(p=>{
@@ -279,6 +277,8 @@ function person(uniform=0xdddeda,skin=0x916149){
 }
 
 const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
+const pitcherLegs=pitcher.children.filter(child=>child.userData.personLeg);
+const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
 const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
@@ -294,8 +294,9 @@ const batLength=6.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
 bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
+const batBarrelDirection=new THREE.Vector3();
 bat.updateMatrix();
-const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
+const batRestDirection=batBarrelDirection.set(0,1,0).applyQuaternion(bat.quaternion).normalize();
 bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
 bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
 bat.userData.basePosition=bat.position.clone();
@@ -321,6 +322,15 @@ const batterArms=batter.children.filter(child=>child.userData.personArm);
 batterArms.forEach(arm=>{
   arm.userData.baseRotation=arm.rotation.clone();
 });
+const swingUpAxis=new THREE.Vector3(0,1,0);
+const swingDirections=[
+  new THREE.Vector3(-.18,-.97,.12).normalize(),
+  new THREE.Vector3(.08,.98,.16).normalize(),
+  new THREE.Vector3(.22,.96,.08).normalize(),
+  new THREE.Vector3(.82,.57,-.08).normalize(),
+  new THREE.Vector3(-.72,.69,.12).normalize()
+];
+const swingQuaternions=swingDirections.map(direction=>new THREE.Quaternion().setFromUnitVectors(swingUpAxis,direction));
 
 const pitcherWindup={
   baseRotation:pitcher.rotation.clone(),
@@ -420,7 +430,7 @@ function applyPitcherAppearance(){
   const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
   if(body)body.material.color.setHex(jerseyColors[current]);
   if(head)head.material.color.setHex(skinColors[current]);
-  pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.material.color.setHex(skinColors[current]));
+  pitcherArms.forEach(arm=>arm.material.color.setHex(skinColors[current]));
   if(hair){
     hair.material.color.setHex(hairColors[current]);
     hair.scale.set(1,1,1);
@@ -1411,31 +1421,29 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 
+const pitcherHandPosition=new THREE.Vector3();
 function getPitcherThrowingHandPosition(){
   const throwingSide=pitchers[current].hand==='L'?'left':'right';
-  const throwingArm=pitcher.children.find(child=>child.userData.personArm===throwingSide);
-  if(!throwingArm)return new THREE.Vector3(pitchers[current].hand==='L'?-.55:.55,pitcher.position.y+1.25,pitcher.position.z);
+  const throwingArm=pitcherArms.find(child=>child.userData.personArm===throwingSide);
+  if(!throwingArm)return pitcherHandPosition.set(pitchers[current].hand==='L' ? -.55 : .55,pitcher.position.y+1.25,pitcher.position.z);
   pitcher.updateMatrixWorld(true);
-  const hand=throwingArm.localToWorld(new THREE.Vector3(0,-.825,0));
-  return hand;
+  return throwingArm.localToWorld(pitcherHandPosition.set(0,-.825,0));
 }
 
 function animate(now){
   requestAnimationFrame(animate);
   renderQuality.frames++;
   const qualityElapsed=now-renderQuality.sampleStart;
-  if(qualityElapsed>=2000){
-    if(qualityElapsed<=4500){
-      const measuredFps=renderQuality.frames/(qualityElapsed/1000);
-      const current=renderQuality.current??renderQuality.max;
-      let next=current;
-      if(measuredFps<55)next=Math.max(renderQuality.min,current-.15);
-      else if(measuredFps>59)next=Math.min(renderQuality.max,current+.04);
-      if(Math.abs(next-current)>.001){
-        renderQuality.current=next;
-        renderer.setPixelRatio(next);
-        renderer.setSize(innerWidth,innerHeight);
-      }
+  if(qualityElapsed>=1500){
+    const measuredFps=renderQuality.frames/(qualityElapsed/1000);
+    const current=renderQuality.current??renderQuality.max;
+    let next=current;
+    if(measuredFps<57)next=Math.max(renderQuality.min,current-(measuredFps<42?.12:.07));
+    else if(measuredFps>59.5)next=Math.min(renderQuality.max,current+.015);
+    if(Math.abs(next-current)>.001){
+      renderQuality.current=next;
+      renderer.setPixelRatio(next);
+      renderer.setSize(innerWidth,innerHeight);
     }
     renderQuality.sampleStart=now;
     renderQuality.frames=0;
@@ -1475,8 +1483,7 @@ function animate(now){
     });
   }
 
-  const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
-  pitcherArms.forEach(arm=>{
+    pitcherArms.forEach(arm=>{
     arm.rotation.z=arm.userData.personArm==='right'?-0.35:0.35;
   });
   if(pitcherArms.length){
@@ -1524,16 +1531,7 @@ function animate(now){
         arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
       });
       batter.updateMatrixWorld(true);
-      const downDirection=new THREE.Vector3(-.18,-.97,.12).normalize();
-      const levelDirection=new THREE.Vector3(.08,.98,.16).normalize();
-      const contactDirection=new THREE.Vector3(.22,.96,.08).normalize();
-      const followDirection=new THREE.Vector3(.82,.57,-.08).normalize();
-      const fullFollowDirection=new THREE.Vector3(-.72,.69,.12).normalize();
-      const downQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),downDirection);
-      const levelQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),levelDirection);
-      const contactQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),contactDirection);
-      const followQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),followDirection);
-      const fullFollowQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),fullFollowDirection);
+      const [downQuaternion,levelQuaternion,contactQuaternion,followQuaternion,fullFollowQuaternion]=swingQuaternions;
 
       if(swingProgress<.18){
         bat.quaternion.copy(bat.userData.baseQuaternion).slerp(downQuaternion,THREE.MathUtils.smoothstep(swingProgress,0,.18));
