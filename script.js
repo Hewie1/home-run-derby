@@ -270,7 +270,7 @@ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Mat
 helmet.position.set(0,3.48,0);batter.add(helmet);
 const batLength=6.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
-bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
+bat.position.set(-.55,2.55,.05);bat.rotation.z=1.03;bat.rotation.x=.18;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
 bat.updateMatrix();
 const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
@@ -1493,6 +1493,17 @@ function animate(now){
       bat.quaternion.copy(bat.userData.baseQuaternion);
       bat.scale.y=1;
     }
+  }else{
+    // Rest the bat over the back shoulder, angled toward the camera.
+    // A very small yaw gives the hitter a quiet, natural pre-pitch waggle.
+    const waggle=Math.sin(now*.0021)*.022;
+    const waggleRotation=new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0,1,0),waggle
+    );
+    bat.quaternion.copy(waggleRotation).multiply(bat.userData.baseQuaternion);
+    const restingBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+    bat.position.copy(batHandPosition).addScaledVector(restingBarrelDirection,batLength*.5);
+    bat.scale.y=1;
   }
   if(pitchLocationMarker.visible){
     const markerLife=THREE.MathUtils.clamp((pitchMarkerUntil-now)/(pitchMarkerUntil-pitchMarkerStart),0,1);
