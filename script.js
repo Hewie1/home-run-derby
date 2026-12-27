@@ -16,74 +16,27 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 viewport.appendChild(renderer.domElement);
 
-const reflectionTarget=new THREE.WebGLRenderTarget(512,512,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true});
-const reflectionCamera=camera.clone();
-const reflectionMatrix=new THREE.Matrix4();
-const reflectionBias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
-const reflectionPlaneY=.078;
-function updatePlanarReflection(){
-  reflectionCamera.position.copy(camera.position);reflectionCamera.position.y=2*reflectionPlaneY-camera.position.y;
-  const target=new THREE.Vector3(0,1.45,-13);target.y=2*reflectionPlaneY-target.y;
-  reflectionCamera.up.set(camera.up.x,-camera.up.y,camera.up.z);reflectionCamera.lookAt(target);
-  reflectionCamera.near=camera.near;reflectionCamera.far=camera.far;reflectionCamera.aspect=1;
-  reflectionCamera.updateProjectionMatrix();reflectionCamera.updateMatrixWorld(true);
-  reflectionMatrix.copy(reflectionBias).multiply(reflectionCamera.projectionMatrix).multiply(reflectionCamera.matrixWorldInverse);
-  const oldField=field.visible,oldInfield=infield.visible,oldPlate=plate.visible;
-  field.visible=false;infield.visible=false;plate.visible=false;
-  const oldTarget=renderer.getRenderTarget();
-  renderer.setRenderTarget(reflectionTarget);renderer.clear();renderer.render(scene,reflectionCamera);
-  renderer.setRenderTarget(oldTarget);field.visible=oldField;infield.visible=oldInfield;plate.visible=oldPlate;grassBlades.visible=oldBlades;
-}
-
-
-scene.add(new THREE.HemisphereLight(0xbfdfff,0x28321b,1.35));
-const sun=new THREE.DirectionalLight(0xfff4dc,2.3);
-sun.position.set(-18,28,12);sun.castShadow=true;scene.add(sun);
-
-const sceneTarget=new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true});
-sceneTarget.setSize(Math.max(1,Math.floor(innerWidth*Math.min(devicePixelRatio,1.5))),Math.max(1,Math.floor(innerHeight*Math.min(devicePixelRatio,1.5))));
-const postScene=new THREE.Scene(),postCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-const postMaterial=new THREE.ShaderMaterial({
- uniforms:{tDiffuse:{value:sceneTarget.texture},uResolution:{value:new THREE.Vector2(innerWidth,innerHeight)},uLight:{value:new THREE.Vector2(.5,.22)},uTime:{value:0}},
- vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.0);}`,
- fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 uResolution;uniform vec2 uLight;uniform float uTime;varying vec2 vUv;
- void main(){
-  vec3 base=texture2D(tDiffuse,vUv).rgb;
-  vec2 px=1.0/uResolution;
-  vec3 bloom=vec3(0.0);float weight=0.0;
-  for(int x=-3;x<=3;x++)for(int y=-3;y<=3;y++){
-   vec2 offset=vec2(float(x),float(y))*px*2.0;
-   vec3 sampleColor=texture2D(tDiffuse,vUv+offset).rgb;
-   float bright=max(max(sampleColor.r,sampleColor.g),sampleColor.b);
-   float contribution=max(bright-.72,0.0);
-   bloom+=sampleColor*contribution;weight+=contribution;
-  }
-  bloom/=max(weight,1.0);
-  vec2 ray=vUv-uLight;vec3 shafts=vec3(0.0);float decay=1.0;
-  for(int i=0;i<9;i++){vec2 sampleUv=vUv-ray*(float(i)*.105);vec3 sampleColor=texture2D(tDiffuse,sampleUv).rgb;float bright=max(max(sampleColor.r,sampleColor.g),sampleColor.b);shafts+=sampleColor*max(bright-.78,0.0)*decay;decay*=.86;}
-  base+=bloom*.62+shafts*.018;
-  float luminance=dot(base,vec3(.2126,.7152,.0722));
-  base=mix(vec3(luminance),base,1.12);
-  base=(base-.5)*1.07+.5;
-  base*=vec3(1.035,1.012,.975);
-  base=pow(max(base,vec3(0.0)),vec3(.96));
-  gl_FragColor=vec4(base,1.0);
- }`,
- depthTest:false,depthWrite:false
-});
-const postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMaterial);postScene.add(postQuad);
-const sunScreen=new THREE.Vector3();sunScreen.copy(sun.position).project(camera);
-postMaterial.uniforms.uLight.value.set((sunScreen.x+1)*.5,(sunScreen.y+1)*.5);
-function renderCinematicFrame(now){
- renderer.setRenderTarget(sceneTarget);renderer.render(scene,camera);
- postMaterial.uniforms.uTime.value=now*.001;
- renderer.setRenderTarget(null);renderer.render(postScene,postCamera);
-}
-
+// Clean, direct scene rendering: avoid the unused low-resolution reflection
+// and screen-space post-processing passes that softened the whole image.
+scene.add(new THREE.HemisphereLight(0xc8ddf4,0x514638,.92));
+const sun=new THREE.DirectionalLight(0xffedcf,2.15);
+sun.position.set(-24,34,18);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
+sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
+sun.shadow.camera.near=1;sun.shadow.camera.far=110;
+sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;
+sun.shadow.radius=3;
+scene.add(sun);
+const stadiumFill=new THREE.DirectionalLight(0x9abce0,.48);
+stadiumFill.position.set(24,16,-26);scene.add(stadiumFill);
+const warmRim=new THREE.DirectionalLight(0xffd5a0,.62);
+warmRim.position.set(0,18,-48);scene.add(warmRim);
 
 const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.05});
 
-// DIAMOND_LIVE_RENDER_UPGRADE: procedural PBR textures, instancing, reflections and post effects.
+// Procedural PBR field and infield materials.
 function makeSurfaceMaps(kind){
   const size=512, colorCanvas=document.createElement('canvas'), heightCanvas=document.createElement('canvas');
   colorCanvas.width=colorCanvas.height=heightCanvas.width=heightCanvas.height=size;
@@ -94,10 +47,10 @@ function makeSurfaceMaps(kind){
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const i=(y*size+x)*4, n=(rand()-.5);
     if(kind==='grass'){
-      const stripe=((Math.floor(x/48)%2)===0)?1.07:.91;
-      const blade=(rand()-.5)*17;
+      const stripe=((Math.floor(x/48)%2)===0)?1.025:.975;
+      const blade=(rand()-.5)*11;
       image.data[i]=Math.max(0,Math.min(255,48+blade+n*18))*stripe;
-      image.data[i+1]=Math.max(0,Math.min(255,103+blade*1.6+n*24))*stripe;
+      image.data[i+1]=Math.max(0,Math.min(255,103+blade*1.6+n*15))*stripe;
       image.data[i+2]=Math.max(0,Math.min(255,43+blade+n*12))*stripe;
       heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,145+n*75+blade*2));
     }else{
@@ -125,21 +78,8 @@ const grassPBR=makeSurfaceMaps('grass'), dirtPBR=makeSurfaceMaps('dirt');
 const field=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:0xffffff,...grassPBR}));
 field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.add(field);
 
-const bladeGeometry=new THREE.BufferGeometry();
-bladeGeometry.setAttribute('position',new THREE.Float32BufferAttribute([-.035,0,0,.035,0,0,0,.22,0],3));
-bladeGeometry.setIndex([0,1,2]);bladeGeometry.computeVertexNormals();
-const bladeMaterial=new THREE.MeshStandardMaterial({color:0x5b963e,roughness:1,side:THREE.DoubleSide});
-const grassBlades=new THREE.InstancedMesh(bladeGeometry,bladeMaterial,1800);
-const bladeDummy=new THREE.Object3D();
-let bladeSeed=38291;
-const bladeRand=()=>{bladeSeed=(bladeSeed*1664525+1013904223)>>>0;return bladeSeed/4294967296;};
-for(let i=0;i<1800;i++){
-  const x=(bladeRand()-.5)*84,z=-18+(bladeRand()-.5)*84;
-  bladeDummy.position.set(x,.035,z);bladeDummy.rotation.y=bladeRand()*Math.PI*2;
-  const scale=.35+bladeRand()*.8;bladeDummy.scale.set(scale,scale,scale);
-  bladeDummy.updateMatrix();grassBlades.setMatrixAt(i,bladeDummy.matrix);
-}
-grassBlades.instanceMatrix.needsUpdate=true;scene.add(grassBlades);
+// The field uses a continuous PBR surface; removing oversized flat blade
+// triangles keeps the turf from reading as scattered green confetti.
 
 
 const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
@@ -165,12 +105,7 @@ plate.position.set(0,.075,17.95);
 plate.receiveShadow=true;
 scene.add(plate);
 
-plate.material=new THREE.ShaderMaterial({
-  uniforms:{uReflection:{value:reflectionTarget.texture},uReflectionMatrix:{value:reflectionMatrix},uBase:{value:new THREE.Color(0xe9e6d8)}},
-  vertexShader:`varying vec4 vReflect;void main(){vec4 world=modelMatrix*vec4(position,1.0);vReflect=uReflectionMatrix*world;gl_Position=projectionMatrix*viewMatrix*world;}`,
-  fragmentShader:`uniform sampler2D uReflection;uniform vec3 uBase;varying vec4 vReflect;void main(){vec2 uv=vReflect.xy/max(vReflect.w,.0001);vec3 reflected=texture2D(uReflection,uv).rgb;float edge=1.0-smoothstep(.35,.72,length(uv-.5));gl_FragColor=vec4(mix(uBase,reflected,.20*edge),1.0);}`,
-  side:THREE.DoubleSide
-});
+// Keep home plate on the same physically lit material system as the field.
 
 
 const stand=new THREE.Mesh(new THREE.BoxGeometry(110,18,18),mat(0x20252c,.7));
@@ -201,11 +136,33 @@ const wall=new THREE.Mesh(new THREE.BoxGeometry(110,1.2,.8),mat(0x153f61));
 wall.position.set(0,2.1,-30.2);scene.add(wall);
 
 
-const stadiumGlowMaterial=new THREE.MeshBasicMaterial({color:0xffe6a8,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending});
-[-42,42].forEach(x=>{
- const glow=new THREE.Mesh(new THREE.PlaneGeometry(5.2,3.4),stadiumGlowMaterial);
- glow.position.set(x,20.8,-30.35);scene.add(glow);
+// Stadium architecture: a continuous upper canopy, support beams, and
+// a readable center-field video board create a stronger sense of place.
+const canopy=new THREE.Mesh(new THREE.BoxGeometry(114,1.25,22),mat(0x27333d,.62));
+canopy.position.set(0,18.2,-41.5);canopy.rotation.x=-.035;canopy.receiveShadow=true;scene.add(canopy);
+const fascia=new THREE.Mesh(new THREE.BoxGeometry(112,1.1,1.1),mat(0x132b3d,.55));
+fascia.position.set(0,15.8,-31.5);scene.add(fascia);
+[-48,-32,32,48].forEach(x=>{
+  const support=new THREE.Mesh(new THREE.BoxGeometry(.55,17,.65),mat(0x46515a,.5));
+  support.position.set(x,9,-39);scene.add(support);
+  const truss=new THREE.Mesh(new THREE.BoxGeometry(.24,1.2,20),mat(0x68737a,.48));
+  truss.position.set(x,17.2,-40);scene.add(truss);
 });
+const boardCanvas=document.createElement('canvas');boardCanvas.width=1024;boardCanvas.height=384;
+const boardCtx=boardCanvas.getContext('2d');
+boardCtx.fillStyle='#071725';boardCtx.fillRect(0,0,1024,384);
+boardCtx.fillStyle='#153c59';boardCtx.fillRect(18,18,988,348);
+boardCtx.fillStyle='#f1eee2';boardCtx.font='bold 76px Arial';boardCtx.textAlign='center';
+boardCtx.fillText('DIAMOND LIVE',512,142);
+boardCtx.fillStyle='#e7b75d';boardCtx.font='bold 38px Arial';
+boardCtx.fillText('HOME RUN DERBY',512,218);
+boardCtx.fillStyle='#c8d4dc';boardCtx.font='28px Arial';
+boardCtx.fillText('PLAY BALL',512,292);
+const boardTexture=new THREE.CanvasTexture(boardCanvas);
+if(THREE.SRGBColorSpace)boardTexture.colorSpace=THREE.SRGBColorSpace;
+const scoreboard=new THREE.Mesh(new THREE.PlaneGeometry(19,7.1),new THREE.MeshBasicMaterial({map:boardTexture}));
+scoreboard.position.set(0,11.2,-31.05);scene.add(scoreboard);
+
 
 const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.2,7.2,1.15,48),mat(0x9b704f));
 mound.position.set(0,.575,-13.2);scene.add(mound);
@@ -223,35 +180,41 @@ moundTop.position.set(0,1.18,-13.2);scene.add(moundTop);
 
 function person(uniform=0xdddeda,skin=0x916149){
   const g=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,2.2,12),mat(uniform));body.position.y=2.25;g.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(skin));head.position.y=3.65;g.add(head);
+  const jerseyMat=mat(uniform,.72),pantsMat=mat(0xe8e5dc,.82),skinMat=mat(skin,.88);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),jerseyMat);
+  body.scale.set(.66,.92,.43);body.position.y=2.35;g.add(body);
+  const waist=new THREE.Mesh(new THREE.CylinderGeometry(.43,.48,.32,16),pantsMat);
+  waist.position.y=1.62;g.add(waist);
+  const belt=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.10,20),mat(0x24282c,.48));
+  belt.position.y=1.78;g.add(belt);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.19,.045,8,20),mat(0xd9d5c8,.7));
+  collar.position.set(0,3.05,.015);collar.rotation.x=Math.PI/2;g.add(collar);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),skinMat);
+  head.scale.set(.88,1.08,.9);head.position.y=3.65;g.add(head);
   [-.13,.13].forEach(x=>{
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
-    eye.position.set(x,3.68,.34);g.add(eye);
-    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshBasicMaterial({color:0x111111}));
-    pupil.position.set(x,3.68,.375);g.add(pupil);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xf4eee1}));
+    eye.position.set(x,3.68,.33);g.add(eye);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0x17191c}));
+    pupil.position.set(x,3.68,.36);g.add(pupil);
   });
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x24160e));
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x241b16));
   hair.position.set(0,3.72,0);g.add(hair);
   [-.34,.34].forEach(x=>{
-    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,1.7,10),mat(0xe8e5dc));
-    leg.position.set(x,.85,0);
-    leg.userData.personLeg=x>0?'right':'left';
-    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,1.45,10),mat(0xe8e5dc));
-    calf.position.set(0,-1.55,0);
-    leg.add(calf);
-    g.add(leg);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
+    leg.position.set(x,.85,0);leg.userData.personLeg=x>0?'right':'left';
+    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
+    calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
+    shoe.position.set(x,.12,.17);g.add(shoe);
   });
   [-.7,.7].forEach(x=>{
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,1.65,10),mat(skin));
-    arm.position.set(x,2.35,0);
-    arm.rotation.z=x>0?-0.35:0.35;
-    // The model faces the camera. From the camera/batter view, anatomical
-    // right is on screen-left (negative world X) and anatomical left is on
-    // screen-right (positive world X).
-    arm.userData.personArm=x>0?'left':'right';
-    g.add(arm);
+    const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
+    sleeve.scale.set(.92,.88,.9);sleeve.position.set(x,2.82,0);g.add(sleeve);
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,1.65,14),skinMat);
+    arm.position.set(x,2.35,0);arm.rotation.z=x>0?-.35:.35;
+    arm.userData.personArm=x>0?'left':'right';g.add(arm);
   });
+  g.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
   return g;
 }
 
