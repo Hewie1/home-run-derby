@@ -294,6 +294,7 @@ const batLength=6.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
 bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
+const batBarrelDirection=new THREE.Vector3();
 bat.updateMatrix();
 const batRestDirection=batBarrelDirection.set(0,1,0).applyQuaternion(bat.quaternion).normalize();
 bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
@@ -330,7 +331,6 @@ const swingDirections=[
   new THREE.Vector3(-.72,.69,.12).normalize()
 ];
 const swingQuaternions=swingDirections.map(direction=>new THREE.Quaternion().setFromUnitVectors(swingUpAxis,direction));
-const batBarrelDirection=new THREE.Vector3();
 
 const pitcherWindup={
   baseRotation:pitcher.rotation.clone(),
