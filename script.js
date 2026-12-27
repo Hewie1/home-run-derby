@@ -32,7 +32,7 @@ function updatePlanarReflection(){
   field.visible=false;infield.visible=false;plate.visible=false;
   const oldTarget=renderer.getRenderTarget();
   renderer.setRenderTarget(reflectionTarget);renderer.clear();renderer.render(scene,reflectionCamera);
-  renderer.setRenderTarget(oldTarget);field.visible=oldField;infield.visible=oldInfield;plate.visible=oldPlate;
+  renderer.setRenderTarget(oldTarget);field.visible=oldField;infield.visible=oldInfield;plate.visible=oldPlate;grassBlades.visible=oldBlades;
 }
 
 
@@ -41,6 +41,7 @@ const sun=new THREE.DirectionalLight(0xfff4dc,2.3);
 sun.position.set(-18,28,12);sun.castShadow=true;scene.add(sun);
 
 const sceneTarget=new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true});
+sceneTarget.setSize(Math.max(1,Math.floor(innerWidth*Math.min(devicePixelRatio,1.5))),Math.max(1,Math.floor(innerHeight*Math.min(devicePixelRatio,1.5))));
 const postScene=new THREE.Scene(),postCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const postMaterial=new THREE.ShaderMaterial({
  uniforms:{tDiffuse:{value:sceneTarget.texture},uResolution:{value:new THREE.Vector2(innerWidth,innerHeight)},uLight:{value:new THREE.Vector2(.5,.22)},uTime:{value:0}},
