@@ -987,7 +987,7 @@ function getPitchMotion(kind,progress){
   if(isSlider)breakDirection=isLeftHanded?-1:1;
   else if(isChangeup)breakDirection=isLeftHanded?1:-1;
   else if(isSplinker)breakDirection=-1;
-  else if(isSplitter)breakDirection=isLeftHanded?1:-1;
+  else if(isSplitter)breakDirection=isLeftHanded?-1:1;
   const breakAmount=isSlider?1.18:isSplinker?.92:isChangeup?.58:isSplitter?.52:.06;
   const breakCurve=Math.pow(movementOnset,2)*breakAmount*breakDirection;
   // Skenes' splinker has a pronounced downward finish as well as arm-side movement.
