@@ -16,73 +16,16 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 viewport.appendChild(renderer.domElement);
 
-// Clean, direct scene rendering: avoid the unused low-resolution reflection
-// and screen-space post-processing passes that softened the whole image.
-scene.add(new THREE.HemisphereLight(0xc8ddf4,0x514638,.92));
-const sun=new THREE.DirectionalLight(0xffedcf,2.15);
-sun.position.set(-24,34,18);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
-sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
-sun.shadow.camera.near=1;sun.shadow.camera.far=110;
-sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;
-sun.shadow.radius=3;
-scene.add(sun);
-const stadiumFill=new THREE.DirectionalLight(0x9abce0,.48);
-stadiumFill.position.set(24,16,-26);scene.add(stadiumFill);
-const warmRim=new THREE.DirectionalLight(0xffd5a0,.62);
-warmRim.position.set(0,18,-48);scene.add(warmRim);
+scene.add(new THREE.HemisphereLight(0xbfdfff,0x28321b,1.35));
+const sun=new THREE.DirectionalLight(0xfff4dc,2.3);
+sun.position.set(-18,28,12);sun.castShadow=true;scene.add(sun);
 
 const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.05});
 
-// Procedural PBR field and infield materials.
-function makeSurfaceMaps(kind){
-  const size=512, colorCanvas=document.createElement('canvas'), heightCanvas=document.createElement('canvas');
-  colorCanvas.width=colorCanvas.height=heightCanvas.width=heightCanvas.height=size;
-  const c=colorCanvas.getContext('2d'), h=heightCanvas.getContext('2d');
-  const image=c.createImageData(size,size), heightImage=h.createImageData(size,size);
-  let seed=kind==='grass'?73421:91277;
-  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const i=(y*size+x)*4, n=(rand()-.5);
-    if(kind==='grass'){
-      const stripe=((Math.floor(x/48)%2)===0)?1.025:.975;
-      const blade=(rand()-.5)*11;
-      image.data[i]=Math.max(0,Math.min(255,48+blade+n*18))*stripe;
-      image.data[i+1]=Math.max(0,Math.min(255,103+blade*1.6+n*15))*stripe;
-      image.data[i+2]=Math.max(0,Math.min(255,43+blade+n*12))*stripe;
-      heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,145+n*75+blade*2));
-    }else{
-      const grain=n*25+Math.sin(x*.11+Math.sin(y*.07)*2)*5;
-      image.data[i]=Math.max(0,Math.min(255,145+grain));
-      image.data[i+1]=Math.max(0,Math.min(255,99+grain*.78));
-      image.data[i+2]=Math.max(0,Math.min(255,66+grain*.55));
-      heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,132+n*95));
-    }
-    image.data[i+3]=255;heightImage.data[i+3]=255;
-  }
-  c.putImageData(image,0,0);h.putImageData(heightImage,0,0);
-  const color=new THREE.CanvasTexture(colorCanvas), bump=new THREE.CanvasTexture(heightCanvas);
-  color.wrapS=color.wrapT=bump.wrapS=bump.wrapT=THREE.RepeatWrapping;
-  color.repeat.set(kind==='grass'?9:5,kind==='grass'?9:5);bump.repeat.copy(color.repeat);
-  if(THREE.SRGBColorSpace)color.colorSpace=THREE.SRGBColorSpace;
-  color.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  bump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  return {map:color,bumpMap:bump,bumpScale:kind==='grass'?.075:.11,roughness:kind==='grass'?.94:.88,metalness:0};
-}
-const grassPBR=makeSurfaceMaps('grass'), dirtPBR=makeSurfaceMaps('dirt');
-
-
-
-const field=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:0xffffff,...grassPBR}));
+const field=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x315d35));
 field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.add(field);
 
-// The field uses a continuous PBR surface; removing oversized flat blade
-// triangles keeps the turf from reading as scattered green confetti.
-
-
-const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
+const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),mat(0x9b704f));
 infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);scene.add(infield);
 
 [{x:11.5,z:0},{x:0,z:-18},{x:-11.5,z:0}].forEach(p=>{
@@ -104,9 +47,6 @@ const plate=new THREE.Mesh(plateGeometry,mat(0xf2f0df,.35));
 plate.position.set(0,.075,17.95);
 plate.receiveShadow=true;
 scene.add(plate);
-
-// Keep home plate on the same physically lit material system as the field.
-
 
 const stand=new THREE.Mesh(new THREE.BoxGeometry(110,18,18),mat(0x20252c,.7));
 stand.position.set(0,8,-42);scene.add(stand);
@@ -132,90 +72,8 @@ fanPositions.forEach((positions,index)=>{
   fans.instanceMatrix.needsUpdate=true;
   scene.add(fans);
 });
-// Add a clearly visible upper-deck seating tier above the lower center-field crowd.
-const upperDeckFanPositions=[[],[],[],[]];
-for(let row=0;row<2;row++){
-  const deckY=14.9+row*1.25;
-  const deckZ=-38.7-row*2.45;
-  const upperTier=new THREE.Mesh(new THREE.BoxGeometry(112,1.05,3.0),mat(row%2?0x3b4650:0x303b46,.68));
-  upperTier.position.set(0,deckY,deckZ);
-  scene.add(upperTier);
-  for(let seat=0;seat<85;seat++){
-    const x=-54+seat*1.28;
-    upperDeckFanPositions[(seat+row)%4].push(new THREE.Vector3(x,deckY+.62,deckZ+.72));
-  }
-}
-upperDeckFanPositions.forEach((positions,index)=>{
-  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
-  const transform=new THREE.Object3D();
-  positions.forEach((position,instanceIndex)=>{
-    transform.position.copy(position);
-    transform.updateMatrix();
-    fans.setMatrixAt(instanceIndex,transform.matrix);
-  });
-  fans.instanceMatrix.needsUpdate=true;
-  scene.add(fans);
-});
-// Add two visible side grandstands so the field feels enclosed by a crowd.
-// Tier steps run along the foul-line sides and angle upward away from the field.
-const sideFanPositions=[[],[],[],[]];
-for(const sideSign of [-1,1]){
-  const sideBase=sideSign*47;
-  const sideStructure=new THREE.Mesh(new THREE.BoxGeometry(15,15,46),mat(0x202a34,.72));
-  sideStructure.position.set(sideSign*55,7.5,-11);scene.add(sideStructure);
-  for(let row=0;row<7;row++){
-    const tier=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.25,47),mat(row%2?0x303b46:0x3b4650,.68));
-    tier.position.set(sideSign*(45.5+row*1.45),2.1+row*1.82,-11);
-    scene.add(tier);
-    for(let seat=0;seat<29;seat++){
-      const z=-32+seat*1.48;
-      const colorIndex=(seat+row+(sideSign>0?1:0))%4;
-      sideFanPositions[colorIndex].push({x:sideSign*(44.7+row*1.45),y:3.0+row*1.82,z,rotationY:sideSign<0?Math.PI/2:-Math.PI/2});
-    }
-  }
-}
-sideFanPositions.forEach((positions,index)=>{
-  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
-  const transform=new THREE.Object3D();
-  positions.forEach((position,instanceIndex)=>{
-    transform.position.set(position.x,position.y,position.z);
-    transform.rotation.y=position.rotationY;
-    transform.updateMatrix();
-    fans.setMatrixAt(instanceIndex,transform.matrix);
-  });
-  fans.instanceMatrix.needsUpdate=true;
-  scene.add(fans);
-});
 const wall=new THREE.Mesh(new THREE.BoxGeometry(110,1.2,.8),mat(0x153f61));
 wall.position.set(0,2.1,-30.2);scene.add(wall);
-
-
-// Stadium architecture: a continuous upper canopy, support beams, and
-// a readable center-field video board create a stronger sense of place.
-const canopy=new THREE.Mesh(new THREE.BoxGeometry(114,1.25,22),mat(0x27333d,.62));
-canopy.position.set(0,18.2,-41.5);canopy.rotation.x=-.035;canopy.receiveShadow=true;scene.add(canopy);
-const fascia=new THREE.Mesh(new THREE.BoxGeometry(112,1.1,1.1),mat(0x132b3d,.55));
-fascia.position.set(0,15.8,-31.5);scene.add(fascia);
-[-48,-32,32,48].forEach(x=>{
-  const support=new THREE.Mesh(new THREE.BoxGeometry(.55,17,.65),mat(0x46515a,.5));
-  support.position.set(x,9,-39);scene.add(support);
-  const truss=new THREE.Mesh(new THREE.BoxGeometry(.24,1.2,20),mat(0x68737a,.48));
-  truss.position.set(x,17.2,-40);scene.add(truss);
-});
-const boardCanvas=document.createElement('canvas');boardCanvas.width=1024;boardCanvas.height=384;
-const boardCtx=boardCanvas.getContext('2d');
-boardCtx.fillStyle='#071725';boardCtx.fillRect(0,0,1024,384);
-boardCtx.fillStyle='#153c59';boardCtx.fillRect(18,18,988,348);
-boardCtx.textAlign='center';
-boardCtx.fillStyle='#e7b75d';boardCtx.font='bold 38px Arial';
-boardCtx.fillText('HOME RUN DERBY',512,170);
-boardCtx.fillStyle='#c8d4dc';boardCtx.font='28px Arial';
-boardCtx.fillText('PLAY BALL',512,292);
-const boardTexture=new THREE.CanvasTexture(boardCanvas);
-if(THREE.SRGBColorSpace)boardTexture.colorSpace=THREE.SRGBColorSpace;
-const scoreboard=new THREE.Mesh(new THREE.PlaneGeometry(19,7.1),new THREE.MeshBasicMaterial({map:boardTexture}));
-scoreboard.position.set(0,11.2,-31.05);scene.add(scoreboard);
-
 
 const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.2,7.2,1.15,48),mat(0x9b704f));
 mound.position.set(0,.575,-13.2);scene.add(mound);
@@ -226,48 +84,42 @@ moundTop.position.set(0,1.18,-13.2);scene.add(moundTop);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,22,12),mat(0x7f8a91,.35));
   pole.position.set(x,11,-31);scene.add(pole);
   for(let i=0;i<12;i++){
-    const bulb=new THREE.Mesh(new THREE.BoxGeometry(.55,.32,.18),new THREE.MeshBasicMaterial({color:0xffffff}));
+    const bulb=new THREE.Mesh(new THREE.BoxGeometry(.55,.32,.18),new THREE.MeshBasicMaterial({color:0xfff1b8}));
     bulb.position.set(x+(i%4-1.5)*.7,21+Math.floor(i/4)*.45,-30.6);scene.add(bulb);
   }
 });
 
 function person(uniform=0xdddeda,skin=0x916149){
   const g=new THREE.Group();
-  const jerseyMat=mat(uniform,.72),pantsMat=mat(0xe8e5dc,.82),skinMat=mat(skin,.88);
-  const body=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),jerseyMat);
-  body.scale.set(.66,.92,.43);body.position.y=2.35;g.add(body);
-  const waist=new THREE.Mesh(new THREE.CylinderGeometry(.43,.48,.32,16),pantsMat);
-  waist.position.y=1.62;g.add(waist);
-  const belt=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.10,20),mat(0x24282c,.48));
-  belt.position.y=1.78;g.add(belt);
-  const collar=new THREE.Mesh(new THREE.TorusGeometry(.19,.045,8,20),mat(0xd9d5c8,.7));
-  collar.position.set(0,3.05,.015);collar.rotation.x=Math.PI/2;g.add(collar);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),skinMat);
-  head.scale.set(.88,1.08,.9);head.position.y=3.65;g.add(head);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,2.2,12),mat(uniform));body.position.y=2.25;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(skin));head.position.y=3.65;g.add(head);
   [-.13,.13].forEach(x=>{
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xf4eee1}));
-    eye.position.set(x,3.68,.33);g.add(eye);
-    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0x17191c}));
-    pupil.position.set(x,3.68,.36);g.add(pupil);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+    eye.position.set(x,3.68,.34);g.add(eye);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshBasicMaterial({color:0x111111}));
+    pupil.position.set(x,3.68,.375);g.add(pupil);
   });
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x241b16));
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x24160e));
   hair.position.set(0,3.72,0);g.add(hair);
   [-.34,.34].forEach(x=>{
-    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
-    leg.position.set(x,.85,0);leg.userData.personLeg=x>0?'right':'left';
-    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
-    calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
-    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
-    shoe.position.set(x,.12,.17);g.add(shoe);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,1.7,10),mat(0xe8e5dc));
+    leg.position.set(x,.85,0);
+    leg.userData.personLeg=x>0?'right':'left';
+    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,1.45,10),mat(0xe8e5dc));
+    calf.position.set(0,-1.55,0);
+    leg.add(calf);
+    g.add(leg);
   });
   [-.7,.7].forEach(x=>{
-    const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
-    sleeve.scale.set(.92,.88,.9);sleeve.position.set(x,2.82,0);g.add(sleeve);
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,1.65,14),skinMat);
-    arm.position.set(x,2.35,0);arm.rotation.z=x>0?-.35:.35;
-    arm.userData.personArm=x>0?'left':'right';g.add(arm);
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,1.65,10),mat(skin));
+    arm.position.set(x,2.35,0);
+    arm.rotation.z=x>0?-0.35:0.35;
+    // The model faces the camera. From the camera/batter view, anatomical
+    // right is on screen-left (negative world X) and anatomical left is on
+    // screen-right (positive world X).
+    arm.userData.personArm=x>0?'left':'right';
+    g.add(arm);
   });
-  g.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
   return g;
 }
 
@@ -662,22 +514,15 @@ const umpireCallFiles={
   strike:'./assets/audio/umpire-strike.mp3',
   ball:'./assets/audio/umpire-ball.mp3',
   strike3:'./assets/audio/umpire-strike-3.mp3',
-  strikeout:'./assets/audio/umpire-strike-3.mp3',
+  strikeout:'./assets/audio/umpire-strikeout.mp3',
   walk:'./assets/audio/umpire-walk.mp3'
 };
 
-let umpireCallsLoading=null;
-function loadUmpireCalls(){
-  if(umpireCallsLoading)return umpireCallsLoading;
-  umpireCallsLoading=Promise.all(Object.entries(umpireCallFiles).map(async([name,url])=>{
-    try{
-      const buffer=await loadAudioSample(url);
-      if(buffer)umpireCallBuffers.set(name,buffer);
-    }catch(error){
-      console.error('Unable to load recorded umpire call:',name,url,error);
-    }
+async function loadUmpireCalls(){
+  await Promise.all(Object.entries(umpireCallFiles).map(async([name,url])=>{
+    try{umpireCallBuffers.set(name,await loadAudioSample(url));}
+    catch(error){/* Call recording is optional until licensed assets are supplied. */}
   }));
-  return umpireCallsLoading;
 }
 
 async function loadLocalUmpireCalls(files){
@@ -715,25 +560,18 @@ function umpireSay(call){
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
   const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!'};
-  // Prefer the original recorded umpire calls. The strike-three recording
-  // contains the classic strike/you're-out call and is also the strikeout cue.
-  const recordedKey=key==='strikeout'?'strike3':key;
-  const buffer=umpireCallBuffers.get(recordedKey);
-  if(!buffer){
-    // If the recorded clip is still decoding, wait for it instead of
-    // substituting browser-generated speech for the human umpire voice.
-    if((key==='strike'||key==='strike3'||key==='strikeout')&&umpireCallsLoading){
-      umpireCallsLoading.then(()=>{
-        if(umpireCallBuffers.has(recordedKey))umpireSay(call);
-      });
-      return;
-    }
-    // Strike calls must remain the original human recordings. Never replace
-    // a missing recording with speech synthesis.
-    if(key!=='strike'&&key!=='strike3'&&key!=='strikeout'&&fallbackCalls[key])speakCall(fallbackCalls[key]);
+  // Use browser speech for strike calls so the umpire is still audible if an
+  // optional recording fails to decode or the browser cannot play its buffer.
+  if((key==='strike'||key==='strike3'||key==='strikeout')&&'speechSynthesis' in window&&!soundMuted){
+    speakCall(fallbackCalls[key]);
     return;
   }
-  if(key==='strike'||key==='strike3'||key==='strikeout'){
+  const buffer=umpireCallBuffers.get(key);
+  if(!buffer){
+    if(fallbackCalls[key])speakCall(fallbackCalls[key]);
+    return;
+  }
+  if(key==='strike'||key==='strike3'){
     const audio=ensureAudio();
     if(!audio)return;
     if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){}}
