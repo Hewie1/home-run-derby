@@ -1586,27 +1586,74 @@ function animate(now){
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
-    hitPhysics.velocity.y-=(hitBall.userData.foul?16.5:9.81)*dt;
-    const drag=Math.pow(.995,dt*60);
-    hitPhysics.velocity.multiplyScalar(drag);
-    hitBall.position.addScaledVector(hitPhysics.velocity,dt);
-    hitBall.rotation.x+=dt*18;
-    hitBall.rotation.y+=dt*31;
-    hitBall.rotation.z+=dt*22;
-    const positions=hitTrail.geometry.attributes.position.array;
-    for(let i=11;i>0;i--){
-      positions[i*3]=positions[(i-1)*3];
-      positions[i*3+1]=positions[(i-1)*3+1];
-      positions[i*3+2]=positions[(i-1)*3+2];
+    const groundY=.13;
+    const wasRolling=Number.isFinite(hitPhysics.landedAt);
+    const previousPosition=hitBall.position.clone();
+
+    if(wasRolling){
+      // Grounded balls use a separate rolling simulation. Do not keep applying
+      // gravity or repeatedly push the ball through the turf between frames.
+      hitBall.position.y=groundY;
+      hitPhysics.velocity.y=0;
+      const horizontalSpeed=Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z);
+      const rollingFriction=Math.pow(.994,dt*60);
+      hitPhysics.velocity.x*=rollingFriction;
+      hitPhysics.velocity.z*=rollingFriction;
+      hitBall.position.x+=hitPhysics.velocity.x*dt;
+      hitBall.position.z+=hitPhysics.velocity.z*dt;
+      const rollDistance=Math.hypot(hitBall.position.x-previousPosition.x,hitBall.position.z-previousPosition.z);
+      if(rollDistance>0.00001){
+        const direction=new THREE.Vector3(hitPhysics.velocity.x,0,hitPhysics.velocity.z).normalize();
+        const rollAxis=new THREE.Vector3(direction.z,0,-direction.x);
+        hitBall.rotateOnWorldAxis(rollAxis,rollDistance/.13);
+      }
+      if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<.12 || (now-hitPhysics.landedAt)>18000){
+        hitPhysics.velocity.set(0,0,0);
+        resolveLandedBall();
+      }
+    }else{
+      hitPhysics.velocity.y-=(hitBall.userData.foul?16.5:9.81)*dt;
+      hitPhysics.velocity.multiplyScalar(Math.pow(.995,dt*60));
+      hitBall.position.addScaledVector(hitPhysics.velocity,dt);
+      hitBall.rotation.x+=dt*18;
+      hitBall.rotation.y+=dt*31;
+      hitBall.rotation.z+=dt*22;
+
+      // Sweep the ball's path against the turf so a frame skip cannot tunnel it
+      // below ground or cause repeated snap-up/snap-down jitter.
+      if(hitBall.position.y<=groundY){
+        const verticalTravel=previousPosition.y-hitBall.position.y;
+        const impactFraction=verticalTravel>0
+          ?THREE.MathUtils.clamp((previousPosition.y-groundY)/verticalTravel,0,1):1;
+        hitBall.position.lerpVectors(previousPosition,hitBall.position,impactFraction);
+        hitBall.position.y=groundY;
+        hitPhysics.landedAt=now;
+        hitPhysics.velocity.y=0;
+        hitTrail.visible=false;
+        const trailPositions=hitTrail.geometry.attributes.position.array;
+        for(let i=0;i<12;i++){
+          trailPositions[i*3]=hitBall.position.x;
+          trailPositions[i*3+1]=groundY;
+          trailPositions[i*3+2]=hitBall.position.z;
+        }
+        hitTrail.geometry.attributes.position.needsUpdate=true;
+      }else{
+        const positions=hitTrail.geometry.attributes.position.array;
+        for(let i=11;i>0;i--){
+          positions[i*3]=positions[(i-1)*3];
+          positions[i*3+1]=positions[(i-1)*3+1];
+          positions[i*3+2]=positions[(i-1)*3+2];
+        }
+        positions[0]=hitBall.position.x;
+        positions[1]=hitBall.position.y;
+        positions[2]=hitBall.position.z;
+        hitTrail.geometry.attributes.position.needsUpdate=true;
+        hitTrail.position.set(0,0,0);
+      }
     }
-    positions[0]=hitBall.position.x;
-    positions[1]=hitBall.position.y;
-    positions[2]=hitBall.position.z;
-    hitTrail.geometry.attributes.position.needsUpdate=true;
-    hitTrail.position.set(0,0,0);
     // Interpolate the exact wall crossing so fast hits cannot skip the fence check.
     const wallZ=-30.2;
-    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&hitPhysics.previousPosition&&hitPhysics.previousPosition.z>=wallZ&&hitBall.position.z<wallZ){
+    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&previousPosition.z>=wallZ&&hitBall.position.z<wallZ){
       const crossingT=(wallZ-hitPhysics.previousPosition.z)/(hitBall.position.z-hitPhysics.previousPosition.z);
       const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
       const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
@@ -1619,7 +1666,6 @@ function animate(now){
         pendingHitResult=null;
       }
     }
-    hitPhysics.previousPosition.copy(hitBall.position);
     const resolveLandedBall=()=>{
       if(pendingOutcomeCall&&pendingHitResult){
         const foulBoundary=35*(18-hitBall.position.z)/48;
@@ -1653,38 +1699,24 @@ function animate(now){
       hitTrail.visible=false;
       hitPhysics=null;
     };
-    if(hitBall.position.y<=.12){
-      hitBall.position.y=.12;
-      if(hitBall.userData.homeRunCalled){
+    if(hitPhysics?.landedAt && pendingOutcomeCall&&pendingHitResult){
+      if(hitBall.userData.foul){
+        // Foul balls are called at first ground contact, not after rolling.
         resolveLandedBall();
-      }else if(!hitPhysics.landedAt){
-        hitPhysics.landedAt=now;
-        hitPhysics.velocity.y=0;
-        if(hitBall.userData.foul){
-          // Foul balls are called at first ground contact, not after their roll finishes.
-          resolveLandedBall();
-        }else{
+      }else{
         const landingDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
-        const isShortPopUp=hitPhysics.launchAngleDeg>=44&&landingDistance<18;
+        const isShortPopUp=(hitPhysics.launchAngleDeg??0)>=44&&landingDistance<18;
         if(isShortPopUp){
-          // Classify a short, steep fly at first ground contact and stop it there.
           pendingHitResult.outcome='Pop Up';
           resolveLandedBall();
-        }else{
-          // Preserve most of the ball's forward and lateral momentum on contact.
-          hitPhysics.velocity.x*=.96;
-          hitPhysics.velocity.z*=.96;
+        }else if(!hitPhysics.groundContactResolved){
+          hitPhysics.groundContactResolved=true;
+          // Preserve forward/lateral momentum while damping the first turf impact.
+          hitPhysics.velocity.x*=.94;
+          hitPhysics.velocity.z*=.94;
         }
-        }
-      }else{
-        hitPhysics.velocity.y=0;
-        const rollElapsed=(now-hitPhysics.landedAt)/1000;
-        const rollFriction=Math.pow(.988,dt*60);
-        hitPhysics.velocity.x*=rollFriction;
-        hitPhysics.velocity.z*=rollFriction;
-        if(hitPhysics.velocity.length()<.055 || rollElapsed>18)resolveLandedBall();
       }
-    }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
+    }else if(!hitPhysics?.landedAt&&(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500))){
       resolveLandedBall();
     }
   }
