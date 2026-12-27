@@ -926,6 +926,11 @@ function swing(){
   if(timingError<=.075 && edgeContact>.28){
     const foulChance=THREE.MathUtils.clamp(.30+(edgeContact-.28)*1.05,.30,.90);
     if(Math.random()<foulChance){
+      // Cut off any strike recording that may already have started as the swing reaches contact.
+      if(activeUmpireStrikeSource){
+        try{activeUmpireStrikeSource.stop();}catch(error){}
+        activeUmpireStrikeSource=null;
+      }
       // Stop the delayed pitch-at-plate callback from announcing a strike after foul contact.
       clearTimeout(pitchTimeout);
       clearTimeout(pitchSfxTimeout);
