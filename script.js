@@ -655,11 +655,19 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const exitVelocityMps=24+quality*30;
   // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
-  const launchAngleDeg=THREE.MathUtils.clamp(12+contactOffsetY*48+timingOffset*9+(Math.random()*2-1)*5,-18,72);
-  // Contact location and early/late timing both steer spray direction.
-  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*42;
-  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1,1)*48;
-  const sprayDeg=(pitchLocation.x/0.48)*12+contactSpray+timingSpray+(Math.random()*2-1)*5;
+  // PCI location controls vertical launch: underside = lift, top = ground ball.
+  // Timing adds another independent vertical component and strongly changes spray.
+  const launchAngleDeg=THREE.MathUtils.clamp(
+    18+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*52
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*17
+      +(Math.random()*2-1)*2.5,
+    -28,78
+  );
+  // Horizontal contact point and swing timing combine to cover the full field.
+  // Early and late contact pull/oppo the ball; extreme PCI positions can redirect it further.
+  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*78;
+  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1.35,1.35)*82;
+  const sprayDeg=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*2.5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
   const speed=(exitVelocityMps*1.22)*.46*(.38+quality*.72)*(0.78+timingQuality*.22);
@@ -888,13 +896,13 @@ function swing(){
   const inZone=isPitchInZone();
   if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
-  const ballScreen=new THREE.Vector3();
-  ball.getWorldPosition(ballScreen).project(camera);
-  const ballScreenX=(ballScreen.x*.5+.5)*innerWidth;
-  const ballScreenY=(-ballScreen.y*.5+.5)*innerHeight;
-  const pciScale=Math.max(70,Math.min(innerWidth,innerHeight)*.17);
-  const pciOffsetX=(pciX-ballScreenX)/pciScale;
-  const pciOffsetY=(ballScreenY-pciY)/pciScale;
+  // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
+  // This keeps the visual PCI position and the resulting spray/launch direction aligned.
+  const pciTarget=getPCIWorldTarget();
+  const contactDelta=pciTarget ? pciTarget.clone().sub(ball.position) : new THREE.Vector3();
+  const pciOffsetX=THREE.MathUtils.clamp(contactDelta.x/.62,-1.35,1.35);
+  // PCI above the ball means the bat meets its underside, producing upward lift.
+  const pciOffsetY=THREE.MathUtils.clamp(contactDelta.y/.52,-1.35,1.35);
   const pciError=Math.hypot(pciOffsetX,pciOffsetY);
   // Edge contact in any direction has a stronger chance to go foul.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
@@ -914,7 +922,9 @@ function swing(){
       return;
     }
   }
-  if(timingError>.065 || pciError>.43){
+  // A wider contact window allows early/late and off-center contact to produce
+  // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
+  if(timingError>.175 || pciError>.78){
     strikesCount++;
     sayStrikeCall();
     playMissSound();
