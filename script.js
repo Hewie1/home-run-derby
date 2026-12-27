@@ -957,6 +957,22 @@ function triggerBatBallAnimation(origin,offsetX,offsetY,timingOffset,quality,spr
   });
 }
 
+function setPitchInfoVisible(visible){
+  const panel=document.querySelector('.pitch-info');
+  if(!panel)return;
+  panel.hidden=!visible;
+  panel.classList.toggle('is-visible',visible);
+  panel.style.setProperty('display',visible?'flex':'none','important');
+  panel.style.setProperty('visibility',visible?'visible':'hidden','important');
+  panel.style.setProperty('opacity',visible?'1':'0','important');
+  if(!visible){
+    const type=document.getElementById('pitchType');
+    const velocity=document.getElementById('pitchVelocity');
+    if(type)type.textContent='';
+    if(velocity)velocity.textContent='';
+  }
+}
+
 function showPitchReadout(){
   const readout=document.getElementById('pitchReadout');
   if(!readout)return;
@@ -1048,7 +1064,7 @@ function pitch(){
   hitBall.userData.foul=false;
   hitBall.userData.foulAnnounced=false;
   pitchResultLocked=false;
-  document.querySelector('.pitch-info')?.classList.remove('is-visible');
+  setPitchInfoVisible(false);
   setPitchBallGhost(false);
   pitchLocationMarker.visible=false;
   pitchMarkerUntil=0;
@@ -1100,7 +1116,7 @@ function pitch(){
       playCatchSound();
       $('pitchType').textContent=pitchKind;
       $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
-      document.querySelector('.pitch-info')?.classList.add('is-visible');
+      setPitchInfoVisible(true);
       showPitchReadout();
       if(inZone){
         strikesCount++;
@@ -1157,7 +1173,7 @@ function resolveSwingMiss(){
     playCatchSound();
     $('pitchType').textContent=pitchKind;
     $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
-    document.querySelector('.pitch-info')?.classList.add('is-visible');
+    setPitchInfoVisible(true);
     showPitchReadout();
     strikesCount++;
     playCallSound('strike');
