@@ -193,6 +193,35 @@ if(THREE.SRGBColorSpace)boardTexture.colorSpace=THREE.SRGBColorSpace;
 const scoreboard=new THREE.Mesh(new THREE.PlaneGeometry(19,7.1),new THREE.MeshBasicMaterial({map:boardTexture}));
 scoreboard.position.set(0,11.2,-31.05);scene.add(scoreboard);
 
+// Add dedicated crowd sections immediately to the left and right of the
+// center-field video board so the screen is framed by visible spectators.
+const boardSideFanPositions=[[],[],[],[]];
+for(const side of [-1,1]){
+  for(let row=0;row<5;row++){
+    const y=8.15+row*1.28;
+    const xCenter=side*18.4;
+    const tier=new THREE.Mesh(new THREE.BoxGeometry(13.2,.42,1.25),mat(row%2?0x303b46:0x3b4650,.68));
+    tier.position.set(xCenter,y-.24,-32.05);
+    scene.add(tier);
+    for(let seat=0;seat<6;seat++){
+      const x=side*(12.9+seat*2.15);
+      const colorIndex=(seat+row+(side>0?1:0))%4;
+      boardSideFanPositions[colorIndex].push(new THREE.Vector3(x,y,-31.35));
+    }
+  }
+}
+boardSideFanPositions.forEach((positions,index)=>{
+  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
+  const transform=new THREE.Object3D();
+  positions.forEach((position,instanceIndex)=>{
+    transform.position.copy(position);
+    transform.updateMatrix();
+    fans.setMatrixAt(instanceIndex,transform.matrix);
+  });
+  fans.instanceMatrix.needsUpdate=true;
+  scene.add(fans);
+});
+
 
 const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.2,7.2,1.15,48),mat(0x9b704f));
 mound.position.set(0,.575,-13.2);scene.add(mound);
