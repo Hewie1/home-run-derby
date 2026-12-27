@@ -961,6 +961,7 @@ function swing(){
 }
 
 function launchFoulBall(contactOffsetX=0,timingOffset=0){
+  hitBall.userData.foulAnnounced=false;
   const origin=ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9);
   ball.visible=false;
   const side=Math.sign(contactOffsetX*.65+timingOffset*.35)||(Math.random()<.5?-1:1);
