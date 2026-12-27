@@ -8,10 +8,8 @@ camera.position.set(0,2.15,23.5);
 camera.lookAt(0,1.45,-13);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-// Render at high fidelity by default; lower resolution only when frame pacing requires it.
-const renderQuality={min:.48,max:Math.min(devicePixelRatio,1.5),current:Math.min(devicePixelRatio,1.1),sampleStart:performance.now(),frames:0,lowFpsStreak:0,highFpsStreak:0,shadowsEnabled:true};
-renderer.setPixelRatio(renderQuality.current);
 renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -24,7 +22,7 @@ scene.add(new THREE.HemisphereLight(0xc8ddf4,0x514638,.92));
 const sun=new THREE.DirectionalLight(0xffedcf,2.15);
 sun.position.set(-24,34,18);
 sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
 sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
 sun.shadow.camera.near=1;sun.shadow.camera.far=110;
@@ -36,41 +34,41 @@ stadiumFill.position.set(24,16,-26);scene.add(stadiumFill);
 const warmRim=new THREE.DirectionalLight(0xffd5a0,.62);
 warmRim.position.set(0,18,-48);scene.add(warmRim);
 
-const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.035});
+const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.05});
 
 // Procedural PBR field and infield materials.
-// Small color-only turf textures keep the field detailed without costly bump-map shading.
 function makeSurfaceMaps(kind){
-  const size=512,colorCanvas=document.createElement('canvas'),heightCanvas=document.createElement('canvas');
+  const size=512, colorCanvas=document.createElement('canvas'), heightCanvas=document.createElement('canvas');
   colorCanvas.width=colorCanvas.height=heightCanvas.width=heightCanvas.height=size;
-  const colorContext=colorCanvas.getContext('2d'),heightContext=heightCanvas.getContext('2d');
-  const colorImage=colorContext.createImageData(size,size),heightImage=heightContext.createImageData(size,size);
+  const c=colorCanvas.getContext('2d'), h=heightCanvas.getContext('2d');
+  const image=c.createImageData(size,size), heightImage=h.createImageData(size,size);
   let seed=kind==='grass'?73421:91277;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const i=(y*size+x)*4,n=rand()-.5;
+    const i=(y*size+x)*4, n=(rand()-.5);
     if(kind==='grass'){
-      const stripe=(Math.floor(x/48)%2===0)?1.025:.975,blade=(rand()-.5)*11;
-      colorImage.data[i]=Math.max(0,Math.min(255,48+blade+n*18))*stripe;
-      colorImage.data[i+1]=Math.max(0,Math.min(255,103+blade*1.6+n*15))*stripe;
-      colorImage.data[i+2]=Math.max(0,Math.min(255,43+blade+n*12))*stripe;
+      const stripe=((Math.floor(x/48)%2)===0)?1.025:.975;
+      const blade=(rand()-.5)*11;
+      image.data[i]=Math.max(0,Math.min(255,48+blade+n*18))*stripe;
+      image.data[i+1]=Math.max(0,Math.min(255,103+blade*1.6+n*15))*stripe;
+      image.data[i+2]=Math.max(0,Math.min(255,43+blade+n*12))*stripe;
       heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,145+n*75+blade*2));
     }else{
       const grain=n*25+Math.sin(x*.11+Math.sin(y*.07)*2)*5;
-      colorImage.data[i]=Math.max(0,Math.min(255,145+grain));
-      colorImage.data[i+1]=Math.max(0,Math.min(255,99+grain*.78));
-      colorImage.data[i+2]=Math.max(0,Math.min(255,66+grain*.55));
+      image.data[i]=Math.max(0,Math.min(255,145+grain));
+      image.data[i+1]=Math.max(0,Math.min(255,99+grain*.78));
+      image.data[i+2]=Math.max(0,Math.min(255,66+grain*.55));
       heightImage.data[i]=heightImage.data[i+1]=heightImage.data[i+2]=Math.max(0,Math.min(255,132+n*95));
     }
-    colorImage.data[i+3]=heightImage.data[i+3]=255;
+    image.data[i+3]=255;heightImage.data[i+3]=255;
   }
-  colorContext.putImageData(colorImage,0,0);heightContext.putImageData(heightImage,0,0);
-  const color=new THREE.CanvasTexture(colorCanvas),bump=new THREE.CanvasTexture(heightCanvas);
+  c.putImageData(image,0,0);h.putImageData(heightImage,0,0);
+  const color=new THREE.CanvasTexture(colorCanvas), bump=new THREE.CanvasTexture(heightCanvas);
   color.wrapS=color.wrapT=bump.wrapS=bump.wrapT=THREE.RepeatWrapping;
   color.repeat.set(kind==='grass'?9:5,kind==='grass'?9:5);bump.repeat.copy(color.repeat);
   if(THREE.SRGBColorSpace)color.colorSpace=THREE.SRGBColorSpace;
-  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  color.anisotropy=bump.anisotropy=anisotropy;
+  color.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  bump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return {map:color,bumpMap:bump,bumpScale:kind==='grass'?.075:.11,roughness:kind==='grass'?.94:.88,metalness:0};
 }
 const grassPBR=makeSurfaceMaps('grass'), dirtPBR=makeSurfaceMaps('dirt');
@@ -85,7 +83,7 @@ field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.
 
 
 const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
-infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);infield.receiveShadow=true;scene.add(infield);
+infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);scene.add(infield);
 
 [{x:11.5,z:0},{x:0,z:-18},{x:-11.5,z:0}].forEach(p=>{
   const base=new THREE.Mesh(new THREE.BoxGeometry(1.15,.08,1.15),mat(0xf1eee2,.55));
@@ -195,35 +193,6 @@ if(THREE.SRGBColorSpace)boardTexture.colorSpace=THREE.SRGBColorSpace;
 const scoreboard=new THREE.Mesh(new THREE.PlaneGeometry(19,7.1),new THREE.MeshBasicMaterial({map:boardTexture}));
 scoreboard.position.set(0,11.2,-31.05);scene.add(scoreboard);
 
-// Add dedicated crowd sections immediately to the left and right of the
-// center-field video board so the screen is framed by visible spectators.
-const boardSideFanPositions=[[],[],[],[]];
-for(const side of [-1,1]){
-  for(let row=0;row<5;row++){
-    const y=8.15+row*1.28;
-    const xCenter=side*18.4;
-    const tier=new THREE.Mesh(new THREE.BoxGeometry(13.2,.42,1.25),mat(row%2?0x303b46:0x3b4650,.68));
-    tier.position.set(xCenter,y-.24,-32.05);
-    scene.add(tier);
-    for(let seat=0;seat<6;seat++){
-      const x=side*(12.9+seat*2.15);
-      const colorIndex=(seat+row+(side>0?1:0))%4;
-      boardSideFanPositions[colorIndex].push(new THREE.Vector3(x,y,-31.35));
-    }
-  }
-}
-boardSideFanPositions.forEach((positions,index)=>{
-  const fans=new THREE.InstancedMesh(fanGeometry,fanMaterials[index],positions.length);
-  const transform=new THREE.Object3D();
-  positions.forEach((position,instanceIndex)=>{
-    transform.position.copy(position);
-    transform.updateMatrix();
-    fans.setMatrixAt(instanceIndex,transform.matrix);
-  });
-  fans.instanceMatrix.needsUpdate=true;
-  scene.add(fans);
-});
-
 
 const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.2,7.2,1.15,48),mat(0x9b704f));
 mound.position.set(0,.575,-13.2);scene.add(mound);
@@ -280,10 +249,6 @@ function person(uniform=0xdddeda,skin=0x916149){
 }
 
 const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
-const pitcherLegs=pitcher.children.filter(child=>child.userData.personLeg);
-const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
-const pitcherCalves=pitcherLegs.map(leg=>leg.children.find(child=>child.geometry?.type==='CylinderGeometry'));
-const pitcherThrowingArms={left:pitcherArms.find(arm=>arm.userData.personArm==='left'),right:pitcherArms.find(arm=>arm.userData.personArm==='right')};
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
 const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
@@ -299,9 +264,8 @@ const batLength=6.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
 bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
-const batBarrelDirection=new THREE.Vector3();
 bat.updateMatrix();
-const batRestDirection=batBarrelDirection.set(0,1,0).applyQuaternion(bat.quaternion).normalize();
+const batRestDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion).normalize();
 bat.position.copy(batHandPosition).addScaledVector(batRestDirection,batLength*.5);
 bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batRestDirection);
 bat.userData.basePosition=bat.position.clone();
@@ -327,15 +291,6 @@ const batterArms=batter.children.filter(child=>child.userData.personArm);
 batterArms.forEach(arm=>{
   arm.userData.baseRotation=arm.rotation.clone();
 });
-const swingUpAxis=new THREE.Vector3(0,1,0);
-const swingDirections=[
-  new THREE.Vector3(-.18,-.97,.12).normalize(),
-  new THREE.Vector3(.08,.98,.16).normalize(),
-  new THREE.Vector3(.22,.96,.08).normalize(),
-  new THREE.Vector3(.82,.57,-.08).normalize(),
-  new THREE.Vector3(-.72,.69,.12).normalize()
-];
-const swingQuaternions=swingDirections.map(direction=>new THREE.Quaternion().setFromUnitVectors(swingUpAxis,direction));
 
 const pitcherWindup={
   baseRotation:pitcher.rotation.clone(),
@@ -435,7 +390,7 @@ function applyPitcherAppearance(){
   const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
   if(body)body.material.color.setHex(jerseyColors[current]);
   if(head)head.material.color.setHex(skinColors[current]);
-  pitcherArms.forEach(arm=>arm.material.color.setHex(skinColors[current]));
+  pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.material.color.setHex(skinColors[current]));
   if(hair){
     hair.material.color.setHex(hairColors[current]);
     hair.scale.set(1,1,1);
@@ -885,82 +840,38 @@ function sayStrikeCall(){
 }
 
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
-  // Treat the hit as a bat/ball impact: timing controls pull/opposite-field
-  // direction, PCI contact controls the impact point, and quality controls speed.
+  // Exit speed falls sharply on mishits; centered barrel contact carries best.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const timing=THREE.MathUtils.clamp(timingOffset,-1,1);
-  const horizontalContact=THREE.MathUtils.clamp(contactOffsetX,-1,1);
-  const verticalContact=THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35);
-  const timingQuality=1-Math.abs(timing);
-
-  // A centered barrel impact carries; mishits lose a substantial amount of speed.
-  const exitVelocityMps=30+quality*25;
-  const speed=16+quality*27+timingQuality*2;
-
-  // Early contact pulls to the left side; late contact sends the ball the other way.
-  // PCI adds a smaller, predictable spray adjustment instead of the old
-  // 80-degree multipliers that could turn ordinary contact behind the hitter.
-  const pitchSide=(pitchLocation?.x??0)/.48;
-  const timingSpray=timing*24;
-  const PCIHorizontalSpray=horizontalContact*27;
-  const pitchSpray=pitchSide*5;
-  const sprayDeg=THREE.MathUtils.clamp(
-    timingSpray+PCIHorizontalSpray+pitchSpray+(Math.random()-.5)*2.4,
-    -55,55
-  );
-
-  // Hitting above/below the ball changes launch angle; timing has only a
-  // modest secondary effect. The range favors grounders, liners and fly balls.
+  const exitVelocityMps=24+quality*30;
+  // Vertical PCI position and timing create grounders, liners, high flies and pop-ups.
+  const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
+  // PCI location controls vertical launch: underside = lift, top = ground ball.
+  // Timing adds another independent vertical component and strongly changes spray.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    21+verticalContact*29+timing*6+(Math.random()-.5)*2,
-    -12,58
+    18+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*52
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*17
+      +(Math.random()*2-1)*2.5,
+    -28,78
   );
+  // Horizontal contact point and swing timing combine to cover the full field.
+  // Early and late contact pull/oppo the ball; extreme PCI positions can redirect it further.
+  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*78;
+  const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1.35,1.35)*82;
+  const sprayDeg=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*2.5;
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const horizontalSpeed=speed*Math.cos(launch);
-  const launchVelocity=new THREE.Vector3(
-    Math.sin(angle)*horizontalSpeed,
-    speed*Math.sin(launch),
-    -Math.cos(angle)*horizontalSpeed
-  );
-
-  // Retain a small amount of the pitch's actual incoming momentum. Sample the
-  // same path used to render the pitch so pitch movement and hit direction agree.
-  const pitchProgress=THREE.MathUtils.clamp((performance.now()-startTime)/duration,0,1.13);
-  const pitchPositionAt=progress=>{
-    const p=Math.max(0,Math.min(1.13,progress));
-    const motion=getPitchMotion(pitchKind,p);
-    const handPosition=getPitcherThrowingHandPosition();
-    const pitchEndY=Math.min(pitchLocation.y,handPosition.y-.08);
-    const pitchProgressSmooth=THREE.MathUtils.smoothstep(p,0,1);
-    const downwardArc=Math.sin(p*Math.PI)*.10+motion.drop*p*p;
-    return new THREE.Vector3(
-      THREE.MathUtils.lerp(handPosition.x,pitchLocation.x,p)+motion.breakCurve+motion.tail,
-      Math.min(handPosition.y-.015,THREE.MathUtils.lerp(handPosition.y,pitchEndY,pitchProgressSmooth)-downwardArc),
-      THREE.MathUtils.lerp(handPosition.z,18.44,p)
-    );
-  };
-  const sampleStep=.003;
-  const pitchVelocity=pitchPositionAt(pitchProgress+sampleStep)
-    .sub(pitchPositionAt(pitchProgress-sampleStep))
-    .multiplyScalar(1000/(duration*sampleStep*2));
-  launchVelocity.addScaledVector(pitchVelocity,.10);
-
+  const speed=(exitVelocityMps*1.22)*.46*(.38+quality*.72)*(0.78+timingQuality*.22);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
     origin:launchOrigin,
-    velocity:launchVelocity,
+    velocity:new THREE.Vector3(Math.sin(angle)*speed*Math.cos(launch),speed*Math.sin(launch),-Math.cos(angle)*speed*Math.cos(launch)),
     start:contactTime,
     previous:contactTime,
     previousPosition:launchOrigin.clone(),
     launchAngleDeg,
     exitVelocityMps,
-    contactQuality:quality,
-    sprayDeg,
-    timingOffset:timing,
-    contactOffsetX:horizontalContact,
-    contactOffsetY:verticalContact
+    contactQuality:quality
   };
   hitBall.position.copy(hitPhysics.origin);
   hitBall.scale.setScalar(3.2);
@@ -969,6 +880,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   hitBall.userData.homeRunCalled=false;
   triggerBatBallAnimation(launchOrigin,contactOffsetX,contactOffsetY,timingOffset,quality,sprayDeg,launchAngleDeg,speed);
 }
+
 function triggerBatBallAnimation(origin,offsetX,offsetY,timingOffset,quality,sprayDeg,launchAngleDeg,speed){
   const now=performance.now();
   const timing=THREE.MathUtils.clamp(timingOffset,-1,1);
@@ -1154,36 +1066,6 @@ function message(text){
   const el=$('contactMessage');el.textContent=text;el.className='';void el.offsetWidth;el.classList.add('show-message');
 }
 
-function resolveSwingMiss(now,missMessage){
-  strikesCount++;
-  playMissSound();
-  if(strikesCount>=3){
-    // On a swinging strikeout, let the live pitch finish its trip to the plate.
-    // The ball is caught and disappears at the same point as a called strike.
-    message('STRIKEOUT');
-    updateCount();
-    const timeToPlate=Math.max(0,startTime+duration*1.13-now);
-    setTimeout(()=>{
-      playCatchSound();
-      sayStrikeCall();
-      active=false;
-      ball.visible=false;
-      outsCount++;
-      updateCount();
-      finishAtBat({pitcherPoints:1,delay:5000});
-      announceResult('Strikeout');
-    },timeToPlate);
-  }else{
-    sayStrikeCall();
-    playCatchSound();
-    message(missMessage);
-    active=false;
-    ball.visible=false;
-    updateCount();
-    scheduleNextPitch(4400);
-  }
-}
-
 function swing(){
   if(!gameStarted || gameOver)return;
   ensureAudio();
@@ -1202,11 +1084,11 @@ function swing(){
     batter.userData.swingTarget=ball.position.clone();
   }
   const timingError=Math.abs(p-.92);
-  if(p<.72){resolveSwingMiss(now,'STRIKE!');return;}
-  if(p>1.12){resolveSwingMiss(now,'STRIKE!');return;}
+  if(p<.72){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
+  if(p>1.12){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.18){resolveSwingMiss(now,'STRIKE!');return;}
+  if(!inZone && timingError>.18){strikesCount++;sayStrikeCall();playMissSound();playCatchSound();message(strikesCount>=3?'STRIKEOUT':'STRIKE!');active=false;ball.visible=false;updateCount();if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);return;}
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
   // This keeps the visual PCI position and the resulting spray/launch direction aligned.
@@ -1246,7 +1128,13 @@ function swing(){
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
   if(timingError>.175 || pciError>.78){
-    resolveSwingMiss(now,'SWING AND MISS');
+    strikesCount++;
+    sayStrikeCall();
+    playMissSound();
+    playCatchSound();
+    message(strikesCount>=3?'STRIKEOUT':'SWING AND MISS');
+    active=false;ball.visible=false;updateCount();
+    if(strikesCount>=3){outsCount++;finishAtBat({pitcherPoints:1,delay:5000});announceResult('Strikeout');}else scheduleNextPitch(4400);
     return;
   }
 
@@ -1412,7 +1300,7 @@ if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='tr
 function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(renderQuality.current??renderQuality.max);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight);
 
   // Keep the PCI centered in the strike zone after orientation or window changes.
@@ -1426,55 +1314,17 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 
-const pitcherHandPosition=new THREE.Vector3();
-const previousHitPosition=new THREE.Vector3();
-const ballRollDirection=new THREE.Vector3();
-const ballRollAxis=new THREE.Vector3();
 function getPitcherThrowingHandPosition(){
   const throwingSide=pitchers[current].hand==='L'?'left':'right';
-  const throwingArm=pitcherArms.find(child=>child.userData.personArm===throwingSide);
-  if(!throwingArm)return pitcherHandPosition.set(pitchers[current].hand==='L' ? -.55 : .55,pitcher.position.y+1.25,pitcher.position.z);
+  const throwingArm=pitcher.children.find(child=>child.userData.personArm===throwingSide);
+  if(!throwingArm)return new THREE.Vector3(pitchers[current].hand==='L'?-.55:.55,pitcher.position.y+1.25,pitcher.position.z);
   pitcher.updateMatrixWorld(true);
-  return throwingArm.localToWorld(pitcherHandPosition.set(0,-.825,0));
+  const hand=throwingArm.localToWorld(new THREE.Vector3(0,-.825,0));
+  return hand;
 }
 
 function animate(now){
   requestAnimationFrame(animate);
-  renderQuality.frames++;
-  const qualityElapsed=now-renderQuality.sampleStart;
-  if(qualityElapsed>=1200){
-    const measuredFps=renderQuality.frames/(qualityElapsed/1000);
-    const current=renderQuality.current??renderQuality.max;
-    let next=current;
-    if(measuredFps<55){
-      renderQuality.lowFpsStreak++;
-      renderQuality.highFpsStreak=0;
-      next=Math.max(renderQuality.min,current-(measuredFps<40?.14:.08));
-    }else if(measuredFps>59){
-      renderQuality.highFpsStreak++;
-      renderQuality.lowFpsStreak=0;
-      if(renderQuality.highFpsStreak>=3)next=Math.min(renderQuality.max,current+.04);
-    }else{
-      renderQuality.lowFpsStreak=0;
-      renderQuality.highFpsStreak=0;
-    }
-    if(renderQuality.lowFpsStreak>=2&&renderQuality.shadowsEnabled){
-      renderer.shadowMap.enabled=false;
-      renderQuality.shadowsEnabled=false;
-      renderQuality.lowFpsStreak=0;
-    }else if(renderQuality.highFpsStreak>=8&&!renderQuality.shadowsEnabled){
-      renderer.shadowMap.enabled=true;
-      renderQuality.shadowsEnabled=true;
-      renderQuality.highFpsStreak=0;
-    }
-    if(Math.abs(next-current)>.001){
-      renderQuality.current=next;
-      renderer.setPixelRatio(next);
-      renderer.setSize(innerWidth,innerHeight);
-    }
-    renderQuality.sampleStart=now;
-    renderQuality.frames=0;
-  }
   const windDuration=720;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
@@ -1484,9 +1334,9 @@ function animate(now){
       pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
-      pitcherLegs.forEach((leg,index)=>{
+      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
         leg.rotation.x=index===0?1.57*lift:.12*lift;
-        const calf=pitcherCalves[index];
+        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
         if(calf)calf.rotation.x=-1.57*lift;
       });
     }else{
@@ -1494,9 +1344,9 @@ function animate(now){
       pitcher.rotation.x=-.95*(1-drive);
       pitcher.rotation.z=-.58*(1-drive)+.18*drive;
       pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
-      pitcherLegs.forEach((leg,index)=>{
+      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
         leg.rotation.x=THREE.MathUtils.lerp(index===0?1.57:0,0,drive);
-        const calf=pitcherCalves[index];
+        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
         if(calf)calf.rotation.x=THREE.MathUtils.lerp(-1.57,0,drive);
       });
     }
@@ -1504,13 +1354,14 @@ function animate(now){
     pitcher.rotation.z=0;
     pitcher.rotation.x=0;
     pitcher.position.copy(pitcherWindup.basePosition);
-    pitcherLegs.forEach((leg,index)=>{
+    pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
     });
   }
 
-    pitcherArms.forEach(arm=>{
+  const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
+  pitcherArms.forEach(arm=>{
     arm.rotation.z=arm.userData.personArm==='right'?-0.35:0.35;
   });
   if(pitcherArms.length){
@@ -1521,7 +1372,7 @@ function animate(now){
       ? THREE.MathUtils.clamp((now-startTime)/(duration*.18),0,1)
       : 0;
     const throwingSide=pitchers[current].hand==='L'?'left':'right';
-    const throwingArm=pitcherThrowingArms[throwingSide];
+    const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
     if(throwingArm){
       if(releasePhase>0){
         throwingArm.rotation.x=THREE.MathUtils.lerp(-1.95,.95,releasePhase);
@@ -1530,7 +1381,7 @@ function animate(now){
         throwingArm.rotation.x=-1.95*(1-THREE.MathUtils.smoothstep(delivery,0,.55));
       }
     }
-    const gloveArm=pitcherThrowingArms[throwingSide==='left'?'right':'left'];
+    const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
       gloveArm.rotation.x=releasePhase>0?.35:-.18;
     }
@@ -1558,7 +1409,16 @@ function animate(now){
         arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
       });
       batter.updateMatrixWorld(true);
-      const [downQuaternion,levelQuaternion,contactQuaternion,followQuaternion,fullFollowQuaternion]=swingQuaternions;
+      const downDirection=new THREE.Vector3(-.18,-.97,.12).normalize();
+      const levelDirection=new THREE.Vector3(.08,.98,.16).normalize();
+      const contactDirection=new THREE.Vector3(.22,.96,.08).normalize();
+      const followDirection=new THREE.Vector3(.82,.57,-.08).normalize();
+      const fullFollowDirection=new THREE.Vector3(-.72,.69,.12).normalize();
+      const downQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),downDirection);
+      const levelQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),levelDirection);
+      const contactQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),contactDirection);
+      const followQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),followDirection);
+      const fullFollowQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),fullFollowDirection);
 
       if(swingProgress<.18){
         bat.quaternion.copy(bat.userData.baseQuaternion).slerp(downQuaternion,THREE.MathUtils.smoothstep(swingProgress,0,.18));
@@ -1571,9 +1431,9 @@ function animate(now){
       }else{
         bat.quaternion.copy(followQuaternion).slerp(fullFollowQuaternion,THREE.MathUtils.smoothstep(swingProgress,.78,1));
       }
-      batBarrelDirection.set(0,1,0).applyQuaternion(bat.quaternion);
+      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
       bat.scale.y=1;
-      bat.position.copy(batHandPosition).addScaledVector(batBarrelDirection,batLength*.5);
+      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
     }else if(elapsed<1120){
       if(!batter.userData.swingRecoverStart){
         batter.userData.swingRecoverStart=now;
@@ -1596,7 +1456,7 @@ function animate(now){
         );
       });
       bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
-      const barrelDirection=batBarrelDirection.set(0,1,0).applyQuaternion(bat.quaternion);
+      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
       bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
     }else{
       batter.userData.swingStart=0;
@@ -1630,78 +1490,30 @@ function animate(now){
     const dt=Math.max(0,Math.min(.033,(now-hitPhysics.previous)/1000));
     const flightElapsed=now-hitPhysics.start;
     hitPhysics.previous=now;
-    const groundY=.13;
-    const wasRolling=Number.isFinite(hitPhysics.landedAt);
-    const previousPosition=previousHitPosition.copy(hitBall.position);
-
-    if(wasRolling){
-      // Grounded balls use a separate rolling simulation. Do not keep applying
-      // gravity or repeatedly push the ball through the turf between frames.
-      hitBall.position.y=groundY;
-      hitPhysics.velocity.y=0;
-      const horizontalSpeed=Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z);
-      const infieldRoll=Math.hypot(hitBall.position.x,18.44-hitBall.position.z)<18;
-      const rollingFriction=Math.pow(infieldRoll?.86:.994,dt*60);
-      hitPhysics.velocity.x*=rollingFriction;
-      hitPhysics.velocity.z*=rollingFriction;
-      hitBall.position.x+=hitPhysics.velocity.x*dt;
-      hitBall.position.z+=hitPhysics.velocity.z*dt;
-      const rollDistance=Math.hypot(hitBall.position.x-previousPosition.x,hitBall.position.z-previousPosition.z);
-      if(rollDistance>0.00001){
-        ballRollDirection.set(hitPhysics.velocity.x,0,hitPhysics.velocity.z).normalize();
-        ballRollAxis.set(ballRollDirection.z,0,-ballRollDirection.x);
-        hitBall.rotateOnWorldAxis(ballRollAxis,rollDistance/.13);
-      }
-      if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<(infieldRoll?.65:.12) || (now-hitPhysics.landedAt)>(infieldRoll?2400:18000)){
-        hitPhysics.velocity.set(0,0,0);
-        hitPhysics.stopAfterRoll=true;
-      }
-    }else{
-      hitPhysics.velocity.y-=(hitBall.userData.foul?16.5:9.81)*dt;
-      hitPhysics.velocity.multiplyScalar(Math.pow(.995,dt*60));
-      hitBall.position.addScaledVector(hitPhysics.velocity,dt);
-      hitBall.rotation.x+=dt*18;
-      hitBall.rotation.y+=dt*31;
-      hitBall.rotation.z+=dt*22;
-
-      // Sweep the ball's path against the turf so a frame skip cannot tunnel it
-      // below ground or cause repeated snap-up/snap-down jitter.
-      if(hitBall.position.y<=groundY){
-        const verticalTravel=previousPosition.y-hitBall.position.y;
-        const impactFraction=verticalTravel>0
-          ?THREE.MathUtils.clamp((previousPosition.y-groundY)/verticalTravel,0,1):1;
-        hitBall.position.lerpVectors(previousPosition,hitBall.position,impactFraction);
-        hitBall.position.y=groundY;
-        hitPhysics.landedAt=now;
-        hitPhysics.velocity.y=0;
-        hitTrail.visible=false;
-        const trailPositions=hitTrail.geometry.attributes.position.array;
-        for(let i=0;i<12;i++){
-          trailPositions[i*3]=hitBall.position.x;
-          trailPositions[i*3+1]=groundY;
-          trailPositions[i*3+2]=hitBall.position.z;
-        }
-        hitTrail.geometry.attributes.position.needsUpdate=true;
-      }else{
-        const positions=hitTrail.geometry.attributes.position.array;
-        for(let i=11;i>0;i--){
-          positions[i*3]=positions[(i-1)*3];
-          positions[i*3+1]=positions[(i-1)*3+1];
-          positions[i*3+2]=positions[(i-1)*3+2];
-        }
-        positions[0]=hitBall.position.x;
-        positions[1]=hitBall.position.y;
-        positions[2]=hitBall.position.z;
-        hitTrail.geometry.attributes.position.needsUpdate=true;
-        hitTrail.position.set(0,0,0);
-      }
+    hitPhysics.velocity.y-=(hitBall.userData.foul?16.5:9.81)*dt;
+    const drag=Math.pow(.995,dt*60);
+    hitPhysics.velocity.multiplyScalar(drag);
+    hitBall.position.addScaledVector(hitPhysics.velocity,dt);
+    hitBall.rotation.x+=dt*18;
+    hitBall.rotation.y+=dt*31;
+    hitBall.rotation.z+=dt*22;
+    const positions=hitTrail.geometry.attributes.position.array;
+    for(let i=11;i>0;i--){
+      positions[i*3]=positions[(i-1)*3];
+      positions[i*3+1]=positions[(i-1)*3+1];
+      positions[i*3+2]=positions[(i-1)*3+2];
     }
+    positions[0]=hitBall.position.x;
+    positions[1]=hitBall.position.y;
+    positions[2]=hitBall.position.z;
+    hitTrail.geometry.attributes.position.needsUpdate=true;
+    hitTrail.position.set(0,0,0);
     // Interpolate the exact wall crossing so fast hits cannot skip the fence check.
     const wallZ=-30.2;
-    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&previousPosition.z>=wallZ&&hitBall.position.z<wallZ){
-      const crossingT=(wallZ-previousPosition.z)/(hitBall.position.z-previousPosition.z);
-      const crossingX=THREE.MathUtils.lerp(previousPosition.x,hitBall.position.x,crossingT);
-      const crossingY=THREE.MathUtils.lerp(previousPosition.y,hitBall.position.y,crossingT);
+    if(!hitBall.userData.homeRunCalled&&pendingHitResult?.outcome==='In Play'&&hitPhysics.previousPosition&&hitPhysics.previousPosition.z>=wallZ&&hitBall.position.z<wallZ){
+      const crossingT=(wallZ-hitPhysics.previousPosition.z)/(hitBall.position.z-hitPhysics.previousPosition.z);
+      const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
+      const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
       const fairBoundary=35*(18-wallZ)/48;
       if(crossingY>2.7&&Math.abs(crossingX)<=fairBoundary){
         hitBall.userData.homeRunCalled=true;
@@ -1711,6 +1523,7 @@ function animate(now){
         pendingHitResult=null;
       }
     }
+    hitPhysics.previousPosition.copy(hitBall.position);
     const resolveLandedBall=()=>{
       if(pendingOutcomeCall&&pendingHitResult){
         const foulBoundary=35*(18-hitBall.position.z)/48;
@@ -1744,27 +1557,38 @@ function animate(now){
       hitTrail.visible=false;
       hitPhysics=null;
     };
-    if(hitPhysics?.stopAfterRoll){
-      resolveLandedBall();
-    }
-    if(hitPhysics?.landedAt && pendingOutcomeCall&&pendingHitResult){
-      if(hitBall.userData.foul){
-        // Foul balls are called at first ground contact, not after rolling.
+    if(hitBall.position.y<=.12){
+      hitBall.position.y=.12;
+      if(hitBall.userData.homeRunCalled){
         resolveLandedBall();
-      }else{
+      }else if(!hitPhysics.landedAt){
+        hitPhysics.landedAt=now;
+        hitPhysics.velocity.y=0;
+        if(hitBall.userData.foul){
+          // Foul balls are called at first ground contact, not after their roll finishes.
+          resolveLandedBall();
+        }else{
         const landingDistance=Math.hypot(hitBall.position.x,18.44-hitBall.position.z);
-        const isShortPopUp=(hitPhysics.launchAngleDeg??0)>=44&&landingDistance<18;
+        const isShortPopUp=hitPhysics.launchAngleDeg>=44&&landingDistance<18;
         if(isShortPopUp){
+          // Classify a short, steep fly at first ground contact and stop it there.
           pendingHitResult.outcome='Pop Up';
           resolveLandedBall();
-        }else if(!hitPhysics.groundContactResolved){
-          hitPhysics.groundContactResolved=true;
-          // Preserve forward/lateral momentum while damping the first turf impact.
-          hitPhysics.velocity.x*=.94;
-          hitPhysics.velocity.z*=.94;
+        }else{
+          // Preserve most of the ball's forward and lateral momentum on contact.
+          hitPhysics.velocity.x*=.96;
+          hitPhysics.velocity.z*=.96;
         }
+        }
+      }else{
+        hitPhysics.velocity.y=0;
+        const rollElapsed=(now-hitPhysics.landedAt)/1000;
+        const rollFriction=Math.pow(.988,dt*60);
+        hitPhysics.velocity.x*=rollFriction;
+        hitPhysics.velocity.z*=rollFriction;
+        if(hitPhysics.velocity.length()<.055 || rollElapsed>18)resolveLandedBall();
       }
-    }else if(!hitPhysics?.landedAt&&(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500))){
+    }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
       resolveLandedBall();
     }
   }
