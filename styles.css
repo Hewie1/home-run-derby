@@ -92,3 +92,13 @@
 .pci[data-contact="good"]{border-color:#ffd36c!important;box-shadow:0 0 14px rgba(255,190,70,.72)}
 .pci[data-contact="weak"]{border-color:#ff8a78!important;box-shadow:0 0 12px rgba(255,90,70,.65)}
 @media(max-width:700px){.pci{width:58px!important;height:58px!important}}
+
+/* Force the PCI above the 3D canvas and all scene overlays. */
+#pci.pci{
+  display:block!important;
+  position:fixed!important;
+  z-index:150!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
