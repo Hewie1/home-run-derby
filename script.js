@@ -1596,6 +1596,17 @@ function animate(now){
       const load=THREE.MathUtils.smoothstep(swingProgress,0,.18);
       const stride=THREE.MathUtils.smoothstep(swingProgress,.12,.62);
       const finish=THREE.MathUtils.smoothstep(swingProgress,.52,1);
+      // Lift the lead leg briefly, then plant it into the stride before bat contact.
+      const leadLegKick=THREE.MathUtils.smoothstep(swingProgress,0,.12)
+        *(1-THREE.MathUtils.smoothstep(swingProgress,.2,.38));
+      const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.3,.62);
+      batterLegs.forEach(leg=>{
+        const lead=leg.userData.personLeg==='left';
+        const side=lead?-1:1;
+        const base=leg.userData.baseRotation||new THREE.Euler();
+        leg.rotation.x=base.x+(lead?leadLegKick*.82-leadLegStride*.12:leadLegStride*.08);
+        leg.rotation.z=base.z+(lead?leadLegKick*.13:0);
+      });
       batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
       batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
       batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
