@@ -1544,21 +1544,28 @@ function getPitcherThrowingHandPosition(){
 }
 
 function keepPitcherSupportFootPlanted(plantedSide){
+  const leg=pitcher.children.find(child=>child.userData.personLeg===plantedSide);
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
-  if(!foot)return;
-  // Save a fixed world-space anchor from the pitcher's original stance.
-  // The support shoe must not inherit any body lean, bob, or rotation.
-  if(!foot.userData.plantedWorldPosition){
-    foot.userData.basePosition=foot.position.clone();
-    foot.userData.baseQuaternion=foot.quaternion.clone();
-    foot.userData.plantedWorldPosition=foot.position.clone().multiplyScalar(pitcher.scale.x)
-      .applyQuaternion(pitcherWindup.baseRotation).add(pitcherWindup.basePosition);
-    foot.userData.plantedWorldQuaternion=pitcherWindup.baseRotation.clone().multiply(foot.quaternion);
-  }
+  if(!leg||!foot)return;
+  // Anchor the entire support leg and shoe in world space, not just the shoe.
+  // This cancels all movement inherited from the pitcher's torso lean and body bob.
+  [leg,foot].forEach(part=>{
+    if(!part.userData.plantedWorldPosition){
+      part.userData.plantedWorldPosition=part.position.clone().multiplyScalar(pitcher.scale.x)
+        .applyQuaternion(pitcherWindup.baseRotation).add(pitcherWindup.basePosition);
+      part.userData.plantedWorldQuaternion=pitcherWindup.baseRotation.clone().multiply(part.quaternion);
+    }
+  });
   pitcher.updateMatrixWorld(true);
-  foot.position.copy(pitcher.worldToLocal(foot.userData.plantedWorldPosition.clone()));
-  const pitcherWorldQuaternion=pitcher.getWorldQuaternion(new THREE.Quaternion());
-  foot.quaternion.copy(pitcherWorldQuaternion.invert().multiply(foot.userData.plantedWorldQuaternion));
+  const inverseRoot=pitcher.getWorldQuaternion(new THREE.Quaternion()).invert();
+  [leg,foot].forEach(part=>{
+    part.position.copy(pitcher.worldToLocal(part.userData.plantedWorldPosition.clone()));
+    part.quaternion.copy(inverseRoot.clone().multiply(part.userData.plantedWorldQuaternion));
+  });
+  // Keep the knee joint straight and stationary as well.
+  leg.rotation.x=0;
+  const calfPivot=leg.children.find(child=>child.userData.personCalf);
+  if(calfPivot)calfPivot.rotation.set(0,0,0);
 }
 
 function animate(now){
