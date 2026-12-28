@@ -1547,18 +1547,14 @@ function keepPitcherSupportFootPlanted(plantedSide){
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
   if(!foot)return;
   if(!foot.userData.basePosition)foot.userData.basePosition=foot.position.clone();
-  const base=foot.userData.basePosition;
-  const scale=pitcher.scale.y;
-  const targetWorldY=pitcherWindup.basePosition.y+scale*base.y;
-  const parentRotation=pitcher.quaternion;
-  const xAxis=new THREE.Vector3(1,0,0).applyQuaternion(parentRotation);
-  const yAxis=new THREE.Vector3(0,1,0).applyQuaternion(parentRotation);
-  const zAxis=new THREE.Vector3(0,0,1).applyQuaternion(parentRotation);
-  if(Math.abs(yAxis.y)>.001){
-    foot.position.y=((targetWorldY-pitcher.position.y)/scale-xAxis.y*base.x-zAxis.y*base.z)/yAxis.y;
-  }
-  // Counter-rotate the shoe so its sole stays level while the body mirrors.
-  foot.quaternion.copy(parentRotation).invert();
+  if(!foot.userData.baseQuaternion)foot.userData.baseQuaternion=foot.quaternion.clone();
+  // Lock the support shoe to its exact world-space starting point and orientation.
+  // This compensates for the pitcher's body lean and vertical movement, not just Y.
+  const targetWorld=foot.userData.basePosition.clone().multiplyScalar(pitcher.scale.x)
+    .applyQuaternion(pitcherWindup.baseRotation).add(pitcherWindup.basePosition);
+  const inverseRoot=pitcher.quaternion.clone().invert();
+  foot.position.copy(targetWorld.sub(pitcher.position).applyQuaternion(inverseRoot).divideScalar(pitcher.scale.x));
+  foot.quaternion.copy(inverseRoot).multiply(pitcherWindup.baseRotation).multiply(foot.userData.baseQuaternion);
 }
 
 function animate(now){
@@ -1568,23 +1564,36 @@ function animate(now){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
     const windupDirection=pitchers[current].hand==='L'?1:-1;
-    // Lift the lead knee high toward the chest, hold the balance point,
-    // then drive the knee down and forward toward the plate before release.
+    // Lefties lift the right leg; righties lift the left leg.
+    // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=.43, holdEnd=.57;
+    const liftEnd=.40, holdEnd=.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
-    pitcher.rotation.x=windProgress<holdEnd?-.72:-.72*(1-drive);
-    pitcher.rotation.z=windupDirection*.34*lift-windupDirection*.18*drive;
-    pitcher.position.y=pitcherWindup.basePosition.y+.35*lift-.35*drive;
+    pitcher.rotation.x=-.28*(1-drive);
+    pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
+    pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       const isLifted=leg.userData.personLeg===liftedPitcherSide;
-      // Fold the lifted knee up to the chest, then extend the leg forward/down.
-      leg.rotation.x=isLifted?THREE.MathUtils.lerp(-2.05,-.12,drive):.025*lift;
+      // The thigh raises the knee; the bent calf folds back toward the body.
+      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,-2.08,lift)*(1-drive)+(-.12)*drive:0;
       const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(2.15,.05,drive):0;
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,-1.18,lift)*(1-drive)+.05*drive:0;
     });
+    // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
+    pitcher.updateMatrixWorld(true);
+    const liftedLeg=pitcher.children.find(child=>child.userData.personLeg===liftedPitcherSide);
+    const liftedCalf=liftedLeg?.children.find(child=>child.userData.personCalf);
+    const liftedFoot=pitcher.children.find(child=>child.userData.personFoot===liftedPitcherSide);
+    if(liftedCalf&&liftedFoot){
+      const footWorld=liftedCalf.localToWorld(new THREE.Vector3(0,-.84,.17));
+      pitcher.worldToLocal(footWorld);
+      liftedFoot.position.copy(footWorld);
+      const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
+      const calfWorldQ=liftedCalf.getWorldQuaternion(new THREE.Quaternion());
+      liftedFoot.quaternion.copy(rootWorldQ.invert().multiply(calfWorldQ));
+    }
     keepPitcherSupportFootPlanted(plantedPitcherSide);
   }else{
     pitcher.rotation.z=0;
@@ -1596,7 +1605,8 @@ function animate(now){
     });
     pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
       if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
-      foot.rotation.set(0,0,0);
+      if(foot.userData.baseQuaternion)foot.quaternion.copy(foot.userData.baseQuaternion);
+      else foot.rotation.set(0,0,0);
     });
   }
 
