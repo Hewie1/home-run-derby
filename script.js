@@ -1580,7 +1580,7 @@ function animate(now){
     // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
     const windupDirection=pitchers[current].hand==='L'?1:-1;
     // The character faces the camera: its anatomical right appears on screen-left.
-    // Lefties lift the screen-left leg; righties lift the screen-right leg.
+    // Lefties lift the screen-right leg; righties lift the screen-left leg.
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
