@@ -1481,6 +1481,7 @@ function checkGameOver(){
   $('gameOverTitle').textContent=won?'YOU WIN!':'YOU LOSE!';
   $('gameOverMessage').textContent=`Batter ${batterScore} · Pitcher ${pitcherScore}`;
   $('gameOverScreen').classList.remove('hidden');
+  $('game').classList.remove('game-active');
   playEndMusic(won);
 }
 
@@ -2061,6 +2062,7 @@ startButton.addEventListener('click',()=>{
   ensureAudio();
   applySelectedPitcher();
   gameStarted=true;
+  document.getElementById('game').classList.add('game-active');
   if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
   startMusicStarted=false;
   startOrgan();
