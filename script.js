@@ -1134,21 +1134,25 @@ function pitch(){
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
+  pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
+  const releaseHeight=getPitcherThrowingHandPosition().y;
   let targetX=(Math.random()*2-1)*.48;
   let targetY=1.12+Math.random()*.92;
-  const releaseHeight=getPitcherThrowingHandPosition().y;
-  targetY=Math.min(targetY,releaseHeight-.08);
-  // With three balls, make the next pitch almost certain to target the strike zone.
-  // Two-strike counts retain the existing elevated strike tendency.
-  const strikeTargetChance=ballsCount>=3?.995:(strikesCount>=2?.78:0);
-  if(Math.random()<strikeTargetChance){
+  if(ballsCount>=3){
+    // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
+    // Compensate for movement so sliders, splitters, and changeups also finish in the zone.
+    const movement=getPitchMotion(pitchKind,1);
+    const desiredLandingX=(Math.random()*2-1)*.34;
+    const desiredLandingY=1.48+Math.random()*.78;
+    targetX=desiredLandingX-movement.breakCurve-movement.tail;
+    targetY=Math.min(desiredLandingY+movement.drop,releaseHeight-.08);
+  }else if(strikesCount>=2 && Math.random()<.78){
     targetX=(Math.random()*2-1)*.58;
     targetY=1.22+Math.random()*1.18;
   }
-  // Keep even forced-strike targets below the release point.
+  // Keep targets below the release point.
   targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
-  pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
   const pitchBaseVelocity=p.pitchVelos?.[pitchKind]??p.velo;
   const displayedVelocity=pitchBaseVelocity+Math.round(Math.random()*2-1);
   pitchReadoutVelocity=displayedVelocity;
