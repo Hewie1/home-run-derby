@@ -1579,9 +1579,9 @@ function animate(now){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
     const windupDirection=pitchers[current].hand==='L'?1:-1;
-    // Lefties lift the screen-left leg; righties lift the screen-right leg.
+    // Lefties lift the screen-right leg; righties lift the screen-left leg.
     // Raise the knee toward the chest, hold it, then stride down and forward.
-    const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
+    const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
     const liftEnd=.40, holdEnd=.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
