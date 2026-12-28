@@ -1528,6 +1528,24 @@ function getPitcherThrowingHandPosition(){
   return hand;
 }
 
+function keepPitcherSupportFootPlanted(plantedSide){
+  const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
+  if(!foot)return;
+  if(!foot.userData.basePosition)foot.userData.basePosition=foot.position.clone();
+  const base=foot.userData.basePosition;
+  const scale=pitcher.scale.y;
+  const targetWorldY=pitcherWindup.basePosition.y+scale*base.y;
+  const parentRotation=pitcher.quaternion;
+  const xAxis=new THREE.Vector3(1,0,0).applyQuaternion(parentRotation);
+  const yAxis=new THREE.Vector3(0,1,0).applyQuaternion(parentRotation);
+  const zAxis=new THREE.Vector3(0,0,1).applyQuaternion(parentRotation);
+  if(Math.abs(yAxis.y)>.001){
+    foot.position.y=((targetWorldY-pitcher.position.y)/scale-xAxis.y*base.x-zAxis.y*base.z)/yAxis.y;
+  }
+  // Counter-rotate the shoe so its sole stays level while the body mirrors.
+  foot.quaternion.copy(parentRotation).invert();
+}
+
 function animate(now){
   requestAnimationFrame(animate);
   const windDuration=720;
@@ -1549,6 +1567,7 @@ function animate(now){
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
         if(calf)calf.rotation.x=isLifted?-1.72*lift:0;
       });
+      keepPitcherSupportFootPlanted(liftedPitcherSide==='left'?'right':'left');
     }else{
       const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
       pitcher.rotation.x=-.95*(1-drive);
@@ -1561,6 +1580,7 @@ function animate(now){
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
         if(calf)calf.rotation.x=THREE.MathUtils.lerp(isLifted?-1.72:0,0,drive);
       });
+      keepPitcherSupportFootPlanted(liftedPitcherSide==='left'?'right':'left');
     }
   }else{
     pitcher.rotation.z=0;
@@ -1569,6 +1589,10 @@ function animate(now){
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
+    });
+    pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
+      if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
+      foot.rotation.set(0,0,0);
     });
   }
 
