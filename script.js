@@ -1113,7 +1113,7 @@ function placePCI(x,y){
   const zoneCenterX=rect.left+rect.width*.5;
   const zoneCenterY=rect.top+rect.height*.49;
   pciX=THREE.MathUtils.clamp(x,zoneCenterX-rect.width*.16,zoneCenterX+rect.width*.16);
-  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.18);
+  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.22);
   pci.style.display='block';
   pci.style.visibility='visible';
   pci.style.opacity='1';
