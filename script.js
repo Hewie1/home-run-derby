@@ -1589,6 +1589,8 @@ function animate(now){
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
     pitcher.rotation.x=-.28*(1-drive);
+    // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
+    pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
     pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
@@ -1622,6 +1624,7 @@ function animate(now){
   }else{
     pitcher.rotation.z=0;
     pitcher.rotation.x=0;
+    pitcher.rotation.y=0;
     pitcher.position.copy(pitcherWindup.basePosition);
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
