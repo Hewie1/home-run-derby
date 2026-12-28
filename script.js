@@ -1704,6 +1704,46 @@ function animate(now){
       bat.scale.y=1;
     }
   }
+  // Show the batter's stride load during the pitch flight, before the swing input.
+  // The earlier version only started lifting after swing() was called, so players
+  // could not see a leg kick leading into their swing.
+  if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
+    const pitchProgress=THREE.MathUtils.clamp((now-startTime)/duration,0,1);
+    const rise=THREE.MathUtils.smoothstep(pitchProgress,.06,.42);
+    const plant=THREE.MathUtils.smoothstep(pitchProgress,.58,.86);
+    const visibleLegLift=rise*(1-plant);
+    batterLegs.forEach(leg=>{
+      const lead=leg.userData.personLeg==='left';
+      leg.position.copy(leg.userData.basePosition);
+      leg.rotation.copy(leg.userData.baseRotation);
+      if(lead){
+        leg.position.y+=visibleLegLift*.92;
+        leg.position.z+=visibleLegLift*.38;
+        leg.rotation.z+=visibleLegLift*.58;
+        leg.rotation.x+=visibleLegLift*.28;
+      }
+    });
+    batterFeet.forEach(foot=>{
+      const lead=foot.userData.personFoot==='left';
+      foot.position.copy(foot.userData.basePosition);
+      foot.rotation.copy(foot.userData.baseRotation);
+      if(lead){
+        foot.position.y+=visibleLegLift*1.12;
+        foot.position.z+=visibleLegLift*.48;
+        foot.rotation.z+=visibleLegLift*.58;
+      }
+    });
+  }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
+    batterLegs.forEach(leg=>{
+      leg.position.copy(leg.userData.basePosition);
+      leg.rotation.copy(leg.userData.baseRotation);
+    });
+    batterFeet.forEach(foot=>{
+      foot.position.copy(foot.userData.basePosition);
+      foot.rotation.copy(foot.userData.baseRotation);
+    });
+  }
+
   // Add a restrained, continuous pre-pitch bat waggle while the batter is set.
   // Keep it subtle and suspend it during swings and the between-at-bats walk.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
