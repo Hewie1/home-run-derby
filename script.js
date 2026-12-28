@@ -1666,6 +1666,16 @@ function animate(now){
       bat.scale.y=1;
     }
   }
+  // Add a restrained, continuous pre-pitch bat waggle while the batter is set.
+  // Keep it subtle and suspend it during swings and the between-at-bats walk.
+  if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
+    const waggleAngle=Math.sin(now*.0045)*.012;
+    const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle);
+    bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
+    const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+    bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
+  }
+
   if(batter.userData.atBatWalkStart){
     const walkElapsed=(now-batter.userData.atBatWalkStart)/1000;
     const walkOut=THREE.MathUtils.smoothstep(walkElapsed,0,.78);
