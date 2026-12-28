@@ -524,20 +524,25 @@ function startScreenMusic(){
 }
 
 function getStadiumPressure(){
-  const countPressure=(ballsCount>=3?0.34:0)+(strikesCount>=2?0.30:0)+(ballsCount===2&&strikesCount===2?0.12:0);
+  const ballPressure=[0,.045,.12,.27][Math.min(3,ballsCount)]||0;
+  const strikePressure=[0,.06,.18][Math.min(2,strikesCount)]||0;
+  const fullCount=(ballsCount===3&&strikesCount===2)?0.20:0;
   const scoreGap=Math.abs(batterScore-pitcherScore);
-  const lateGame=Math.max(batterScore,pitcherScore)>=7?0.30:Math.max(batterScore,pitcherScore)>=5?0.16:0;
-  const closeGame=scoreGap===0?0.22:scoreGap===1?0.18:scoreGap===2?0.10:0;
-  return Math.min(1,countPressure+lateGame+closeGame);
+  const lateGame=Math.max(batterScore,pitcherScore)>=7 ? 0.14 : Math.max(batterScore,pitcherScore)>=5 ? 0.07 : 0;
+  const closeGame=scoreGap===0 ? 0.12 : scoreGap===1 ? 0.10 : scoreGap===2 ? 0.05 : 0;
+  return Math.min(1,ballPressure+strikePressure+fullCount+lateGame+closeGame);
 }
 
 function updateStadiumAtmosphere(){
   if(!audioContext)return;
   const pressure=getStadiumPressure();
   crowdIntensity=pressure;
-  if(crowdGain)crowdGain.gain.setTargetAtTime(.035+pressure*.19,audioContext.currentTime,1.1);
+  if(crowdGain)crowdGain.gain.setTargetAtTime(.003+pressure*.30,audioContext.currentTime,.85);
   const now=performance.now();
-  if(pressure>=.48&&now-lastPressureCheer>6500){playCrowdCheer(Math.min(1,pressure+.15));lastPressureCheer=now;}
+  if(pressure>=.42&&now-lastPressureCheer>7500){
+    playCrowdCheer(Math.min(1,.35+pressure*.65));
+    lastPressureCheer=now;
+  }
 }
 function startOrgan(){
   const audio=ensureAudio();
@@ -646,7 +651,7 @@ function startCrowdAmbience(){
   filter.type='lowpass';
   filter.frequency.value=1400;
   crowdGain=audioContext.createGain();
-  crowdGain.gain.value=.035;
+  crowdGain.gain.value=.003;
   crowdSource.connect(filter).connect(crowdGain).connect(masterGain);
   crowdSource.start();
   updateStadiumAtmosphere();
@@ -858,7 +863,7 @@ function playMissSound(){
 }
 
 function playHitSound(contactQuality=.75){
-  playCrowdCheer(.72+crowdIntensity*.28);
+  if(crowdIntensity>=.42)playCrowdCheer(.35+crowdIntensity*.65);
   if(!hitSampleBuffer){
     loadImpactSamples();
     return;
@@ -920,14 +925,13 @@ function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
   // Favor hard, low-line-drive contact so well-timed swings produce more scorching balls in play.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const exitVelocityMps=THREE.MathUtils.clamp(42+quality*42+(Math.random()-.5)*12,36,91);
+  const exitVelocityMps=THREE.MathUtils.clamp(40+quality*35+(Math.random()-.5)*12,34,83);
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
-  // Keep most quality contact on a line-drive trajectory; off-center PCI still changes the launch.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    12+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*25
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*9
+    10+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*22
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*8
       +(Math.random()*2-1)*6,
-    -8,52
+    -10,43
   );
   // Contact point and timing create pull-side, middle, and opposite-field spray.
   const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*60;
@@ -1723,7 +1727,7 @@ function animate(now){
       const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
       const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
       const fairBoundary=35*(18-wallZ)/48;
-      if(crossingY>2.75&&Math.abs(crossingX)<=fairBoundary*1.08){
+      if(crossingY>4.15&&Math.abs(crossingX)<=fairBoundary*1.08&&hitPhysics.exitVelocityMps>=72&&hitPhysics.launchAngleDeg>=22&&hitPhysics.launchAngleDeg<=40){
         hitBall.userData.homeRunCalled=true;
         finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
         announceResult('Home Run');
