@@ -1624,10 +1624,11 @@ function animate(now){
   }else{
     pitcher.rotation.z=0;
     pitcher.rotation.x=0;
-    // Keep the pitcher in the hand-specific, true side-on starting stance
-    // between pitches as well as at the beginning of the windup.
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
-    pitcher.rotation.y=sideFootYaw;
+    // Once the pitch is released, hold the pitcher facing home plate.
+    // Between pitches, return to the mirrored side-on starting stance.
+    const isPitchReleased=active&&now>=startTime;
+    pitcher.rotation.y=isPitchReleased?0:sideFootYaw;
     pitcher.position.copy(pitcherWindup.basePosition);
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
@@ -1635,7 +1636,7 @@ function animate(now){
     });
     pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
       if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
-      foot.rotation.set(0,sideFootYaw,0);
+      foot.rotation.set(0,isPitchReleased?0:sideFootYaw,0);
     });
   }
 
