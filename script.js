@@ -1562,8 +1562,7 @@ function keepPitcherSupportFootPlanted(plantedSide){
     part.position.copy(pitcher.worldToLocal(part.userData.plantedWorldPosition.clone()));
     part.quaternion.copy(inverseRoot.clone().multiply(part.userData.plantedWorldQuaternion));
   });
-  // Keep the knee joint straight and stationary as well.
-  leg.rotation.x=0;
+  // Keep the knee joint straight while the hip pivot stays world-anchored.
   const calfPivot=leg.children.find(child=>child.userData.personCalf);
   if(calfPivot)calfPivot.rotation.set(0,0,0);
 }
