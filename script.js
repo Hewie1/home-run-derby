@@ -472,6 +472,9 @@ applyPitcherAppearance();
 let audioContext=null;
 let masterGain=null;
 let crowdSource=null;
+let crowdGain=null;
+let crowdIntensity=0;
+let lastPressureCheer=0;
 let soundMuted=false;
 let hitSampleBuffer=null;
 let catchSampleBuffer=null;
@@ -520,31 +523,62 @@ function startScreenMusic(){
   startMusicTimer=setInterval(playPhrase,210);
 }
 
+function getStadiumPressure(){
+  const countPressure=(ballsCount>=3?0.34:0)+(strikesCount>=2?0.30:0)+(ballsCount===2&&strikesCount===2?0.12:0);
+  const scoreGap=Math.abs(batterScore-pitcherScore);
+  const lateGame=Math.max(batterScore,pitcherScore)>=7?0.30:Math.max(batterScore,pitcherScore)>=5?0.16:0;
+  const closeGame=scoreGap===0?0.22:scoreGap===1?0.18:scoreGap===2?0.10:0;
+  return Math.min(1,countPressure+lateGame+closeGame);
+}
+
+function updateStadiumAtmosphere(){
+  if(!audioContext)return;
+  const pressure=getStadiumPressure();
+  crowdIntensity=pressure;
+  if(crowdGain)crowdGain.gain.setTargetAtTime(.035+pressure*.19,audioContext.currentTime,1.1);
+  if(organGain)organGain.gain.setTargetAtTime(.22+pressure*.55,audioContext.currentTime,.7);
+  const now=performance.now();
+  if(pressure>=.48&&now-lastPressureCheer>6500){playCrowdCheer(Math.min(1,pressure+.15));lastPressureCheer=now;}
+}
 function startOrgan(){
   const audio=ensureAudio();
   if(!audio || organStarted || !gameStarted)return;
   organStarted=true;
   organGain=audio.createGain();
-  organGain.gain.value=.18;
+  organGain.gain.value=.22;
   organGain.connect(masterGain);
   const chords=[[196,233.08,293.66,392],[174.61,207.65,261.63,349.23],[146.83,185,246.94,329.63],[174.61,220,261.63,349.23]];
   let chordIndex=0;
   const playChord=()=>{
     if(soundMuted || gameOver || audio.state!=='running')return;
     const now=audio.currentTime;
-    const closeCount=(ballsCount>=3||strikesCount>=2);
-    organGain.gain.setTargetAtTime(closeCount?.75:.32,audio.currentTime,.04);
+    const pressure=getStadiumPressure();
+    organGain.gain.setTargetAtTime(.22+pressure*.55,audio.currentTime,.7);
     chords[chordIndex%chords.length].forEach((frequency,i)=>{
       const oscillator=audio.createOscillator();
       const gain=audio.createGain();
-      oscillator.type=i===3?'square':'sawtooth';
+      oscillator.type=i===3?'square':i===0?'triangle':'sine';
       oscillator.frequency.value=frequency;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(closeCount?.065/(i+1):.042/(i+1),now+.018);
+      gain.gain.exponentialRampToValueAtTime((.052+pressure*.025)/(i+1),now+.035);
       gain.gain.exponentialRampToValueAtTime(.0001,now+.38);
       oscillator.connect(gain).connect(organGain);
       oscillator.start(now);
       oscillator.stop(now+.42);
+    });
+    const riff=[392,440,493.88,587.33,493.88,440,392,329.63];
+    const riffNote=riff[chordIndex%riff.length];
+    [1,2,3].forEach((harmonic,index)=>{
+      const oscillator=audio.createOscillator();
+      const gain=audio.createGain();
+      oscillator.type=index===0?'square':'sine';
+      oscillator.frequency.setValueAtTime(riffNote*harmonic,now);
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime((.018+pressure*.018)/(index+1),now+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.29);
+      oscillator.connect(gain).connect(organGain);
+      oscillator.start(now);
+      oscillator.stop(now+.31);
     });
     chordIndex++;
   };
@@ -626,10 +660,11 @@ function startCrowdAmbience(){
   const filter=audioContext.createBiquadFilter();
   filter.type='lowpass';
   filter.frequency.value=1400;
-  const crowdGain=audioContext.createGain();
-  crowdGain.gain.value=.018;
+  crowdGain=audioContext.createGain();
+  crowdGain.gain.value=.035;
   crowdSource.connect(filter).connect(crowdGain).connect(masterGain);
   crowdSource.start();
+  updateStadiumAtmosphere();
 }
 
 function noise(duration=.1,volume=.08,frequency=1800){
@@ -838,6 +873,7 @@ function playMissSound(){
 }
 
 function playHitSound(contactQuality=.75){
+  playCrowdCheer(.72+crowdIntensity*.28);
   if(!hitSampleBuffer){
     loadImpactSamples();
     return;
@@ -849,10 +885,13 @@ function playCatchSound(){
   playImpactSample(catchSampleBuffer,.55,2.15);
 }
 
-function playCrowdCheer(){
-  noise(1.1,.085,850);
-  tone(330,.65,.018,'sine');
-  tone(440,.85,.014,'sine',.12);
+function playCrowdCheer(intensity=0.65){
+  const level=THREE.MathUtils.clamp(intensity,0,1);
+  noise(1.35,.075+level*.16,850);
+  noise(.85,.035+level*.10,1450);
+  tone(330,.65,.018+level*.025,'sine');
+  tone(440,.85,.014+level*.022,'sine',.12);
+  for(let i=0;i<7;i++)noise(.045,.025+level*.035,1900+Math.random()*900);
 }
 
 function playCallSound(type){
@@ -1346,6 +1385,7 @@ function scheduleNextPitch(delay){
 }
 
 function announceResult(text){
+  if(text==='Strikeout'||text==='Walk')playCrowdCheer(.9);
   const isFoulCall=text.toLowerCase().startsWith('foul');
   // A foul result can be reached by more than one landing/update path; call it once per ball.
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
@@ -1366,6 +1406,7 @@ function updateDuelScore(){
   if(document.getElementById('batterScore'))$('batterScore').textContent=batterScore;
   if(document.getElementById('pitcherScore'))$('pitcherScore').textContent=pitcherScore;
   if(document.getElementById('atBatNumber'))$('atBatNumber').textContent=atBatNumber;
+  updateStadiumAtmosphere();
 }
 
 let endMusicTimer=null;
@@ -1421,10 +1462,7 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
 function updateCount(){
   if($('outs'))$('outs').textContent=outsCount;
   if($('countText'))$('countText').textContent=`${ballsCount}-${strikesCount}`;
-  if(organGain&&audioContext){
-    const closeCount=ballsCount>=3||strikesCount>=2||(ballsCount===2&&strikesCount===2);
-    organGain.gain.setTargetAtTime(closeCount?.75:.32,audioContext.currentTime,.04);
-  }
+  updateStadiumAtmosphere();
 }
 
 document.getElementById('swingButton').addEventListener('click',swing);
