@@ -1581,7 +1581,7 @@ function animate(now){
     const windupDirection=pitchers[current].hand==='L'?1:-1;
     // Lefties lift the screen-right leg; righties lift the screen-left leg.
     // Raise the knee toward the chest, hold it, then stride down and forward.
-    const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
+    const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
     const liftEnd=.40, holdEnd=.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
