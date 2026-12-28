@@ -102,3 +102,7 @@
   opacity:1!important;
   pointer-events:none!important;
 }
+
+/* Hide the desktop pointer while actively playing. */
+#game.game-active,
+#game.game-active *{cursor:none!important}
