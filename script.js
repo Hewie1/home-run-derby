@@ -1531,7 +1531,8 @@ function getPitcherThrowingHandPosition(){
 function keepPitcherSupportFootPlanted(plantedSide){
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
   if(!foot)return;
-  const base=foot.userData.basePosition||foot.position;
+  if(!foot.userData.basePosition)foot.userData.basePosition=foot.position.clone();
+  const base=foot.userData.basePosition;
   const scale=pitcher.scale.y;
   const targetWorldY=pitcherWindup.basePosition.y+scale*base.y;
   const parentRotation=pitcher.quaternion;
@@ -1588,6 +1589,10 @@ function animate(now){
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
+    });
+    pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
+      if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
+      foot.rotation.set(0,0,0);
     });
   }
 
