@@ -1582,7 +1582,7 @@ function animate(now){
     // The character faces the camera: its anatomical right appears on screen-left.
     // Lefties lift the screen-left leg; righties lift the screen-right leg.
     // Raise the knee toward the chest, hold it, then stride down and forward.
-    const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
+    const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
     const liftEnd=.40, holdEnd=.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
