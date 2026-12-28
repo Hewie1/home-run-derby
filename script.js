@@ -1552,19 +1552,21 @@ function getPitcherThrowingHandPosition(){
   return hand;
 }
 
-function keepPitcherSupportFootPlanted(plantedSide){
+function keepPitcherSupportFootPlanted(plantedSide,footYaw){
   const leg=pitcher.children.find(child=>child.userData.personLeg===plantedSide);
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
   if(!leg||!foot)return;
-  // The original world-space anchors are captured once at scene setup,
-  // before any windup movement. Never calculate them during an active pitch.
+  // Keep the plant-foot position fixed in world space while allowing its toe
+  // direction to rotate smoothly toward the plate during the delivery.
   if(!leg.userData.plantedWorldPosition||!foot.userData.plantedWorldPosition)return;
   pitcher.updateMatrixWorld(true);
-  const inverseRoot=pitcher.getWorldQuaternion(new THREE.Quaternion()).invert();
-  [leg,foot].forEach(part=>{
-    part.position.copy(pitcher.worldToLocal(part.userData.plantedWorldPosition.clone()));
-    part.quaternion.copy(inverseRoot.clone().multiply(part.userData.plantedWorldQuaternion));
-  });
+  const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
+  const inverseRoot=rootWorldQ.clone().invert();
+  leg.position.copy(pitcher.worldToLocal(leg.userData.plantedWorldPosition.clone()));
+  leg.quaternion.copy(inverseRoot.clone().multiply(leg.userData.plantedWorldQuaternion));
+  foot.position.copy(pitcher.worldToLocal(foot.userData.plantedWorldPosition.clone()));
+  const targetWorldQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),footYaw);
+  foot.quaternion.copy(inverseRoot.multiply(targetWorldQ));
   // Keep the knee joint straight while the hip pivot stays world-anchored.
   const calfPivot=leg.children.find(child=>child.userData.personCalf);
   if(calfPivot)calfPivot.rotation.set(0,0,0);
@@ -1584,6 +1586,8 @@ function animate(now){
     const liftEnd=.40, holdEnd=.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
+    const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
+    const footYaw=sideFootYaw*(1-drive);
     pitcher.rotation.x=-.28*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
     pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
@@ -1607,7 +1611,14 @@ function animate(now){
       const calfWorldQ=liftedCalf.getWorldQuaternion(new THREE.Quaternion());
       liftedFoot.quaternion.copy(rootWorldQ.invert().multiply(calfWorldQ));
     }
-    keepPitcherSupportFootPlanted(plantedPitcherSide);
+    // Both toes begin turned to the side, then rotate toward home plate.
+    const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
+    const inverseRootQ=rootWorldQ.clone().invert();
+    const deliveryFootQ=inverseRootQ.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),footYaw));
+    pitcher.children.filter(child=>child.userData.personFoot&&child.userData.personFoot!==plantedPitcherSide).forEach(foot=>{
+      foot.quaternion.copy(deliveryFootQ);
+    });
+    keepPitcherSupportFootPlanted(plantedPitcherSide,footYaw);
   }else{
     pitcher.rotation.z=0;
     pitcher.rotation.x=0;
@@ -1616,10 +1627,10 @@ function animate(now){
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
     });
+    const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
       if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
-      if(foot.userData.baseQuaternion)foot.quaternion.copy(foot.userData.baseQuaternion);
-      else foot.rotation.set(0,0,0);
+      foot.rotation.set(0,sideFootYaw,0);
     });
   }
 
