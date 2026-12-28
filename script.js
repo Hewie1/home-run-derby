@@ -897,7 +897,7 @@ function sayStrikeCall(){
 
 // MLB-style outcome selection: the ball's actual landing location on the field
 // determines whether it is an infield out, single, double, triple, or pop-up.
-function classifyHitByLocation(position,launchAngleDeg=0){
+function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
   const depth=18.44-position.z;
   const lateral=Math.abs(position.x);
   const fairWidth=Math.max(1,35*depth/48);
@@ -906,29 +906,28 @@ function classifyHitByLocation(position,launchAngleDeg=0){
   if(launchAngleDeg>=49&&depth<31)return 'Pop Up';
   // Balls that die in front of the infield or directly at a defender are outs.
   if(depth<18)return 'Ground Out';
-  // A ball through a side gap can beat the infield even before reaching deep outfield.
-  if(depth<27)return lane>.62?'Single':'Ground Out';
-  // Shallow and medium-depth outfield hits overwhelmingly stay singles or doubles.
-  if(depth<34)return 'Single';
-  if(depth<41)return lane>.66?'Double':'Single';
-  if(depth<49)return lane>.48&&lane<.86?'Double':'Single';
-  // Triples are now exceptional: only very deep balls into a narrow gap qualify.
-  if(depth>=54&&lane>.52&&lane<.78)return 'Triple';
-  return 'Double';
+  // Gaps and firm grounders create more base hits without awarding cheap doubles.
+  if(depth<27)return lane>.48?'Single':'Ground Out';
+  // Everything short of the warning-track / wall area is a single.
+  if(depth<42)return 'Single';
+  // Doubles require a genuinely hard-hit ball that reaches the wall area but stays in.
+  if(depth<55)return exitVelocityMps>=40?'Double':'Single';
+  // Triples remain rare and require a very deep ball into a narrow gap.
+  if(depth>=58&&lane>.52&&lane<.78&&exitVelocityMps>=48)return 'Triple';
+  return exitVelocityMps>=40?'Double':'Single';
 }
 
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
-  // Give fair contact a livelier exit speed so routine contact produces more playable hits.
+  // Favor hard, low-line-drive contact so well-timed swings produce more scorching balls in play.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  // Vary exit speed independently so similar contact points can produce very different outcomes.
-  const exitVelocityMps=THREE.MathUtils.clamp(34+quality*50+(Math.random()-.5)*14,28,91);
+  const exitVelocityMps=THREE.MathUtils.clamp(42+quality*42+(Math.random()-.5)*12,36,91);
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
-  // PCI height and timing span hard grounders through towering flies.
+  // Keep most quality contact on a line-drive trajectory; off-center PCI still changes the launch.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    17+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*58
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*22
-      +(Math.random()*2-1)*10.5,
-    -35,85
+    12+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*25
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*9
+      +(Math.random()*2-1)*6,
+    -8,52
   );
   // Contact point and timing create pull-side, middle, and opposite-field spray.
   const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*60;
@@ -938,7 +937,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const sprayDeg=THREE.MathUtils.clamp(rawSpray,-43,43);
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=(exitVelocityMps*1.22)*.68*(.52+quality*.78)*(0.84+timingQuality*.16);
+  const speed=exitVelocityMps*1.05*(.88+quality*.18)*(.92+timingQuality*.08);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -1724,7 +1723,7 @@ function animate(now){
       const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
       const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
       const fairBoundary=35*(18-wallZ)/48;
-      if(crossingY>2.2&&Math.abs(crossingX)<=fairBoundary*1.08){
+      if(crossingY>2.75&&Math.abs(crossingX)<=fairBoundary*1.08){
         hitBall.userData.homeRunCalled=true;
         finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
         announceResult('Home Run');
@@ -1749,7 +1748,7 @@ function animate(now){
           updateCount();
           scheduleNextPitch(4400);
         }else{
-          const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0);
+          const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0,hitPhysics?.exitVelocityMps??0);
           const result=hitLocation;
           const points=result==='Home Run'?4:result==='Triple'?3:result==='Double'?2:result==='Single'?1:0;
           const pitcherPoints=points>0?0:1;
