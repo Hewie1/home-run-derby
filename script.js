@@ -1705,8 +1705,8 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  // Make the lead-leg kick unmistakable: lift during the pitcher's delivery,
-  // hold briefly, then visibly drive the foot back down before the swing.
+  // Lift the FRONT (mound-side) leg during the pitcher's delivery,
+  // hold briefly, then visibly drive that foot back down before the swing.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
     const kickStart=startTime-720;
     const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+720),0,1);
@@ -1714,14 +1714,14 @@ function animate(now){
     const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
     batterLegs.forEach(leg=>{
-      const lead=leg.userData.personLeg==='right';
+      const lead=leg.userData.personLeg==='right'; // +X maps toward the mound after batter rotation.
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*1.38;
-        leg.position.z+=visibleLegLift*.62;
-        leg.rotation.z+=visibleLegLift*.78;
-        leg.rotation.x+=visibleLegLift*.42;
+        leg.position.y+=visibleLegLift*1.72;
+        leg.position.z+=visibleLegLift*.82;
+        leg.rotation.z+=visibleLegLift*.92;
+        leg.rotation.x+=visibleLegLift*.52;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1729,9 +1729,9 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*1.72;
-        foot.position.z+=visibleLegLift*.78;
-        foot.rotation.z+=visibleLegLift*.78;
+        foot.position.y+=visibleLegLift*2.05;
+        foot.position.z+=visibleLegLift*.96;
+        foot.rotation.z+=visibleLegLift*.92;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
