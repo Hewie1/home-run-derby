@@ -988,15 +988,20 @@ function triggerBatBallAnimation(origin,offsetX,offsetY,timingOffset,quality,spr
   });
 }
 
+let pitchInfoTimeout=null;
 function setPitchInfoVisible(visible){
   const panel=document.querySelector('.pitch-info');
+  if(pitchInfoTimeout){clearTimeout(pitchInfoTimeout);pitchInfoTimeout=null;}
   if(!panel)return;
   panel.hidden=!visible;
   panel.classList.toggle('is-visible',visible);
   panel.style.setProperty('display',visible?'flex':'none','important');
   panel.style.setProperty('visibility',visible?'visible':'hidden','important');
   panel.style.setProperty('opacity',visible?'1':'0','important');
-  if(!visible){
+  if(visible){
+    // Keep the pitch type and speed readable briefly, then clear the panel.
+    pitchInfoTimeout=setTimeout(()=>setPitchInfoVisible(false),2200);
+  }else{
     const type=document.getElementById('pitchType');
     const velocity=document.getElementById('pitchVelocity');
     if(type)type.textContent='';
@@ -1730,7 +1735,12 @@ function animate(now){
       const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
       const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
       const fairBoundary=35*(18-wallZ)/48;
-      if(crossingY>4.15&&Math.abs(crossingX)<=fairBoundary*1.08&&hitPhysics.exitVelocityMps>=72&&hitPhysics.launchAngleDeg>=22&&hitPhysics.launchAngleDeg<=40){
+      // A fair ball that clears the actual top of the outfield wall is a home run.
+      // Do not gate this call on exit velocity or launch angle: those filters can
+      // misclassify legitimate wall-clearing contact as a single, double, or triple.
+      const clearsWall=crossingY>2.7;
+      const isFairAtWall=Math.abs(crossingX)<=fairBoundary;
+      if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
         finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
         announceResult('Home Run');
