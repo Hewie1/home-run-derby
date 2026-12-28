@@ -322,6 +322,15 @@ const pitcherWindup={
   baseRotation:pitcher.rotation.clone(),
   basePosition:pitcher.position.clone()
 };
+// Capture both plant-leg pivots in the untouched starting stance. These
+// world-space anchors never change, regardless of pitcher handedness or motion.
+pitcher.updateMatrixWorld(true);
+pitcher.children.filter(child=>child.userData.personLeg||child.userData.personFoot).forEach(part=>{
+  const side=part.userData.personLeg||part.userData.personFoot;
+  part.userData.plantedWorldPosition=part.getWorldPosition(new THREE.Vector3());
+  part.userData.plantedWorldQuaternion=part.getWorldQuaternion(new THREE.Quaternion());
+  part.userData.plantedSide=side;
+});
 const catcher=person(0x26394b);catcher.position.set(.1,0,19.2);catcher.scale.setScalar(.72);catcher.visible=false;
 
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),mat(0xf7f5e8,.25));
@@ -1547,15 +1556,9 @@ function keepPitcherSupportFootPlanted(plantedSide){
   const leg=pitcher.children.find(child=>child.userData.personLeg===plantedSide);
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
   if(!leg||!foot)return;
-  // Anchor the entire support leg and shoe in world space, not just the shoe.
-  // This cancels all movement inherited from the pitcher's torso lean and body bob.
-  [leg,foot].forEach(part=>{
-    if(!part.userData.plantedWorldPosition){
-      part.userData.plantedWorldPosition=part.position.clone().multiplyScalar(pitcher.scale.x)
-        .applyQuaternion(pitcherWindup.baseRotation).add(pitcherWindup.basePosition);
-      part.userData.plantedWorldQuaternion=pitcherWindup.baseRotation.clone().multiply(part.quaternion);
-    }
-  });
+  // The original world-space anchors are captured once at scene setup,
+  // before any windup movement. Never calculate them during an active pitch.
+  if(!leg.userData.plantedWorldPosition||!foot.userData.plantedWorldPosition)return;
   pitcher.updateMatrixWorld(true);
   const inverseRoot=pitcher.getWorldQuaternion(new THREE.Quaternion()).invert();
   [leg,foot].forEach(part=>{
