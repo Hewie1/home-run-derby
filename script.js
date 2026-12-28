@@ -238,10 +238,17 @@ function person(uniform=0xdddeda,skin=0x916149){
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x241b16));
   hair.position.set(0,3.72,0);g.add(hair);
   [-.34,.34].forEach(x=>{
-    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
-    leg.position.set(x,.85,0);leg.userData.personLeg=x>0?'right':'left';
-    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
-    calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
+    // Hip pivot lets the entire thigh swing up toward the chest naturally.
+    const leg=new THREE.Group();
+    leg.position.set(x,1.7,0);leg.userData.personLeg=x>0?'right':'left';
+    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,.92,14),pantsMat);
+    thigh.position.y=-.46;leg.add(thigh);
+    // Separate knee pivot lets the lower leg fold during the knee lift.
+    const calfPivot=new THREE.Group();
+    calfPivot.position.y=-.92;calfPivot.userData.personCalf=true;
+    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.82,14),pantsMat);
+    calf.position.y=-.41;calfPivot.add(calf);
+    leg.add(calfPivot);g.add(leg);
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
     shoe.position.set(x,.12,.17);shoe.userData.personFoot=x>0?'right':'left';g.add(shoe);
   });
@@ -1548,40 +1555,29 @@ function keepPitcherSupportFootPlanted(plantedSide){
 
 function animate(now){
   requestAnimationFrame(animate);
-  const windDuration=720;
+  const windDuration=1120;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
     const windupDirection=pitchers[current].hand==='L'?1:-1;
-    // Knee lift, balance point, then a powerful forward drive and release.
-    if(windProgress<.48){
-      pitcher.rotation.x=-.95;
-      pitcher.rotation.z=windupDirection*.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
-      pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
-      const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
-      const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
-      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
-        const isLifted=leg.userData.personLeg===liftedPitcherSide;
-        leg.rotation.x=isLifted?1.72*lift:.04*lift;
-        leg.position.y=(leg.userData.basePosition?.y??.85)+(isLifted ? .08*lift : 0);
-        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=isLifted?-1.72*lift:0;
-      });
-      keepPitcherSupportFootPlanted(liftedPitcherSide==='left'?'right':'left');
-    }else{
-      const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
-      pitcher.rotation.x=-.95*(1-drive);
-      pitcher.rotation.z=windupDirection*.58*(1-drive)-windupDirection*.18*drive;
-      pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
-      const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
-      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
-        const isLifted=leg.userData.personLeg===liftedPitcherSide;
-        leg.rotation.x=THREE.MathUtils.lerp(isLifted?1.72:0,0,drive);
-        const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=THREE.MathUtils.lerp(isLifted?-1.72:0,0,drive);
-      });
-      keepPitcherSupportFootPlanted(liftedPitcherSide==='left'?'right':'left');
-    }
+    // Lift the lead knee high toward the chest, hold the balance point,
+    // then drive the knee down and forward toward the plate before release.
+    const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
+    const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
+    const liftEnd=.43, holdEnd=.57;
+    const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
+    const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
+    pitcher.rotation.x=windProgress<holdEnd?-.72:-.72*(1-drive);
+    pitcher.rotation.z=windupDirection*.34*lift-windupDirection*.18*drive;
+    pitcher.position.y=pitcherWindup.basePosition.y+.35*lift-.35*drive;
+    pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+      const isLifted=leg.userData.personLeg===liftedPitcherSide;
+      // Fold the lifted knee up to the chest, then extend the leg forward/down.
+      leg.rotation.x=isLifted?THREE.MathUtils.lerp(-2.05,-.12,drive):.025*lift;
+      const calfPivot=leg.children.find(child=>child.userData.personCalf);
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(2.15,.05,drive):0;
+    });
+    keepPitcherSupportFootPlanted(plantedPitcherSide);
   }else{
     pitcher.rotation.z=0;
     pitcher.rotation.x=0;
