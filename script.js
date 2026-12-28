@@ -1543,7 +1543,7 @@ function animate(now){
       pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
         const isLifted=leg.userData.personLeg===liftedPitcherSide;
         leg.rotation.x=isLifted?1.72*lift:.04*lift;
-        leg.position.y=(leg.userData.basePosition?.y??.85)+(isLifted?.08*lift:0);
+        leg.position.y=(leg.userData.basePosition?.y??.85)+(isLifted ? .08*lift : 0);
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
         if(calf)calf.rotation.x=isLifted?-1.72*lift:0;
       });
