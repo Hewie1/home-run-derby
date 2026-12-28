@@ -1607,7 +1607,7 @@ function animate(now){
       const leadLegKick=kickRise*(1-kickFall);
       const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.48,.72);
       batterLegs.forEach(leg=>{
-        const lead=leg.userData.personLeg==='right';
+        const lead=leg.userData.personLeg==='left';
         const basePosition=leg.userData.basePosition;
         const baseRotation=leg.userData.baseRotation;
         leg.position.copy(basePosition);
@@ -1622,7 +1622,7 @@ function animate(now){
         }
       });
       batterFeet.forEach(foot=>{
-        const lead=foot.userData.personFoot==='right';
+        const lead=foot.userData.personFoot==='left';
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
@@ -1714,7 +1714,7 @@ function animate(now){
     const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
     batterLegs.forEach(leg=>{
-      const lead=leg.userData.personLeg==='right';
+      const lead=leg.userData.personLeg==='left';
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
@@ -1725,7 +1725,7 @@ function animate(now){
       }
     });
     batterFeet.forEach(foot=>{
-      const lead=foot.userData.personFoot==='right';
+      const lead=foot.userData.personFoot==='left';
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
@@ -1766,7 +1766,7 @@ function animate(now){
     batter.position.y=batter.userData.basePosition.y+(walking?Math.abs(gait)*.045:0);
     batter.rotation.y=batter.userData.baseRotation.y+(walking?Math.sin(walkElapsed*Math.PI*1.6)*.045:0);
     batterLegs.forEach(leg=>{
-      const side=leg.userData.personLeg==='right'?1:-1;
+      const side=leg.userData.personLeg==='left'?1:-1;
       leg.rotation.x=walking?gait*.32*side:0;
     });
     batterArms.forEach(arm=>{
