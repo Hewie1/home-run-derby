@@ -1533,10 +1533,12 @@ function animate(now){
   const windDuration=720;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
+    // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
+    const windupDirection=pitchers[current].hand==='L'?1:-1;
     // Knee lift, balance point, then a powerful forward drive and release.
     if(windProgress<.48){
       pitcher.rotation.x=-.95;
-      pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
+      pitcher.rotation.z=windupDirection*.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
       const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
@@ -1550,7 +1552,7 @@ function animate(now){
     }else{
       const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
       pitcher.rotation.x=-.95*(1-drive);
-      pitcher.rotation.z=-.58*(1-drive)+.18*drive;
+      pitcher.rotation.z=windupDirection*.58*(1-drive)-windupDirection*.18*drive;
       pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
       const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
       pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
