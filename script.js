@@ -243,7 +243,7 @@ function person(uniform=0xdddeda,skin=0x916149){
     const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
     calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
-    shoe.position.set(x,.12,.17);g.add(shoe);
+    shoe.position.set(x,.12,.17);shoe.userData.personFoot=x>0?'right':'left';g.add(shoe);
   });
   [-.7,.7].forEach(x=>{
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
@@ -295,6 +295,9 @@ scene.add(plateArc);
 batter.userData.basePosition=batter.position.clone();
 batter.userData.baseRotation=batter.rotation.clone();
 const batterLegs=batter.children.filter(child=>child.userData.personLeg);
+const batterFeet=batter.children.filter(child=>child.userData.personFoot);
+batterLegs.forEach(leg=>{leg.userData.basePosition=leg.position.clone();leg.userData.baseRotation=leg.rotation.clone();});
+batterFeet.forEach(foot=>{foot.userData.basePosition=foot.position.clone();foot.userData.baseRotation=foot.rotation.clone();});
 const batterArms=batter.children.filter(child=>child.userData.personArm);
 batterArms.forEach(arm=>{
   arm.userData.baseRotation=arm.rotation.clone();
@@ -1596,16 +1599,36 @@ function animate(now){
       const load=THREE.MathUtils.smoothstep(swingProgress,0,.18);
       const stride=THREE.MathUtils.smoothstep(swingProgress,.12,.62);
       const finish=THREE.MathUtils.smoothstep(swingProgress,.52,1);
-      // Lift the lead leg briefly, then plant it into the stride before bat contact.
-      const leadLegKick=THREE.MathUtils.smoothstep(swingProgress,0,.12)
-        *(1-THREE.MathUtils.smoothstep(swingProgress,.2,.38));
-      const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.3,.62);
+      // Make the lead-leg kick a clear, visible lift, hold, and plant.
+      // The foot is a separate mesh, so animate it alongside the leg.
+      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.015,.22);
+      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.34,.55);
+      const leadLegKick=kickRise*(1-kickFall);
+      const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.48,.72);
       batterLegs.forEach(leg=>{
         const lead=leg.userData.personLeg==='left';
-        const side=lead?-1:1;
-        const base=leg.userData.baseRotation||new THREE.Euler();
-        leg.rotation.x=base.x+(lead?leadLegKick*.82-leadLegStride*.12:leadLegStride*.08);
-        leg.rotation.z=base.z+(lead?leadLegKick*.13:0);
+        const basePosition=leg.userData.basePosition;
+        const baseRotation=leg.userData.baseRotation;
+        leg.position.copy(basePosition);
+        leg.rotation.copy(baseRotation);
+        if(lead){
+          leg.position.y+=leadLegKick*.62;
+          leg.position.z+=leadLegKick*.22;
+          leg.rotation.z+=leadLegKick*.48-leadLegStride*.10;
+          leg.rotation.x+=leadLegKick*.22;
+        }else{
+          leg.rotation.x+=leadLegStride*.06;
+        }
+      });
+      batterFeet.forEach(foot=>{
+        const lead=foot.userData.personFoot==='left';
+        foot.position.copy(foot.userData.basePosition);
+        foot.rotation.copy(foot.userData.baseRotation);
+        if(lead){
+          foot.position.y+=leadLegKick*.78;
+          foot.position.z+=leadLegKick*.30;
+          foot.rotation.z+=leadLegKick*.48;
+        }
       });
       batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
       batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
