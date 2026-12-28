@@ -1279,29 +1279,30 @@ function swing(){
   if(pciTarget && pciTarget.distanceTo(ball.position)<1.15){
     batter.userData.swingTarget=ball.position.clone();
   }
-  const timingError=Math.abs(p-.92);
-  if(p<.72){resolveSwingMiss();return;}
-  if(p>1.12){resolveSwingMiss();return;}
+  const timingError=Math.abs(p-.94);
+  // Contact is deliberately unforgiving: the swing must arrive in a narrow
+  // timing window around the plate, not merely somewhere during the pitch.
+  if(p<.865 || p>1.015){resolveSwingMiss();return;}
 
   const inZone=isPitchInZone();
-  if(!inZone && timingError>.22){resolveSwingMiss();return;}
+  if(!inZone){resolveSwingMiss();return;}
 
   // Measure the PCI-to-ball contact point in the same 3D plate plane as the pitch.
-  // This keeps the visual PCI position and the resulting spray/launch direction aligned.
+  // A small circular tolerance makes precise PCI placement essential for contact.
   const contactPCIWorld=getPCIWorldTarget();
-  const contactDelta=contactPCIWorld ? contactPCIWorld.clone().sub(ball.position) : new THREE.Vector3();
-  const pciOffsetX=THREE.MathUtils.clamp(contactDelta.x/.62,-1.35,1.35);
+  const contactDelta=contactPCIWorld ? contactPCIWorld.clone().sub(ball.position) : new THREE.Vector3(999,999,999);
+  const pciOffsetX=THREE.MathUtils.clamp(contactDelta.x/.40,-2,2);
   // PCI above the ball means the bat meets its underside, producing upward lift.
-  const pciOffsetY=THREE.MathUtils.clamp(contactDelta.y/.52,-1.35,1.35);
+  const pciOffsetY=THREE.MathUtils.clamp(contactDelta.y/.34,-2,2);
   const pciError=Math.hypot(pciOffsetX,pciOffsetY);
   // Give immediate visual feedback for how precisely the PCI center met the ball.
-  const pciGrade=pciError<=.18?'perfect':pciError<=.42?'great':pciError<=.78?'good':'weak';
+  const pciGrade=pciError<=.12?'perfect':pciError<=.28?'great':pciError<=.48?'good':'weak';
   pci.dataset.contact=pciGrade;
   if(pci.contactGradeTimer)clearTimeout(pci.contactGradeTimer);
   pci.contactGradeTimer=setTimeout(()=>{pci.dataset.contact='';},850);
   // Edge contact in any direction has a stronger chance to go foul.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
-  if(timingError<=.075 && edgeContact>.28){
+  if(timingError<=.045 && edgeContact>.34){
     const foulChance=THREE.MathUtils.clamp(.04+(edgeContact-.28)*.22,.04,.18);
     if(Math.random()<foulChance){
       // Cut off any strike recording that may already have started as the swing reaches contact.
@@ -1328,7 +1329,7 @@ function swing(){
   }
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
-  if(timingError>.30 || pciError>1.28){
+  if(timingError>.075 || pciError>.62){
     resolveSwingMiss();
     return;
   }
@@ -1340,7 +1341,7 @@ function swing(){
   setPitchInfoVisible(true);
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
-  const contactQuality=THREE.MathUtils.clamp(1-pciError*.92-timingError*4.8,.16,1);
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.35-timingError*7.5,.12,1);
   playHitSound(contactQuality);
   active=false;
   ball.visible=false;
@@ -1704,23 +1705,23 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  // Show the batter's stride load during the pitch flight, before the swing input.
-  // The earlier version only started lifting after swing() was called, so players
-  // could not see a leg kick leading into their swing.
+  // Make the lead-leg kick unmistakable: lift during the pitcher's delivery,
+  // hold briefly, then visibly drive the foot back down before the swing.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
-    const pitchProgress=THREE.MathUtils.clamp((now-startTime)/duration,0,1);
-    const rise=THREE.MathUtils.smoothstep(pitchProgress,.06,.42);
-    const plant=THREE.MathUtils.smoothstep(pitchProgress,.58,.86);
+    const kickStart=startTime-720;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+720),0,1);
+    const rise=THREE.MathUtils.smoothstep(kickProgress,.02,.34);
+    const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
     batterLegs.forEach(leg=>{
       const lead=leg.userData.personLeg==='left';
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*.92;
-        leg.position.z+=visibleLegLift*.38;
-        leg.rotation.z+=visibleLegLift*.58;
-        leg.rotation.x+=visibleLegLift*.28;
+        leg.position.y+=visibleLegLift*1.38;
+        leg.position.z+=visibleLegLift*.62;
+        leg.rotation.z+=visibleLegLift*.78;
+        leg.rotation.x+=visibleLegLift*.42;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1728,9 +1729,9 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*1.12;
-        foot.position.z+=visibleLegLift*.48;
-        foot.rotation.z+=visibleLegLift*.58;
+        foot.position.y+=visibleLegLift*1.72;
+        foot.position.z+=visibleLegLift*.78;
+        foot.rotation.z+=visibleLegLift*.78;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
