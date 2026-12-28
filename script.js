@@ -988,19 +988,25 @@ function triggerBatBallAnimation(origin,offsetX,offsetY,timingOffset,quality,spr
   });
 }
 
-let pitchInfoTimeout=null;
+let pitchInfoFadeTimeout=null;
+let pitchInfoHideTimeout=null;
 function setPitchInfoVisible(visible){
   const panel=document.querySelector('.pitch-info');
-  if(pitchInfoTimeout){clearTimeout(pitchInfoTimeout);pitchInfoTimeout=null;}
+  if(pitchInfoFadeTimeout){clearTimeout(pitchInfoFadeTimeout);pitchInfoFadeTimeout=null;}
+  if(pitchInfoHideTimeout){clearTimeout(pitchInfoHideTimeout);pitchInfoHideTimeout=null;}
   if(!panel)return;
+  panel.classList.remove('is-fading');
   panel.hidden=!visible;
   panel.classList.toggle('is-visible',visible);
   panel.style.setProperty('display',visible?'flex':'none','important');
   panel.style.setProperty('visibility',visible?'visible':'hidden','important');
   panel.style.setProperty('opacity',visible?'1':'0','important');
   if(visible){
-    // Keep the pitch type and speed readable briefly, then clear the panel.
-    pitchInfoTimeout=setTimeout(()=>setPitchInfoVisible(false),2200);
+    // Hold the readout, then fade it smoothly before removing its text.
+    pitchInfoFadeTimeout=setTimeout(()=>{
+      panel.classList.add('is-fading');
+      pitchInfoHideTimeout=setTimeout(()=>setPitchInfoVisible(false),1100);
+    },1200);
   }else{
     const type=document.getElementById('pitchType');
     const velocity=document.getElementById('pitchVelocity');
