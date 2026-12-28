@@ -928,12 +928,12 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   // Slightly lower exit velocity across all contact qualities while preserving their relative spread.
   const exitVelocityMps=THREE.MathUtils.clamp((40+quality*35+(Math.random()-.5)*12)*.96,32,80);
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
-  // Shift every batted ball toward a lower trajectory, with a tighter upper limit.
+  // Heavily favor low, hard-hit contact across the full range of bat-to-ball outcomes.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    7+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*19
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*7
-      +(Math.random()*2-1)*5,
-    -13,38
+    -2+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*12
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*4
+      +(Math.random()*2-1)*3,
+    -18,24
   );
   // Contact point and timing create pull-side, middle, and opposite-field spray.
   const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*60;
