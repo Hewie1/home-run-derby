@@ -1127,9 +1127,9 @@ function pitch(){
   let targetY=1.12+Math.random()*.92;
   const releaseHeight=getPitcherThrowingHandPosition().y;
   targetY=Math.min(targetY,releaseHeight-.08);
-  // With three balls, strongly favor a pitch in the strike zone to avoid too many walks.
+  // With three balls, make the next pitch almost certain to target the strike zone.
   // Two-strike counts retain the existing elevated strike tendency.
-  const strikeTargetChance=ballsCount>=3?.97:(strikesCount>=2?.78:0);
+  const strikeTargetChance=ballsCount>=3?.995:(strikesCount>=2?.78:0);
   if(Math.random()<strikeTargetChance){
     targetX=(Math.random()*2-1)*.58;
     targetY=1.22+Math.random()*1.18;
