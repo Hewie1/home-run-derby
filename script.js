@@ -1538,21 +1538,25 @@ function animate(now){
       pitcher.rotation.x=-.95;
       pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
-      const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
-      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
-        leg.rotation.x=index===0?1.57*lift:.12*lift;
+      const lift=THREE.MathUtils.smoothstep(windProgress,.20,.62);
+      const leadLegSide=pitchers[current].hand==='L'?'right':'left';
+      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+        const isLead=leg.userData.personLeg===leadLegSide;
+        leg.rotation.x=isLead?.42*lift:.04*lift;
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=-1.57*lift;
+        if(calf)calf.rotation.x=isLead?-.42*lift:0;
       });
     }else{
       const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
       pitcher.rotation.x=-.95*(1-drive);
       pitcher.rotation.z=-.58*(1-drive)+.18*drive;
       pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
-      pitcher.children.filter(child=>child.userData.personLeg).forEach((leg,index)=>{
-        leg.rotation.x=THREE.MathUtils.lerp(index===0?1.57:0,0,drive);
+      const leadLegSide=pitchers[current].hand==='L'?'right':'left';
+      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+        const isLead=leg.userData.personLeg===leadLegSide;
+        leg.rotation.x=THREE.MathUtils.lerp(isLead?.42:0,0,drive);
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=THREE.MathUtils.lerp(-1.57,0,drive);
+        if(calf)calf.rotation.x=THREE.MathUtils.lerp(isLead?-.42:0,0,drive);
       });
     }
   }else{
@@ -1709,20 +1713,20 @@ function animate(now){
   // hold briefly, then visibly drive that foot back down before the swing.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
     // Compact the front-leg load and begin it later in the pitch sequence.
-    const kickStart=startTime-100;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+340),0,1);
-    const rise=THREE.MathUtils.smoothstep(kickProgress,.12,.46);
-    const plant=THREE.MathUtils.smoothstep(kickProgress,.70,.98);
+    const kickStart=startTime+220;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration-120),0,1);
+    const rise=THREE.MathUtils.smoothstep(kickProgress,.30,.58);
+    const plant=THREE.MathUtils.smoothstep(kickProgress,.76,.99);
     const visibleLegLift=rise*(1-plant);
     batterLegs.forEach(leg=>{
       const lead=leg.userData.personLeg==='left'; // Keep the established front/mound-side leg.
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*.55;
-        leg.position.z+=visibleLegLift*.24;
-        leg.rotation.z+=visibleLegLift*.30;
-        leg.rotation.x+=visibleLegLift*.18;
+        leg.position.y+=visibleLegLift*.18;
+        leg.position.z+=visibleLegLift*.08;
+        leg.rotation.z+=visibleLegLift*.12;
+        leg.rotation.x+=visibleLegLift*.07;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1730,9 +1734,9 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*.65;
-        foot.position.z+=visibleLegLift*.28;
-        foot.rotation.z+=visibleLegLift*.30;
+        foot.position.y+=visibleLegLift*.22;
+        foot.position.z+=visibleLegLift*.09;
+        foot.rotation.z+=visibleLegLift*.12;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
