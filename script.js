@@ -1538,25 +1538,44 @@ function animate(now){
       pitcher.rotation.x=-.95;
       pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
+      const bodyRise=.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
       const lift=THREE.MathUtils.smoothstep(windProgress,.20,.62);
       const leadLegSide=pitchers[current].hand==='L'?'right':'left';
       pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
         const isLead=leg.userData.personLeg===leadLegSide;
-        leg.rotation.x=isLead?.42*lift:.04*lift;
+        // Counter the pitcher's body rise on the support leg so its shoe
+        // remains planted at ground level throughout the balance point.
+        leg.position.y=.85-bodyRise+(isLead?.34*lift:0);
+        leg.rotation.x=isLead?.12*lift:0;
+        leg.rotation.z=isLead?(leadLegSide==='left'?.24:-.24)*lift:0;
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=isLead?-.42*lift:0;
+        if(calf){calf.rotation.x=isLead?-.20*lift:0;calf.rotation.z=isLead?(leadLegSide==='left'?-.12:.12)*lift:0;}
+      });
+      pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
+        const isLead=foot.userData.personFoot===leadLegSide;
+        foot.position.y=.12-bodyRise+(isLead?.48*lift:0);
+        foot.rotation.z=isLead?(leadLegSide==='left'?.24:-.24)*lift:0;
       });
     }else{
       const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
+      const bodyRise=.95*(1-drive);
+      const lift=1-drive;
       pitcher.rotation.x=-.95*(1-drive);
       pitcher.rotation.z=-.58*(1-drive)+.18*drive;
-      pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
+      pitcher.position.y=pitcherWindup.basePosition.y+bodyRise;
       const leadLegSide=pitchers[current].hand==='L'?'right':'left';
       pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
         const isLead=leg.userData.personLeg===leadLegSide;
-        leg.rotation.x=THREE.MathUtils.lerp(isLead?.42:0,0,drive);
+        leg.position.y=.85-bodyRise+(isLead?.34*lift:0);
+        leg.rotation.x=isLead?.12*lift:0;
+        leg.rotation.z=isLead?(leadLegSide==='left'?.24:-.24)*lift:0;
         const calf=leg.children.find(child=>child.geometry?.type==='CylinderGeometry');
-        if(calf)calf.rotation.x=THREE.MathUtils.lerp(isLead?-.42:0,0,drive);
+        if(calf){calf.rotation.x=isLead?-.20*lift:0;calf.rotation.z=isLead?(leadLegSide==='left'?-.12:.12)*lift:0;}
+      });
+      pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
+        const isLead=foot.userData.personFoot===leadLegSide;
+        foot.position.y=.12-bodyRise+(isLead?.48*lift:0);
+        foot.rotation.z=isLead?(leadLegSide==='left'?.24:-.24)*lift:0;
       });
     }
   }else{
