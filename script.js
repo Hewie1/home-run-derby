@@ -216,7 +216,7 @@ moundTop.position.set(0,1.18,-13.2);scene.add(moundTop);
   }
 });
 
-function person(uniform=0xdddeda,skin=0x916149){
+function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false){
   const g=new THREE.Group();
   const jerseyMat=mat(uniform,.72),pantsMat=mat(0xe8e5dc,.82),skinMat=mat(skin,.88);
   const body=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),jerseyMat);
@@ -238,19 +238,27 @@ function person(uniform=0xdddeda,skin=0x916149){
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x241b16));
   hair.position.set(0,3.72,0);g.add(hair);
   [-.34,.34].forEach(x=>{
-    // Hip pivot lets the entire thigh swing up toward the chest naturally.
-    const leg=new THREE.Group();
-    leg.position.set(x,1.7,0);leg.userData.personLeg=x>0?'right':'left';
-    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,.92,14),pantsMat);
-    thigh.position.y=-.46;leg.add(thigh);
-    // Separate knee pivot lets the lower leg fold during the knee lift.
-    const calfPivot=new THREE.Group();
-    calfPivot.position.y=-.92;calfPivot.userData.personCalf=true;
-    const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.82,14),pantsMat);
-    calf.position.y=-.41;calfPivot.add(calf);
-    leg.add(calfPivot);g.add(leg);
+    const side=x>0?'right':'left';
+    if(articulatedLegs){
+      // Independent hip and knee pivots for the pitcher's high-knee delivery.
+      const leg=new THREE.Group();
+      leg.position.set(x,1.7,0);leg.userData.personLeg=side;
+      const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,.92,14),pantsMat);
+      thigh.position.y=-.46;leg.add(thigh);
+      const calfPivot=new THREE.Group();
+      calfPivot.position.y=-.92;calfPivot.userData.personCalf=true;
+      const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.82,14),pantsMat);
+      calf.position.y=-.41;calfPivot.add(calf);
+      leg.add(calfPivot);g.add(leg);
+    }else{
+      // Keep the existing simple leg construction for batters and other people.
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.23,.19,1.7,14),pantsMat);
+      leg.position.set(x,.85,0);leg.userData.personLeg=side;
+      const calf=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,1.45,14),pantsMat);
+      calf.position.set(0,-1.55,0);leg.add(calf);g.add(leg);
+    }
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.62),mat(0x25292d,.58));
-    shoe.position.set(x,.12,.17);shoe.userData.personFoot=x>0?'right':'left';g.add(shoe);
+    shoe.position.set(x,.12,.17);shoe.userData.personFoot=side;g.add(shoe);
   });
   [-.7,.7].forEach(x=>{
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
@@ -263,7 +271,7 @@ function person(uniform=0xdddeda,skin=0x916149){
   return g;
 }
 
-const pitcher=person(0x1b5277);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
+const pitcher=person(0x1b5277,0x916149,true);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
 const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
