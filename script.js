@@ -536,7 +536,6 @@ function updateStadiumAtmosphere(){
   const pressure=getStadiumPressure();
   crowdIntensity=pressure;
   if(crowdGain)crowdGain.gain.setTargetAtTime(.035+pressure*.19,audioContext.currentTime,1.1);
-  if(organGain)organGain.gain.setTargetAtTime(.22+pressure*.55,audioContext.currentTime,.7);
   const now=performance.now();
   if(pressure>=.48&&now-lastPressureCheer>6500){playCrowdCheer(Math.min(1,pressure+.15));lastPressureCheer=now;}
 }
@@ -545,40 +544,26 @@ function startOrgan(){
   if(!audio || organStarted || !gameStarted)return;
   organStarted=true;
   organGain=audio.createGain();
-  organGain.gain.value=.22;
+  organGain.gain.value=.18;
   organGain.connect(masterGain);
   const chords=[[196,233.08,293.66,392],[174.61,207.65,261.63,349.23],[146.83,185,246.94,329.63],[174.61,220,261.63,349.23]];
   let chordIndex=0;
   const playChord=()=>{
     if(soundMuted || gameOver || audio.state!=='running')return;
     const now=audio.currentTime;
-    const pressure=getStadiumPressure();
-    organGain.gain.setTargetAtTime(.22+pressure*.55,audio.currentTime,.7);
+    const closeCount=(ballsCount>=3||strikesCount>=2);
+    organGain.gain.setTargetAtTime(closeCount?.75:.32,audio.currentTime,.04);
     chords[chordIndex%chords.length].forEach((frequency,i)=>{
       const oscillator=audio.createOscillator();
       const gain=audio.createGain();
-      oscillator.type=i===3?'square':i===0?'triangle':'sine';
+      oscillator.type=i===3?'square':'sawtooth';
       oscillator.frequency.value=frequency;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime((.052+pressure*.025)/(i+1),now+.035);
+      gain.gain.exponentialRampToValueAtTime(closeCount?.065/(i+1):.042/(i+1),now+.018);
       gain.gain.exponentialRampToValueAtTime(.0001,now+.38);
       oscillator.connect(gain).connect(organGain);
       oscillator.start(now);
       oscillator.stop(now+.42);
-    });
-    const riff=[392,440,493.88,587.33,493.88,440,392,329.63];
-    const riffNote=riff[chordIndex%riff.length];
-    [1,2,3].forEach((harmonic,index)=>{
-      const oscillator=audio.createOscillator();
-      const gain=audio.createGain();
-      oscillator.type=index===0?'square':'sine';
-      oscillator.frequency.setValueAtTime(riffNote*harmonic,now);
-      gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime((.018+pressure*.018)/(index+1),now+.025);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+.29);
-      oscillator.connect(gain).connect(organGain);
-      oscillator.start(now);
-      oscillator.stop(now+.31);
     });
     chordIndex++;
   };
@@ -1750,8 +1735,11 @@ function animate(now){
     hitPhysics.previousPosition.copy(hitBall.position);
     const resolveLandedBall=()=>{
       if(pendingOutcomeCall&&pendingHitResult){
-        const foulBoundary=35*(18-hitBall.position.z)/48;
-        const isFoul=hitBall.userData.foul||hitBall.position.z>=18||Math.abs(hitBall.position.x)>foulBoundary;
+        // Judge the ball where it first touched the ground, not after its roll.
+        // This uses the same sloped boundaries as the visible foul lines.
+        const callPosition=hitPhysics?.landingPosition||hitBall.position;
+        const foulBoundary=.15+(35-.15)*(18-callPosition.z)/48;
+        const isFoul=hitBall.userData.foul||callPosition.z>=18||Math.abs(callPosition.x)>foulBoundary+.22;
         if(isFoul){
           hitBall.userData.foul=true;
           if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){} activeUmpireStrikeSource=null;}
@@ -1781,6 +1769,7 @@ function animate(now){
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
+        hitPhysics.landingPosition=hitBall.position.clone();
         hitPhysics.velocity.y=0;
         if(hitBall.userData.foul){
           // Foul balls are called at first ground contact, not after their roll finishes.
@@ -1794,18 +1783,18 @@ function animate(now){
           pendingHitResult.outcome='Pop Up';
           resolveLandedBall();
         }else{
-          // Preserve most of the ball's forward and lateral momentum on contact.
-          hitPhysics.velocity.x*=10;
-          hitPhysics.velocity.z*=10;
+          // Ground contact absorbs energy; never amplify the ball's speed on landing.
+          hitPhysics.velocity.x*=.72;
+          hitPhysics.velocity.z*=.72;
         }
         }
       }else{
         hitPhysics.velocity.y=0;
         const rollElapsed=(now-hitPhysics.landedAt)/1000;
-        const rollFriction=Math.pow(.9998,dt*60);
+        const rollFriction=Math.pow(.985,dt*60);
         hitPhysics.velocity.x*=rollFriction;
         hitPhysics.velocity.z*=rollFriction;
-        if(hitPhysics.velocity.length()<.18 || rollElapsed>.4)resolveLandedBall();
+        if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<.35 || rollElapsed>1.2)resolveLandedBall();
       }
     }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
       resolveLandedBall();
