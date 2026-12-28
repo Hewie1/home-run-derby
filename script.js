@@ -1351,7 +1351,8 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
     velocity:new THREE.Vector3(side*(12+Math.random()*2),9.2+Math.random()*1.2,-5.2),
     start:contactTime,
     previous:contactTime,
-    previousPosition:origin.clone()
+    previousPosition:origin.clone(),
+    isFoulBall:true
   };
   hitBall.position.copy(origin);
   hitBall.scale.setScalar(3.2);
@@ -1740,11 +1741,17 @@ function animate(now){
     hitPhysics.previousPosition.copy(hitBall.position);
     const resolveLandedBall=()=>{
       if(pendingOutcomeCall&&pendingHitResult){
-        // Judge the ball where it first touched the ground, not after its roll.
-        // This uses the same sloped boundaries as the visible foul lines.
+        // Explicit foul-ball state is authoritative: never let a foul trajectory
+        // fall through to the fair-hit classifier, even if another flag changes.
+        // Judge ordinary contact at first ground touch, before any rolling.
         const callPosition=hitPhysics?.landingPosition||hitBall.position;
         const foulBoundary=.15+(35-.15)*(18-callPosition.z)/48;
-        const isFoul=hitBall.userData.foul||callPosition.z>=18||Math.abs(callPosition.x)>foulBoundary+.22;
+        const isFoul=hitPhysics?.isFoulBall===true
+          ||hitBall.userData.foul===true
+          ||pendingOutcomeCall==='Foul'
+          ||pendingHitResult.outcome==='Foul'
+          ||callPosition.z>=18
+          ||Math.abs(callPosition.x)>foulBoundary+.22;
         if(isFoul){
           hitBall.userData.foul=true;
           if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){} activeUmpireStrikeSource=null;}
