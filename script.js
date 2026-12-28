@@ -998,9 +998,9 @@ function setPitchInfoVisible(visible){
   panel.classList.remove('is-fading');
   panel.hidden=!visible;
   panel.classList.toggle('is-visible',visible);
-  panel.style.setProperty('display',visible?'flex':'none','important');
-  panel.style.setProperty('visibility',visible?'visible':'hidden','important');
-  panel.style.setProperty('opacity',visible?'1':'0','important');
+  panel.style.removeProperty('display');
+  panel.style.removeProperty('visibility');
+  panel.style.removeProperty('opacity');
   if(visible){
     // Hold the readout, then fade it smoothly before removing its text.
     pitchInfoFadeTimeout=setTimeout(()=>{
@@ -1327,6 +1327,10 @@ function swing(){
   }
 
   hitsCount++;
+  // Keep the pitch type and speed visible after solid bat-to-ball contact too.
+  $('pitchType').textContent=pitchKind;
+  $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
+  setPitchInfoVisible(true);
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
   const contactQuality=THREE.MathUtils.clamp(1-pciError*.92-timingError*4.8,.16,1);
