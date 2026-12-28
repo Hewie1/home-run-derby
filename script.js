@@ -1539,7 +1539,7 @@ function animate(now){
       pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
       pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
       const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
-      const liftedPitcherSide=pitchers[current].hand==='L'?'right':'right';
+      const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
       pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
         const isLifted=leg.userData.personLeg===liftedPitcherSide;
         leg.rotation.x=isLifted?1.72*lift:.04*lift;
@@ -1552,7 +1552,7 @@ function animate(now){
       pitcher.rotation.x=-.95*(1-drive);
       pitcher.rotation.z=-.58*(1-drive)+.18*drive;
       pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
-      const liftedPitcherSide=pitchers[current].hand==='L'?'right':'right';
+      const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
       pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
         const isLifted=leg.userData.personLeg===liftedPitcherSide;
         leg.rotation.x=THREE.MathUtils.lerp(isLifted?1.72:0,0,drive);
