@@ -1546,15 +1546,19 @@ function getPitcherThrowingHandPosition(){
 function keepPitcherSupportFootPlanted(plantedSide){
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
   if(!foot)return;
-  if(!foot.userData.basePosition)foot.userData.basePosition=foot.position.clone();
-  if(!foot.userData.baseQuaternion)foot.userData.baseQuaternion=foot.quaternion.clone();
-  // Lock the support shoe to its exact world-space starting point and orientation.
-  // This compensates for the pitcher's body lean and vertical movement, not just Y.
-  const targetWorld=foot.userData.basePosition.clone().multiplyScalar(pitcher.scale.x)
-    .applyQuaternion(pitcherWindup.baseRotation).add(pitcherWindup.basePosition);
-  const inverseRoot=pitcher.quaternion.clone().invert();
-  foot.position.copy(targetWorld.sub(pitcher.position).applyQuaternion(inverseRoot).divideScalar(pitcher.scale.x));
-  foot.quaternion.copy(inverseRoot).multiply(pitcherWindup.baseRotation).multiply(foot.userData.baseQuaternion);
+  // Save a fixed world-space anchor from the pitcher's original stance.
+  // The support shoe must not inherit any body lean, bob, or rotation.
+  if(!foot.userData.plantedWorldPosition){
+    foot.userData.basePosition=foot.position.clone();
+    foot.userData.baseQuaternion=foot.quaternion.clone();
+    foot.userData.plantedWorldPosition=foot.position.clone().multiplyScalar(pitcher.scale.x)
+      .applyQuaternion(pitcherWindup.baseRotation).add(pitcherWindup.basePosition);
+    foot.userData.plantedWorldQuaternion=pitcherWindup.baseRotation.clone().multiply(foot.quaternion);
+  }
+  pitcher.updateMatrixWorld(true);
+  foot.position.copy(pitcher.worldToLocal(foot.userData.plantedWorldPosition.clone()));
+  const pitcherWorldQuaternion=pitcher.getWorldQuaternion(new THREE.Quaternion());
+  foot.quaternion.copy(pitcherWorldQuaternion.invert().multiply(foot.userData.plantedWorldQuaternion));
 }
 
 function animate(now){
