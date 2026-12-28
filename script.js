@@ -925,13 +925,15 @@ function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
   // Favor hard, low-line-drive contact so well-timed swings produce more scorching balls in play.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  const exitVelocityMps=THREE.MathUtils.clamp(40+quality*35+(Math.random()-.5)*12,34,83);
+  // Slightly lower exit velocity across all contact qualities while preserving their relative spread.
+  const exitVelocityMps=THREE.MathUtils.clamp((40+quality*35+(Math.random()-.5)*12)*.96,32,80);
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
+  // Shift every batted ball toward a lower trajectory, with a tighter upper limit.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    10+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*22
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*8
-      +(Math.random()*2-1)*6,
-    -10,43
+    7+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*19
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*7
+      +(Math.random()*2-1)*5,
+    -13,38
   );
   // Contact point and timing create pull-side, middle, and opposite-field spray.
   const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*60;
