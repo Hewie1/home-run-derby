@@ -360,6 +360,20 @@ for(let i=-2;i<=2;i++){
 // A separate mesh keeps the catcher-to-pitcher throw visible even while the
 // incoming pitch mesh is hidden/reset for the next pitch.
 const catcherReturnBall=ball.clone(true);
+// Keep its materials independent: swing-and-miss pitches ghost the incoming
+// ball, but the catcher's return throw must remain fully opaque.
+catcherReturnBall.material=ball.material.clone();
+catcherReturnBall.material.transparent=false;
+catcherReturnBall.material.opacity=1;
+catcherReturnBall.material.depthWrite=true;
+catcherReturnBall.children.forEach(seam=>{
+  if(seam.material){
+    seam.material=seam.material.clone();
+    seam.material.transparent=false;
+    seam.material.opacity=1;
+    seam.material.needsUpdate=true;
+  }
+});
 catcherReturnBall.visible=false;
 scene.add(catcherReturnBall);
 
@@ -1528,6 +1542,24 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   updateDuelScore();
   pendingScore={batterPoints,pitcherPoints};
   active=false;
+  // A third-strike swing can still be in its recovery phase when the at-bat
+  // ends. Reset every swing-controlled part before starting the walk animation.
+  batter.userData.swingStart=0;
+  batter.userData.swingRecoverStart=0;
+  batter.position.copy(batter.userData.basePosition);
+  batter.rotation.copy(batter.userData.baseRotation);
+  batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
+  batterLegs.forEach(leg=>{
+    leg.position.copy(leg.userData.basePosition);
+    leg.rotation.copy(leg.userData.baseRotation);
+  });
+  batterFeet.forEach(foot=>{
+    foot.position.copy(foot.userData.basePosition);
+    foot.rotation.copy(foot.userData.baseRotation);
+  });
+  bat.position.copy(bat.userData.basePosition);
+  bat.quaternion.copy(bat.userData.baseQuaternion);
+  bat.scale.y=1;
   // Let the batter step out of the box between at-bats, then return before the next pitch.
   batter.userData.atBatWalkStart=performance.now();
   scheduleNextPitch(delay);
@@ -1620,7 +1652,7 @@ function animate(now){
     const windupDirection=pitchers[current].hand==='L'?1:-1;
     // Lefties lift the leg opposite their left throwing arm; righties lift the leg opposite their right throwing arm.
     // Raise the knee toward the chest, hold it, then stride down and forward.
-    const liftedPitcherSide=pitchers[current].hand==='L'?'left':'right';
+    const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
     const liftEnd=.40, holdEnd=.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
@@ -1670,14 +1702,16 @@ function animate(now){
     // Between pitches, return to the mirrored side-on starting stance.
     const isPitchReleased=active&&now>=startTime;
     pitcher.rotation.y=isPitchReleased?0:sideFootYaw;
-    pitcher.position.copy(pitcherWindup.basePosition);
-    // Add a short forward stride and follow-through after release, then let the
-    // pitcher settle back naturally instead of snapping or sliding forward.
+    // Continue the windup's small vertical drop and forward stride through
+    // release, then ease both back to the set position without a position snap.
     const followThroughTime=isPitchReleased?(now-startTime)/1000:0;
-    // Continue the forward momentum after release, then ease back into stance.
     const forwardMomentum=isPitchReleased?1-THREE.MathUtils.smoothstep(followThroughTime,0,1.15):0;
+    pitcher.position.copy(pitcherWindup.basePosition);
+    pitcher.position.y-=.12*forwardMomentum;
     pitcher.position.z+=.9*forwardMomentum;
-    pitcher.rotation.x=.24*forwardMomentum;
+    const leanIn=THREE.MathUtils.smoothstep(followThroughTime,0,.16);
+    const leanOut=1-THREE.MathUtils.smoothstep(followThroughTime,.55,1.15);
+    pitcher.rotation.x=.24*leanIn*leanOut;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
@@ -1698,17 +1732,27 @@ function animate(now){
     const delivery=active&&now>=startTime-windDuration&&now<startTime+duration*.18
       ? THREE.MathUtils.clamp((now-(startTime-windDuration))/(windDuration+duration*.18),0,1)
       : 0;
+    const releaseElapsed=active&&now>=startTime?(now-startTime)/1000:0;
     const releasePhase=active&&now>=startTime
-      ? THREE.MathUtils.clamp((now-startTime)/(duration*.18),0,1)
+      ? THREE.MathUtils.clamp(releaseElapsed/.24,0,1)
       : 0;
     const throwingSide=pitchers[current].hand==='L'?'left':'right';
     const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
     if(throwingArm){
       if(releasePhase>0){
-        throwingArm.rotation.x=THREE.MathUtils.lerp(-1.95,.95,releasePhase);
-        throwingArm.rotation.z=THREE.MathUtils.lerp(.15,-.15,releasePhase);
+        const recovery=THREE.MathUtils.smoothstep(releaseElapsed,.24,.78);
+        throwingArm.rotation.x=releaseElapsed<.24
+          ? THREE.MathUtils.lerp(-1.95,.95,releasePhase)
+          : THREE.MathUtils.lerp(.95,0,recovery);
+        throwingArm.rotation.z=releaseElapsed<.24
+          ? THREE.MathUtils.lerp(.15,-.15,releasePhase)
+          : THREE.MathUtils.lerp(-.15,throwingSide==='right'?-0.35:0.35,recovery);
       }else if(delivery>0){
-        throwingArm.rotation.x=-1.95*(1-THREE.MathUtils.smoothstep(delivery,0,.55));
+        const windupProgress=THREE.MathUtils.smoothstep(delivery,0,1);
+        throwingArm.rotation.x=-1.95*windupProgress;
+        throwingArm.rotation.z=THREE.MathUtils.lerp(
+          throwingSide==='right'?-0.35:0.35,.15,windupProgress
+        );
       }
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
