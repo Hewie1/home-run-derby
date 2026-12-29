@@ -1933,9 +1933,9 @@ function animate(now){
       }else{
         bat.quaternion.copy(followQuaternion).slerp(fullFollowQuaternion,THREE.MathUtils.smoothstep(swingProgress,.78,1));
       }
-      if(!isPracticeSwing && batter.userData.swingTarget){
-        // Keep the barrel tip pinned to the PCI position captured when the
-        // player started this swing, throughout the complete swing motion.
+      if(!isPracticeSwing && batter.userData.swingTarget && swingProgress>=.48 && swingProgress<=.58){
+        // Bring the barrel tip onto the captured PCI at the contact portion
+        // of the swing, then release it into the unchanged full follow-through.
         batter.updateMatrixWorld(true);
         const handLocal=batHandPosition.clone();
         const targetLocal=batter.worldToLocal(batter.userData.swingTarget.clone());
