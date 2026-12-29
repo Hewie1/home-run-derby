@@ -357,6 +357,12 @@ for(let i=-2;i<=2;i++){
   ball.add(seam);
 }
 
+// A separate mesh keeps the catcher-to-pitcher throw visible even while the
+// incoming pitch mesh is hidden/reset for the next pitch.
+const catcherReturnBall=ball.clone(true);
+catcherReturnBall.visible=false;
+scene.add(catcherReturnBall);
+
 // Make the pitch itself ghosted only after a swing-and-miss, then restore it
 // for the next pitch. The seams fade with the ball so they do not look opaque.
 function setPitchBallGhost(enabled){
@@ -2098,13 +2104,13 @@ function animate(now){
     const returnProgress=THREE.MathUtils.clamp((now-catcherReturnStart)/1050,0,1);
     const eased=THREE.MathUtils.smoothstep(returnProgress,0,1);
     const arc=Math.sin(returnProgress*Math.PI)*2.0;
-    ball.position.lerpVectors(catcherReturnFrom,catcherReturnTo,eased);
-    ball.position.y+=arc;
-    ball.visible=true;
-    ball.scale.setScalar(.78);
+    catcherReturnBall.position.lerpVectors(catcherReturnFrom,catcherReturnTo,eased);
+    catcherReturnBall.position.y+=arc;
+    catcherReturnBall.visible=true;
+    catcherReturnBall.scale.setScalar(.78);
     if(returnProgress>=1){
       catcherReturnStart=0;
-      ball.visible=false;
+      catcherReturnBall.visible=false;
       catcher.visible=false;
     }
   }
