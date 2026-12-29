@@ -1906,10 +1906,10 @@ function animate(now){
       const isPracticeSwing=!!batter.userData.practiceSwing;
       const levelDirection=(isPracticeSwing
         ? new THREE.Vector3(.08,-.30,.16)
-        : new THREE.Vector3(.08,.98,.58)).normalize();
+        : new THREE.Vector3(.08,.98,.16)).normalize();
       const contactDirection=(isPracticeSwing
         ? new THREE.Vector3(.22,-.34,.08)
-        : new THREE.Vector3(.22,.96,.60)).normalize();
+        : new THREE.Vector3(.22,.96,.08)).normalize();
       const followDirection=(isPracticeSwing
         ? new THREE.Vector3(.82,-.38,-.08)
         : new THREE.Vector3(.82,.57,-.08)).normalize();
@@ -1933,23 +1933,9 @@ function animate(now){
       }else{
         bat.quaternion.copy(followQuaternion).slerp(fullFollowQuaternion,THREE.MathUtils.smoothstep(swingProgress,.78,1));
       }
-      if(!isPracticeSwing && batter.userData.swingTarget && swingProgress>=.48 && swingProgress<=.58){
-        // Bring the barrel tip onto the captured PCI at the contact portion
-        // of the swing, then release it into the unchanged full follow-through.
-        batter.updateMatrixWorld(true);
-        const handLocal=batHandPosition.clone();
-        const targetLocal=batter.worldToLocal(batter.userData.swingTarget.clone());
-        const barrelVector=targetLocal.sub(handLocal);
-        const barrelDistance=barrelVector.length();
-        const barrelDirection=barrelVector.normalize();
-        bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
-        bat.scale.y=barrelDistance/batLength;
-        bat.position.copy(handLocal).addScaledVector(barrelDirection,barrelDistance*.5);
-      }else{
-        const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-        bat.scale.y=1;
-        bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
-      }
+      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+      bat.scale.y=1;
+      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
     }else if(elapsed<1120){
       if(!batter.userData.swingRecoverStart){
         batter.userData.swingRecoverStart=now;
@@ -1996,7 +1982,6 @@ function animate(now){
         );
       });
       bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
-      bat.scale.y=1;
       const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
       bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
     }else{
@@ -2058,37 +2043,11 @@ function animate(now){
     });
   }
 
-  // Keep the original two-cycle pre-at-bat sway, but extend the barrel
-  // toward the horizontal center of the strike zone while staying below it.
+  // Keep the bat completely still in its original ready position between swings.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
-    const swayStart=batter.userData.atBatBatSwayStart||0;
-    const swayElapsed=swayStart?now-swayStart:Infinity;
-    const swayProgress=THREE.MathUtils.clamp(swayElapsed/2200,0,1);
-    const swayEnvelope=1-THREE.MathUtils.smoothstep(swayProgress,.88,1);
-    const isSwaying=swayElapsed>=0&&swayElapsed<2200;
-    if(isSwaying){
-      const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*swayEnvelope,-.48*swayEnvelope,0));
-      batter.updateMatrixWorld(true);
-      // The target is centered horizontally with the strike zone (world x=0),
-      // but deliberately below its bottom edge (zone bottom y=1.12).
-      const belowZoneCenterLocal=batter.worldToLocal(new THREE.Vector3(0,.72,18.43));
-      const barrelVector=belowZoneCenterLocal.sub(swayHandPosition);
-      const barrelDistance=barrelVector.length();
-      const barrelDirection=barrelVector.normalize();
-      const swayAngle=Math.sin(swayProgress*Math.PI*4)*.16*swayEnvelope;
-      const aimQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
-      const swayQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),swayAngle);
-      bat.quaternion.copy(aimQuaternion).multiply(swayQuaternion);
-      bat.position.copy(swayHandPosition).addScaledVector(barrelDirection,barrelDistance*.5);
-      bat.scale.y=barrelDistance/batLength;
-    }else{
-      const waggleAngle=Math.sin(now*.0045)*.012;
-      const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle);
-      bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
-      const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-      bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
-      bat.scale.y=1;
-    }
+    bat.position.copy(bat.userData.basePosition);
+    bat.quaternion.copy(bat.userData.baseQuaternion);
+    bat.scale.y=1;
   }
 
   if(batter.userData.atBatWalkStart){
