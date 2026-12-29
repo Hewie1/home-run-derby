@@ -1897,23 +1897,18 @@ function animate(now){
         arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
       });
       batter.updateMatrixWorld(true);
-      // Sweep from left of the strike zone, across to the right,
-      // then bring the barrel back so the swing finishes left of the zone.
-      // The zone's right edge is x=.72; the middle reaches x=2.0.
-      const swingTargets=[
-        new THREE.Vector3(-1.35,1.02,18.62),
-        new THREE.Vector3(-.72,1.12,18.50),
-        new THREE.Vector3(.10,1.48,18.43),
-        new THREE.Vector3(2.0,2.12,18.28),
-        new THREE.Vector3(-1.35,1.02,18.62)
-      ];
-      let targetIndex=0,targetBlend=0;
-      if(swingProgress<.18){targetIndex=0;targetBlend=THREE.MathUtils.smoothstep(swingProgress,0,.18);}
-      else if(swingProgress<.48){targetIndex=1;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.18,.48);}
-      else if(swingProgress<.58){targetIndex=2;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.48,.58);}
-      else if(swingProgress<.78){targetIndex=3;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.58,.78);}
-      else{targetIndex=4;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.78,1);}
-      const targetWorld=swingTargets[targetIndex].clone().lerp(swingTargets[Math.min(targetIndex+1,4)],targetBlend);
+      // A connected, rounded baseball swing: load behind the body,
+      // drive the barrel through the zone, then wrap into a high follow-through.
+      // The barrel crosses beyond the right edge at mid-swing and finishes left.
+      const swingPath=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.45,1.12,18.82),
+        new THREE.Vector3(-1.10,1.28,18.68),
+        new THREE.Vector3(.05,1.62,18.48),
+        new THREE.Vector3(1.85,2.02,18.20),
+        new THREE.Vector3(.95,2.72,17.96),
+        new THREE.Vector3(-1.30,2.58,17.78)
+      ],false,'centripetal');
+      const targetWorld=swingPath.getPoint(THREE.MathUtils.smoothstep(swingProgress,0,1));
       const targetLocal=batter.worldToLocal(targetWorld);
       const batVector=targetLocal.sub(batHandPosition);
       const batDistance=batVector.length();
