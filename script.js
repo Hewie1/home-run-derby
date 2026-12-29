@@ -2051,19 +2051,14 @@ function animate(now){
     if(isSwaying){
       const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*swayEnvelope,-.48*swayEnvelope,0));
       batter.updateMatrixWorld(true);
-      // The target is centered horizontally with the strike zone (world x=0),
-      // but deliberately below its bottom edge (zone bottom y=1.12).
-      const belowZoneCenterLocal=batter.worldToLocal(new THREE.Vector3(0,.72,18.43));
-      const barrelVector=belowZoneCenterLocal.sub(swayHandPosition);
+      // Put the barrel tip directly above the center of the white home plate.
+      // The plate is at y=.075; y=.48 leaves the bat visibly hovering just above it.
+      const homePlateTargetLocal=batter.worldToLocal(new THREE.Vector3(0,.48,18.65));
+      const barrelVector=homePlateTargetLocal.sub(swayHandPosition);
       const barrelDistance=barrelVector.length();
       const barrelDirection=barrelVector.normalize();
-      // Repeat the exact same practice-swing arc twice before the first pitch.
-      // The bat stays aimed below the strike zone while its barrel sweeps through
-      // two clear, matching arcs over the plate.
-      const swayAngle=Math.sin(swayProgress*Math.PI*4)*.42*swayEnvelope;
       const aimQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
-      const swayQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),swayAngle);
-      bat.quaternion.copy(aimQuaternion).multiply(swayQuaternion);
+      bat.quaternion.copy(aimQuaternion);
       bat.position.copy(swayHandPosition).addScaledVector(barrelDirection,barrelDistance*.5);
       bat.scale.y=barrelDistance/batLength;
     }else{
