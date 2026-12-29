@@ -1728,11 +1728,9 @@ function animate(now){
       if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
       foot.rotation.set(0,isPitchReleased?0:sideFootYaw,0);
     });
-    if(isPitchReleased){
-      const liftedSide=pitchers[current].hand==='L'?'right':'left';
-      const plantedSide=liftedSide==='left'?'right':'left';
-      keepPitcherSupportFootPlanted(plantedSide,0);
-    }
+    // Release the support-foot world anchor once the ball leaves the hand.
+    // Keeping it pinned while the pitcher's body drives forward can pull the
+    // leg away from the pelvis and make a detached, third-leg shape.
   }
 
   const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
@@ -1944,10 +1942,12 @@ function animate(now){
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
     // Restore the earlier batter kick: a compact lift that starts just before
     // release, pauses briefly, then plants smoothly during the pitch flight.
-    const kickStart=startTime-100;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+340),0,1);
-    const rise=THREE.MathUtils.smoothstep(kickProgress,.12,.46);
-    const plant=THREE.MathUtils.smoothstep(kickProgress,.70,.98);
+    // Start the load during the pitcher's windup so the leg kick is clearly
+    // visible before release, then plant as the ball approaches the plate.
+    const kickStart=startTime-900;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+500),0,1);
+    const rise=THREE.MathUtils.smoothstep(kickProgress,.08,.38);
+    const plant=THREE.MathUtils.smoothstep(kickProgress,.68,.98);
     const visibleLegLift=rise*(1-plant);
     const leadSide=pitchers[current].hand==='L'?'right':'left';
     batterLegs.forEach(leg=>{
