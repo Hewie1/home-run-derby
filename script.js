@@ -1897,16 +1897,15 @@ function animate(now){
         arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
       });
       batter.updateMatrixWorld(true);
-      // Drive the barrel tip to a world-space path that stays to the
-      // right of the strike zone. The zone's right edge is x=.72; x=1.15
-      // gives the entire barrel tip a clear margin beyond that edge.
-      const rightOfZoneX=2.0;
+      // Sweep the barrel through a complete side-to-side swing arc,
+      // crossing the strike zone and finishing clearly beyond its right edge.
+      // The zone's right edge is x=.72; the finish target is x=2.0.
       const swingTargets=[
-        new THREE.Vector3(rightOfZoneX,.88,18.43),
-        new THREE.Vector3(rightOfZoneX,1.34,18.43),
-        new THREE.Vector3(rightOfZoneX,1.72,18.43),
-        new THREE.Vector3(rightOfZoneX,2.08,18.12),
-        new THREE.Vector3(rightOfZoneX,2.32,18.12)
+        new THREE.Vector3(-1.35,1.02,18.62),
+        new THREE.Vector3(-.72,1.12,18.50),
+        new THREE.Vector3(.10,1.48,18.43),
+        new THREE.Vector3(1.10,1.92,18.28),
+        new THREE.Vector3(2.0,2.32,18.12)
       ];
       let targetIndex=0,targetBlend=0;
       if(swingProgress<.18){targetIndex=0;targetBlend=THREE.MathUtils.smoothstep(swingProgress,0,.18);}
