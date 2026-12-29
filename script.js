@@ -1859,51 +1859,52 @@ function animate(now){
       const extension=THREE.MathUtils.smoothstep(swingProgress,.62,.90);
       const followThrough=THREE.MathUtils.smoothstep(swingProgress,.78,1);
 
-      // Load compactly, stride the lead foot toward the pitcher, plant it,
-      // then pivot the back foot as the hips and shoulders rotate through.
-      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.015,.19);
-      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.27,.47);
+      // The batter faces the mound along local +X. In this rig, local
+      // +X is the LEFT leg (the old code incorrectly animated the right leg).
+      // Lift, stride, plant the lead foot, then pivot the back foot.
+      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.025,.20);
+      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.25,.48);
       const leadLegKick=kickRise*(1-kickFall);
-      const strideDrive=THREE.MathUtils.smoothstep(swingProgress,.18,.48);
-      const frontPlant=THREE.MathUtils.smoothstep(swingProgress,.39,.56);
+      const strideDrive=THREE.MathUtils.smoothstep(swingProgress,.18,.49);
+      const frontPlant=THREE.MathUtils.smoothstep(swingProgress,.43,.60);
       batterLegs.forEach(leg=>{
-        const lead=leg.userData.personLeg==='right';
+        const lead=leg.userData.personLeg==='left';
         leg.position.copy(leg.userData.basePosition);
         leg.rotation.copy(leg.userData.baseRotation);
         if(lead){
-          // Local +X points toward the mound from this batter's stance.
-          leg.position.y+=leadLegKick*.56;
-          leg.position.x+=strideDrive*.46;
-          leg.rotation.z+=leadLegKick*.42-frontPlant*.08;
-          leg.rotation.x+=leadLegKick*.18;
+          // Move the entire lead leg forward and up, then settle it at plant.
+          leg.position.y+=leadLegKick*.62;
+          leg.position.x+=strideDrive*.72;
+          leg.rotation.z+=leadLegKick*.48-frontPlant*.12;
+          leg.rotation.x+=leadLegKick*.16;
         }else{
-          // Back knee turns inward as the heel releases into the pivot.
-          leg.rotation.x+=frontPlant*.08;
-          leg.rotation.y-=frontPlant*.28;
+          // Back leg stays grounded while its hip turns into the pivot.
+          leg.rotation.y-=frontPlant*.34;
+          leg.rotation.x+=frontPlant*.12;
         }
       });
       batterFeet.forEach(foot=>{
-        const lead=foot.userData.personFoot==='right';
+        const lead=foot.userData.personFoot==='left';
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
-          foot.position.y+=leadLegKick*.70;
-          foot.position.x+=strideDrive*.54;
-          // The front foot settles before the upper body fires.
-          foot.rotation.z+=leadLegKick*.42;
-          foot.rotation.x-=frontPlant*.10;
+          foot.position.y+=leadLegKick*.72;
+          foot.position.x+=strideDrive*.78;
+          foot.rotation.z+=leadLegKick*.48;
+          // Keep the front shoe flat as it lands.
+          foot.rotation.x-=frontPlant*.13;
         }else{
-          // Pivot the back shoe on its toe instead of sliding the whole foot.
-          foot.rotation.y-=frontPlant*.42;
-          foot.rotation.x+=frontPlant*.08;
+          // Release the back heel and turn the shoe onto its toe.
+          foot.rotation.y-=frontPlant*.52;
+          foot.rotation.x+=frontPlant*.12;
         }
       });
 
-      // The front foot plants first; hips lead, then chest and arms follow.
-      batter.rotation.y=Math.PI/2-load*.08+frontPlant*.10+hipTurn*.48+shoulderTurn*.10;
-      batter.rotation.z=-load*.025+hipTurn*.045-followThrough*.035;
-      batter.position.y=batter.userData.basePosition.y-load*.045+extension*.025;
-      batter.position.x=batter.userData.basePosition.x+strideDrive*.20+hipTurn*.10;
+      // Front-foot plant precedes a pronounced hip turn and torso follow.
+      batter.rotation.y=Math.PI/2-load*.10+frontPlant*.12+hipTurn*.68+shoulderTurn*.22;
+      batter.rotation.z=-load*.035+hipTurn*.065-followThrough*.055;
+      batter.position.y=batter.userData.basePosition.y-load*.055+extension*.035;
+      batter.position.x=batter.userData.basePosition.x+strideDrive*.28+hipTurn*.14;
 
       batterArms.forEach(arm=>{
         const base=arm.userData.baseRotation;
