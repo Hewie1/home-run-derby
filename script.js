@@ -1188,13 +1188,26 @@ function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   if(batter.userData.lastSwayAtBatNumber!==atBatNumber){
-    // Play the full two-cycle bat sway before beginning this at-bat's first pitch.
+    // Perform two complete, matching practice swings using the same animation
+    // as a real batting swing, but without running swing/contact gameplay logic.
     batter.userData.lastSwayAtBatNumber=atBatNumber;
-    batter.userData.atBatBatSwayStart=performance.now();
-    nextPitchTimeout=setTimeout(()=>{
-      nextPitchTimeout=null;
-      if(gameStarted&&!gameOver&&!active)pitch();
-    },2350);
+    batter.userData.atBatBatSwayStart=0;
+    let practiceSwingCount=0;
+    const playNextPracticeSwing=()=>{
+      if(!gameStarted||gameOver||active)return;
+      if(practiceSwingCount>=2){
+        batter.userData.swingStart=0;
+        batter.userData.swingRecoverStart=0;
+        nextPitchTimeout=null;
+        pitch();
+        return;
+      }
+      practiceSwingCount++;
+      batter.userData.swingStart=performance.now();
+      batter.userData.swingRecoverStart=0;
+      nextPitchTimeout=setTimeout(playNextPracticeSwing,1250);
+    };
+    playNextPracticeSwing();
     return;
   }
   nextPitchToken++;
