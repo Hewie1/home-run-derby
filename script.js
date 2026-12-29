@@ -1906,10 +1906,10 @@ function animate(now){
       const isPracticeSwing=!!batter.userData.practiceSwing;
       const levelDirection=(isPracticeSwing
         ? new THREE.Vector3(.08,-.30,.16)
-        : new THREE.Vector3(.08,.98,.16)).normalize();
+        : new THREE.Vector3(.08,.98,.58)).normalize();
       const contactDirection=(isPracticeSwing
         ? new THREE.Vector3(.22,-.34,.08)
-        : new THREE.Vector3(.22,.96,.08)).normalize();
+        : new THREE.Vector3(.22,.96,.60)).normalize();
       const followDirection=(isPracticeSwing
         ? new THREE.Vector3(.82,-.38,-.08)
         : new THREE.Vector3(.82,.57,-.08)).normalize();
