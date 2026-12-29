@@ -2014,22 +2014,34 @@ function animate(now){
     });
   }
 
-  // Add a restrained, continuous pre-pitch bat waggle while the batter is set.
-  // Keep it subtle and suspend it during swings and the between-at-bats walk.
+  // During the pre-at-bat sway, extend the bat all the way to the
+  // center of the actual strike-zone outline, not merely toward the plate.
+  // Keep the regular idle waggle when the two-cycle sway is not active.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
     const swayStart=batter.userData.atBatBatSwayStart||0;
     const swayElapsed=swayStart?now-swayStart:Infinity;
     const swayProgress=THREE.MathUtils.clamp(swayElapsed/2200,0,1);
     const swayEnvelope=1-THREE.MathUtils.smoothstep(swayProgress,.88,1);
-    const batSwayAngle=swayElapsed>=0&&swayElapsed<2200?Math.sin(swayProgress*Math.PI*4)*.58*swayEnvelope:0;
-    const waggleAngle=Math.sin(now*.0045)*.012;
-    const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle+batSwayAngle);
-    bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
-    // Bring the two-cycle sway forward over home plate and lower it beneath the strike zone.
-    const platewardOffset=swayEnvelope*(swayElapsed>=0&&swayElapsed<2200?1:0);
-    const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*platewardOffset,-.48*platewardOffset,0));
-    const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-    bat.position.copy(swayHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
+    const isSwaying=swayElapsed>=0&&swayElapsed<2200;
+    if(isSwaying){
+      const platewardOffset=swayEnvelope;
+      const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*platewardOffset,-.48*platewardOffset,0));
+      batter.updateMatrixWorld(true);
+      const zoneCenterLocal=batter.worldToLocal(new THREE.Vector3(0,1.82,18.43));
+      const barrelVector=zoneCenterLocal.sub(swayHandPosition);
+      const barrelDistance=barrelVector.length();
+      const barrelDirection=barrelVector.normalize();
+      bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
+      bat.position.copy(swayHandPosition).addScaledVector(barrelDirection,barrelDistance*.5);
+      bat.scale.y=barrelDistance/batLength;
+    }else{
+      const waggleAngle=Math.sin(now*.0045)*.012;
+      const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle);
+      bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
+      const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+      bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
+      bat.scale.y=1;
+    }
   }
 
   if(batter.userData.atBatWalkStart){
