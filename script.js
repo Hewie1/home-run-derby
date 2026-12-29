@@ -1940,13 +1940,11 @@ function animate(now){
   // Lift the FRONT (mound-side) leg during the pitcher's delivery,
   // hold briefly, then visibly drive that foot back down before the swing.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
-    // Begin the batter's load at the actual start of the pitcher's windup.
-    // Keep the knee and shoe visibly raised through the delivery, then plant
-    // the foot as the pitch reaches the plate.
-    const kickStart=pitchWindupStartTime;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,1120+duration),0,1);
-    const rise=THREE.MathUtils.smoothstep(kickProgress,0,.28);
-    const plant=THREE.MathUtils.smoothstep(kickProgress,.62,.92);
+    // Restore the previous, smaller batter leg kick.
+    const kickStart=startTime-900;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+500),0,1);
+    const rise=THREE.MathUtils.smoothstep(kickProgress,.08,.38);
+    const plant=THREE.MathUtils.smoothstep(kickProgress,.68,.98);
     const visibleLegLift=rise*(1-plant);
     const leadSide=pitchers[current].hand==='L'?'right':'left';
     batterLegs.forEach(leg=>{
@@ -1954,10 +1952,10 @@ function animate(now){
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*.95;
-        leg.position.z+=visibleLegLift*.38;
-        leg.rotation.z+=visibleLegLift*.48;
-        leg.rotation.x+=visibleLegLift*.28;
+        leg.position.y+=visibleLegLift*.55;
+        leg.position.z+=visibleLegLift*.24;
+        leg.rotation.z+=visibleLegLift*.30;
+        leg.rotation.x+=visibleLegLift*.18;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1965,8 +1963,8 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*1.05;
-        foot.position.z+=visibleLegLift*.42;
+        foot.position.y+=visibleLegLift*.65;
+        foot.position.z+=visibleLegLift*.28;
         foot.rotation.z+=visibleLegLift*.48;
       }
     });
