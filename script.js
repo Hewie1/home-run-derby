@@ -2063,6 +2063,14 @@ document.querySelectorAll('#pitcherChoices button').forEach(button=>{
 
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
+const welcomeScreen=document.getElementById('welcomeScreen');
+document.getElementById('welcomeButton').addEventListener('click',()=>{
+  welcomeScreen.classList.add('leaving');
+  window.setTimeout(()=>{
+    welcomeScreen.style.display='none';
+    startScreen.classList.remove('hidden');
+  },620);
+});
 startButton.addEventListener('click',()=>{
   if(gameStarted)return;
   ensureAudio();
