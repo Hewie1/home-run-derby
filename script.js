@@ -1631,6 +1631,12 @@ function animate(now){
     const isPitchReleased=active&&now>=startTime;
     pitcher.rotation.y=isPitchReleased?0:sideFootYaw;
     pitcher.position.copy(pitcherWindup.basePosition);
+    // Add a short forward stride and follow-through after release, then let the
+    // pitcher settle back naturally instead of snapping or sliding forward.
+    const followThroughTime=isPitchReleased?(now-startTime)/1000:0;
+    const lungeAmount=followThroughTime<.85?Math.sin(Math.PI*followThroughTime/.85):0;
+    pitcher.position.z+=.38*lungeAmount;
+    pitcher.rotation.x=.18*lungeAmount;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
