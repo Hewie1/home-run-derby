@@ -1937,12 +1937,12 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  // Restore the established batter leg kick timing and motion.
+  // Restore the original, pronounced batter leg kick from the first kick iterations.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
-    const kickStart=startTime-100;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+340),0,1);
-    const rise=THREE.MathUtils.smoothstep(kickProgress,.12,.46);
-    const plant=THREE.MathUtils.smoothstep(kickProgress,.70,.98);
+    const kickStart=startTime-720;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+720),0,1);
+    const rise=THREE.MathUtils.smoothstep(kickProgress,.02,.34);
+    const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
     const leadSide=pitchers[current].hand==='L'?'right':'left';
     batterLegs.forEach(leg=>{
@@ -1950,10 +1950,10 @@ function animate(now){
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*.55;
-        leg.position.z+=visibleLegLift*.24;
-        leg.rotation.z+=visibleLegLift*.30;
-        leg.rotation.x+=visibleLegLift*.18;
+        leg.position.y+=visibleLegLift*1.72;
+        leg.position.z+=visibleLegLift*.82;
+        leg.rotation.z+=visibleLegLift*.92;
+        leg.rotation.x+=visibleLegLift*.52;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1961,9 +1961,9 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*.65;
-        foot.position.z+=visibleLegLift*.28;
-        foot.rotation.z+=visibleLegLift*.30;
+        foot.position.y+=visibleLegLift*2.05;
+        foot.position.z+=visibleLegLift*.96;
+        foot.rotation.z+=visibleLegLift*.92;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
