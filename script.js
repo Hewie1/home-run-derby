@@ -288,6 +288,16 @@ function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false){
 }
 
 const pitcher=person(0x1b5277,0x916149,true);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
+pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>{
+  arm.userData.basePosition=arm.position.clone();
+  arm.userData.baseRotation=arm.rotation.clone();
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),mat(0x3b2418,.72));
+  glove.scale.set(.9,.62,1.12);
+  glove.position.set(0,.92,0);
+  glove.visible=false;
+  arm.add(glove);
+  arm.userData.glove=glove;
+});
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
 const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
@@ -1735,9 +1745,10 @@ function animate(now){
 
   const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
   pitcherArms.forEach(arm=>{
-    // Rebuild the exact neutral pose every frame. In person(), the right arm
-    // starts at +.35 and the left arm at -.35 radians.
+    // Rebuild the exact neutral pose every frame before applying the delivery.
+    arm.position.copy(arm.userData.basePosition);
     arm.rotation.set(0,0,arm.userData.personArm==='right'?.35:-.35);
+    if(arm.userData.glove)arm.userData.glove.visible=false;
   });
   if(pitcherArms.length){
     const isReleased=active&&now>=startTime;
@@ -1767,22 +1778,38 @@ function animate(now){
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
-      if(current==='skenes'&&now<pitchWindupStartTime){
-        const prepStart=pitchWindupStartTime-650-350-500;
-        const prepElapsed=now-prepStart;
-        const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
-        if(prepElapsed<650){
-          const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,2.42,raiseProgress);
-        }else if(prepElapsed<1000){
-          // Hold the glove at Skenes' mouth briefly.
-          gloveArm.rotation.z=2.42;
+      if(current==='skenes'){
+        if(gloveArm.userData.glove)gloveArm.userData.glove.visible=true;
+        if(now<pitchWindupStartTime){
+          const prepStart=pitchWindupStartTime-650-350-500;
+          const prepElapsed=now-prepStart;
+          const basePosition=gloveArm.userData.basePosition;
+          const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
+          const mouthRotation=new THREE.Euler(.29,0,.70);
+          const mouthOffset=new THREE.Vector3(0,.92,0).applyEuler(mouthRotation);
+          const mouthArmPosition=new THREE.Vector3(0,3.65,.35).sub(mouthOffset);
+          if(prepElapsed<650){
+            const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
+            gloveArm.position.lerpVectors(basePosition,mouthArmPosition,raiseProgress);
+            gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,.70,raiseProgress);
+            gloveArm.rotation.x=.29*raiseProgress;
+          }else if(prepElapsed<1000){
+            // Keep the glove physically placed directly in front of Skenes' mouth.
+            gloveArm.position.copy(mouthArmPosition);
+            gloveArm.rotation.z=.70;
+            gloveArm.rotation.x=.29;
+          }else{
+            // Bring the glove all the way back down before the windup is allowed to start.
+            const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
+            gloveArm.position.lerpVectors(mouthArmPosition,basePosition,lowerProgress);
+            gloveArm.rotation.z=THREE.MathUtils.lerp(.70,baseZ,lowerProgress);
+            gloveArm.rotation.x=THREE.MathUtils.lerp(.29,0,lowerProgress);
+          }
         }else{
-          // Lower the glove completely to its resting position before the windup starts.
-          const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(2.42,baseZ,lowerProgress);
+          gloveArm.position.copy(gloveArm.userData.basePosition);
+          gloveArm.rotation.x=0;
+          gloveArm.rotation.z=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
         }
-        gloveArm.rotation.x=0;
       }else{
         const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
         gloveArm.rotation.z=baseZ;
