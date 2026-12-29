@@ -1965,7 +1965,7 @@ function animate(now){
       if(lead){
         foot.position.y+=visibleLegLift*.65;
         foot.position.z+=visibleLegLift*.28;
-        foot.rotation.z+=visibleLegLift*.48;
+        foot.rotation.z+=visibleLegLift*.30;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
