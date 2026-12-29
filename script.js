@@ -1224,17 +1224,19 @@ function pitch(){
   const windupDelay=570+Math.random()*180;
   const skenesGlovePrep=current==='skenes'?650:0;
   const skenesGloveHold=current==='skenes'?350:0;
+  const skenesGloveLower=current==='skenes'?500:0;
+  const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower;
   const windDuration=1120;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
   const pitchScheduleStart=performance.now();
-  pitchWindupStartTime=pitchScheduleStart+skenesGlovePrep+skenesGloveHold+(skenesGlovePrep?0:windupDelay-windDuration);
+  pitchWindupStartTime=pitchScheduleStart+(skenesGlovePrep?skenesPreWindupDelay:windupDelay-windDuration);
   startTime=pitchWindupStartTime+windDuration;
   ball.visible=false;
   clearTimeout(pitchTimeout);
   clearTimeout(pitchSfxTimeout);
-  pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),skenesGlovePrep+windDuration);
+  pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),skenesPreWindupDelay+windDuration);
   pitchTimeout=setTimeout(()=>{
     if(!active || pitchResultLocked || gameOver)return;
     pitchResultLocked=true;
@@ -1285,7 +1287,7 @@ function pitch(){
     }finally{
       active=false;ball.visible=false;
     }
-  },skenesGlovePrep+windDuration+duration*1.13);
+  },skenesPreWindupDelay+windDuration+duration*1.13);
 }
 
 function message(text){
@@ -1758,20 +1760,20 @@ function animate(now){
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
       if(current==='skenes'&&now<pitchWindupStartTime){
-        const prepStart=pitchWindupStartTime-650-350;
-        const prepProgress=THREE.MathUtils.smoothstep(now-prepStart,0,650);
+        const prepStart=pitchWindupStartTime-650-350-500;
+        const prepElapsed=now-prepStart;
         const baseZ=gloveArm.userData.baseRotation?.z??-.35;
-        if(now<prepStart+650){
-          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,2.42,prepProgress);
-        }else{
-          // Hold the glove directly in front of Skenes' mouth before the windup begins.
+        if(prepElapsed<650){
+          const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,2.42,raiseProgress);
+        }else if(prepElapsed<1000){
+          // Hold the glove at Skenes' mouth briefly.
           gloveArm.rotation.z=2.42;
+        }else{
+          // Lower the glove completely to its resting position before the windup starts.
+          const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(2.42,baseZ,lowerProgress);
         }
-        gloveArm.rotation.x=0;
-      }else if(current==='skenes'&&now<startTime){
-        const windupProgress=THREE.MathUtils.smoothstep(now,pitchWindupStartTime,pitchWindupStartTime+320);
-        const baseZ=gloveArm.userData.baseRotation?.z??-.35;
-        gloveArm.rotation.z=THREE.MathUtils.lerp(2.42,baseZ,windupProgress);
         gloveArm.rotation.x=0;
       }else{
         const baseZ=gloveArm.userData.baseRotation?.z??-.35;
