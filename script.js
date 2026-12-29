@@ -332,6 +332,9 @@ pitcher.children.filter(child=>child.userData.personLeg||child.userData.personFo
   part.userData.plantedSide=side;
 });
 const catcher=person(0x26394b);catcher.position.set(.1,0,19.2);catcher.scale.setScalar(.72);catcher.visible=false;
+let catcherReturnStart=0;
+let catcherReturnFrom=null;
+let catcherReturnTo=null;
 
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),mat(0xf7f5e8,.25));
 ball.castShadow=true;scene.add(ball);
@@ -1213,6 +1216,10 @@ function pitch(){
       pitchMarkerUntil=pitchMarkerStart+650;
       // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
       playCatchSound();
+      catcher.visible=true;
+      catcherReturnStart=performance.now()+260;
+      catcherReturnFrom=new THREE.Vector3(.1,1.35,18.5);
+      catcherReturnTo=getPitcherThrowingHandPosition().clone();
       $('pitchType').textContent=pitchKind;
       $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
       setPitchInfoVisible(true);
@@ -1270,6 +1277,10 @@ function resolveSwingMiss(){
     pitchMarkerUntil=pitchMarkerStart+650;
     // Resolve a swing-and-miss exactly like a taken pitch called for a strike.
     playCatchSound();
+    catcher.visible=true;
+    catcherReturnStart=performance.now()+260;
+    catcherReturnFrom=new THREE.Vector3(.1,1.35,18.5);
+    catcherReturnTo=getPitcherThrowingHandPosition().clone();
     $('pitchType').textContent=pitchKind;
     $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
     setPitchInfoVisible(true);
@@ -1579,6 +1590,22 @@ function keepPitcherSupportFootPlanted(plantedSide,footYaw){
 
 function animate(now){
   requestAnimationFrame(animate);
+  // After receiving a pitch, the catcher sends the ball back to the mound.
+  if(catcherReturnStart){
+    const returnProgress=THREE.MathUtils.clamp((now-catcherReturnStart)/1050,0,1);
+    const eased=THREE.MathUtils.smoothstep(returnProgress,0,1);
+    const arc=Math.sin(returnProgress*Math.PI)*2.0;
+    ball.position.lerpVectors(catcherReturnFrom,catcherReturnTo,eased);
+    ball.position.y+=arc;
+    ball.visible=true;
+    ball.scale.setScalar(.78);
+    if(returnProgress>=1){
+      catcherReturnStart=0;
+      ball.visible=false;
+      catcher.visible=false;
+    }
+  }
+
   const windDuration=1120;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
