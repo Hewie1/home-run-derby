@@ -1816,19 +1816,24 @@ function animate(now){
           const mouthRotation=new THREE.Euler(.29,0,.70);
           const mouthOffset=new THREE.Vector3(0,.92,0).applyEuler(mouthRotation);
           const mouthArmPosition=new THREE.Vector3(0,3.65,.35).sub(mouthOffset);
+          const sideFacingYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
           if(prepElapsed<650){
             const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
+            // Turn Skenes' chest toward home plate as the glove rises to his mouth.
+            pitcher.rotation.y=THREE.MathUtils.lerp(sideFacingYaw,0,raiseProgress);
             gloveArm.position.lerpVectors(basePosition,mouthArmPosition,raiseProgress);
             gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,.70,raiseProgress);
             gloveArm.rotation.x=.29*raiseProgress;
           }else if(prepElapsed<1000){
-            // Keep the glove physically placed directly in front of Skenes' mouth.
+            // Hold the glove at the mouth with the chest square to home plate.
+            pitcher.rotation.y=0;
             gloveArm.position.copy(mouthArmPosition);
             gloveArm.rotation.z=.70;
             gloveArm.rotation.x=.29;
           }else{
-            // Bring the glove all the way back down before the windup is allowed to start.
+            // Lower the glove and turn back side-on before the windup begins.
             const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
+            pitcher.rotation.y=THREE.MathUtils.lerp(0,sideFacingYaw,lowerProgress);
             gloveArm.position.lerpVectors(mouthArmPosition,basePosition,lowerProgress);
             gloveArm.rotation.z=THREE.MathUtils.lerp(.70,baseZ,lowerProgress);
             gloveArm.rotation.x=THREE.MathUtils.lerp(.29,0,lowerProgress);
