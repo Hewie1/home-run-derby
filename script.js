@@ -87,6 +87,18 @@ field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.
 const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
 infield.rotation.x=-Math.PI/2;infield.position.set(0,.012,-4);scene.add(infield);
 
+// Restore the two chalk foul lines; these are separate from the strike-zone marker.
+const foulLines=[
+  [new THREE.Vector3(-.15,.04,18),new THREE.Vector3(-35,.04,-30)],
+  [new THREE.Vector3(.15,.04,18),new THREE.Vector3(35,.04,-30)]
+];
+foulLines.forEach(points=>{
+  scene.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({color:0xf3e8a6})
+  ));
+});
+
 // First and third base sit directly on their matching foul-line paths.
 // At z=0, each foul line crosses x=+/-13.21875.
 [{x:13.21875,z:0},{x:0,z:-18},{x:-13.21875,z:0}].forEach(p=>{
@@ -299,16 +311,7 @@ bat.userData.basePosition=bat.position.clone();
 bat.userData.baseQuaternion=bat.quaternion.clone();
 
 // Plate-space guide.
-const plateArcPoints=[
-  new THREE.Vector3(-1.05,1.55,18.0),
-  new THREE.Vector3(0.0,1.18,18.0),
-  new THREE.Vector3(1.05,1.55,18.0)
-];
-const plateArc=new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints(plateArcPoints),
-  new THREE.LineBasicMaterial({color:0xd7aa5c,transparent:true,opacity:.65})
-);
-scene.add(plateArc);
+// Removed the yellow V-shaped marker inside the strike zone.
 
 // Store stance values so pitch/windup and swing poses can animate cleanly.
 batter.userData.basePosition=batter.position.clone();
