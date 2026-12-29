@@ -461,6 +461,7 @@ function applyPitcherAppearance(){
   const throwingSide=p.hand==='L'?'left':'right';
   const gloveArm=pitcher.children.find(child=>child.userData.personArm&&child.userData.personArm!==throwingSide);
   if(gloveArm){
+    gloveArm.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>gloveArm.remove(child));
     const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0x24282d,.72));
     glove.scale.set(1.12,.82,.62);
     glove.position.set(0,-.91,.08);
