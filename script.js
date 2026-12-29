@@ -1186,11 +1186,17 @@ document.addEventListener('keydown',e=>{
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   if(batter.userData.lastSwayAtBatNumber!==atBatNumber){
+    // Play the full two-cycle bat sway before beginning this at-bat's first pitch.
     batter.userData.lastSwayAtBatNumber=atBatNumber;
     batter.userData.atBatBatSwayStart=performance.now();
+    nextPitchTimeout=setTimeout(()=>{
+      nextPitchTimeout=null;
+      if(gameStarted&&!gameOver&&!active)pitch();
+    },2350);
+    return;
   }
-  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   nextPitchToken++;
   if(hitPhysics){
     hitBall.visible=false;
