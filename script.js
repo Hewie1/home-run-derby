@@ -1845,70 +1845,89 @@ function animate(now){
   }
 
   if(batter.userData.swingStart){
-    const swingDuration=900;
+    const swingDuration=780;
     const elapsed=now-batter.userData.swingStart;
     const swingProgress=elapsed/swingDuration;
     if(swingProgress<=1){
-      const load=THREE.MathUtils.smoothstep(swingProgress,0,.18);
-      const stride=THREE.MathUtils.smoothstep(swingProgress,.12,.62);
-      const finish=THREE.MathUtils.smoothstep(swingProgress,.52,1);
-      // Make the lead-leg kick a clear, visible lift, hold, and plant.
-      // The foot is a separate mesh, so animate it alongside the leg.
-      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.015,.22);
-      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.34,.55);
+      // A real swing sequence: gather/load, stride and land, rotate the
+      // lower half, then let the shoulders, arms and barrel fire through.
+      const load=1-THREE.MathUtils.smoothstep(swingProgress,.08,.34);
+      const stride=THREE.MathUtils.smoothstep(swingProgress,.16,.48);
+      const plant=THREE.MathUtils.smoothstep(swingProgress,.42,.60);
+      const hipTurn=THREE.MathUtils.smoothstep(swingProgress,.38,.78);
+      const shoulderTurn=THREE.MathUtils.smoothstep(swingProgress,.48,.84);
+      const extension=THREE.MathUtils.smoothstep(swingProgress,.62,.90);
+      const followThrough=THREE.MathUtils.smoothstep(swingProgress,.78,1);
+
+      // Lift the lead leg during the load, stride toward the pitch, then
+      // land firmly before the hips and shoulders rotate through contact.
+      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.015,.20);
+      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.30,.50);
       const leadLegKick=kickRise*(1-kickFall);
-      const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.48,.72);
       batterLegs.forEach(leg=>{
-        const lead=leg.userData.personLeg===('right');
-        const basePosition=leg.userData.basePosition;
-        const baseRotation=leg.userData.baseRotation;
-        leg.position.copy(basePosition);
-        leg.rotation.copy(baseRotation);
+        const lead=leg.userData.personLeg==='right';
+        leg.position.copy(leg.userData.basePosition);
+        leg.rotation.copy(leg.userData.baseRotation);
         if(lead){
           leg.position.y+=leadLegKick*.62;
-          leg.position.z+=leadLegKick*.22;
-          leg.rotation.z+=leadLegKick*.48-leadLegStride*.10;
+          leg.position.z+=leadLegKick*.22+stride*.24;
+          leg.rotation.z+=leadLegKick*.48-plant*.12;
           leg.rotation.x+=leadLegKick*.22;
         }else{
-          leg.rotation.x+=leadLegStride*.06;
+          // Back knee turns inward as the back heel releases.
+          leg.rotation.x+=hipTurn*.10;
+          leg.rotation.y-=hipTurn*.16;
         }
       });
       batterFeet.forEach(foot=>{
-        const lead=foot.userData.personFoot===('right');
+        const lead=foot.userData.personFoot==='right';
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
           foot.position.y+=leadLegKick*.78;
-          foot.position.z+=leadLegKick*.30;
+          foot.position.z+=leadLegKick*.30+stride*.34;
           foot.rotation.z+=leadLegKick*.48;
+          foot.rotation.x-=plant*.08;
+        }else{
+          // Pivot the back foot as the hips open, rather than sliding it.
+          foot.rotation.y-=hipTurn*.24;
+          foot.rotation.x+=hipTurn*.06;
         }
       });
-      batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
-      batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
-      batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
-      batter.position.x=batter.userData.basePosition.x+Math.sin(stride*Math.PI)*.18;
-      const armDrive=THREE.MathUtils.smoothstep(swingProgress,.16,.68);
-      const armFinish=THREE.MathUtils.smoothstep(swingProgress,.68,1);
+
+      // The pelvis starts the turn; the chest and arms follow a fraction later.
+      batter.rotation.y=Math.PI/2-load*.10+hipTurn*.42+shoulderTurn*.12;
+      batter.rotation.z=-load*.035+hipTurn*.035-followThrough*.025;
+      batter.position.y=batter.userData.basePosition.y-load*.055+extension*.025;
+      batter.position.x=batter.userData.basePosition.x+stride*.16+hipTurn*.07;
+
       batterArms.forEach(arm=>{
         const base=arm.userData.baseRotation;
         const side=arm.userData.personArm==='right'?-1:1;
-        arm.rotation.x=base.x+armDrive*.78-armFinish*.12;
-        arm.rotation.y=base.y+side*armDrive*.22;
-        arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
+        const armLoad=THREE.MathUtils.smoothstep(swingProgress,.04,.34);
+        const armDrive=THREE.MathUtils.smoothstep(swingProgress,.42,.76);
+        const armFinish=THREE.MathUtils.smoothstep(swingProgress,.78,1);
+        arm.rotation.x=base.x+armLoad*.16+armDrive*.88-armFinish*.20;
+        arm.rotation.y=base.y+side*(armLoad*.10+armDrive*.30-armFinish*.08);
+        arm.rotation.z=base.z-side*(armLoad*.16+armDrive*.58-armFinish*.18);
       });
+
       batter.updateMatrixWorld(true);
-      // A connected, rounded baseball swing: load behind the body,
-      // drive the barrel through the zone, then wrap into a high follow-through.
-      // The barrel crosses beyond the right edge at mid-swing and finishes left.
+      // Barrel path: stay loaded behind the hitter, slot below the hands,
+      // accelerate on a slightly rising plane through the zone, extend, then
+      // wrap high around the front shoulder. Mid-swing still reaches right
+      // of the strike zone; the finish remains left of it.
       const swingPath=new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-1.45,1.12,18.82),
-        new THREE.Vector3(-1.10,1.28,18.68),
-        new THREE.Vector3(.05,1.62,18.48),
-        new THREE.Vector3(1.85,2.02,18.20),
-        new THREE.Vector3(.95,2.72,17.96),
-        new THREE.Vector3(-1.30,2.58,17.78)
+        new THREE.Vector3(-1.48,1.08,18.86),
+        new THREE.Vector3(-1.30,1.18,18.72),
+        new THREE.Vector3(-.78,1.28,18.58),
+        new THREE.Vector3(.18,1.56,18.42),
+        new THREE.Vector3(1.85,1.96,18.18),
+        new THREE.Vector3(.72,2.55,17.92),
+        new THREE.Vector3(-1.30,2.62,17.76)
       ],false,'centripetal');
-      const targetWorld=swingPath.getPoint(THREE.MathUtils.smoothstep(swingProgress,0,1));
+      const swingT=THREE.MathUtils.smoothstep(swingProgress,0,1);
+      const targetWorld=swingPath.getPoint(swingT);
       const targetLocal=batter.worldToLocal(targetWorld);
       const batVector=targetLocal.sub(batHandPosition);
       const batDistance=batVector.length();
@@ -1916,7 +1935,7 @@ function animate(now){
       bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batDirection);
       bat.scale.y=batDistance/batLength;
       bat.position.copy(batHandPosition).addScaledVector(batDirection,batDistance*.5);
-    }else if(elapsed<1120){
+    }else if(elapsed<1200){
       if(!batter.userData.swingRecoverStart){
         batter.userData.swingRecoverStart=now;
         batter.userData.swingFinishQuaternion=bat.quaternion.clone();
@@ -1929,7 +1948,7 @@ function animate(now){
         batter.userData.swingFinishFootPositions=batterFeet.map(foot=>foot.position.clone());
         batter.userData.swingFinishFootRotations=batterFeet.map(foot=>foot.rotation.clone());
       }
-      const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/260,0,1);
+      const recover=THREE.MathUtils.smoothstep((now-batter.userData.swingRecoverStart)/420,0,1);
       batter.position.lerpVectors(batter.userData.swingFinishPosition,batter.userData.basePosition,recover);
       batter.rotation.y=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.y,batter.userData.baseRotation.y,recover);
       batter.rotation.z=THREE.MathUtils.lerp(batter.userData.swingFinishRotation.z,batter.userData.baseRotation.z,recover);
