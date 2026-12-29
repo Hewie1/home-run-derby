@@ -2014,9 +2014,8 @@ function animate(now){
     });
   }
 
-  // During the pre-at-bat sway, extend the bat all the way to the
-  // center of the actual strike-zone outline, not merely toward the plate.
-  // Keep the regular idle waggle when the two-cycle sway is not active.
+  // Keep the original two-cycle pre-at-bat sway, but extend the barrel
+  // toward the horizontal center of the strike zone while staying below it.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
     const swayStart=batter.userData.atBatBatSwayStart||0;
     const swayElapsed=swayStart?now-swayStart:Infinity;
@@ -2024,14 +2023,18 @@ function animate(now){
     const swayEnvelope=1-THREE.MathUtils.smoothstep(swayProgress,.88,1);
     const isSwaying=swayElapsed>=0&&swayElapsed<2200;
     if(isSwaying){
-      const platewardOffset=swayEnvelope;
-      const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*platewardOffset,-.48*platewardOffset,0));
+      const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*swayEnvelope,-.48*swayEnvelope,0));
       batter.updateMatrixWorld(true);
-      const zoneCenterLocal=batter.worldToLocal(new THREE.Vector3(0,1.82,18.43));
-      const barrelVector=zoneCenterLocal.sub(swayHandPosition);
+      // The target is centered horizontally with the strike zone (world x=0),
+      // but deliberately below its bottom edge (zone bottom y=1.12).
+      const belowZoneCenterLocal=batter.worldToLocal(new THREE.Vector3(0,.72,18.43));
+      const barrelVector=belowZoneCenterLocal.sub(swayHandPosition);
       const barrelDistance=barrelVector.length();
       const barrelDirection=barrelVector.normalize();
-      bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
+      const swayAngle=Math.sin(swayProgress*Math.PI*4)*.16*swayEnvelope;
+      const aimQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
+      const swayQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),swayAngle);
+      bat.quaternion.copy(aimQuaternion).multiply(swayQuaternion);
       bat.position.copy(swayHandPosition).addScaledVector(barrelDirection,barrelDistance*.5);
       bat.scale.y=barrelDistance/batLength;
     }else{
