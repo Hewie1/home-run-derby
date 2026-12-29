@@ -1187,32 +1187,6 @@ document.addEventListener('keydown',e=>{
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-  if(batter.userData.lastSwayAtBatNumber!==atBatNumber){
-    // Perform two complete, matching practice swings using the same animation
-    // as a real batting swing, but without running swing/contact gameplay logic.
-    batter.userData.lastSwayAtBatNumber=atBatNumber;
-    batter.userData.atBatBatSwayStart=0;
-    let practiceSwingCount=0;
-    const playNextPracticeSwing=()=>{
-      if(!gameStarted||gameOver||active)return;
-      if(practiceSwingCount>=2){
-        batter.userData.swingStart=0;
-        batter.userData.swingRecoverStart=0;
-        batter.userData.practiceSwing=false;
-        nextPitchTimeout=null;
-        pitch();
-        return;
-      }
-      practiceSwingCount++;
-      batter.userData.practiceSwing=true;
-      batter.userData.swingStart=performance.now();
-      batter.userData.swingRecoverStart=0;
-      nextPitchTimeout=setTimeout(playNextPracticeSwing,1250);
-    };
-    playNextPracticeSwing();
-    return;
-  }
-
   if(hitPhysics){
     hitBall.visible=false;
     hitTrail.visible=false;
@@ -1906,21 +1880,11 @@ function animate(now){
       });
       batter.updateMatrixWorld(true);
       const downDirection=new THREE.Vector3(-.18,-.97,.12).normalize();
-      // Practice swings use a deliberately low bat path, keeping the barrel
-      // below the strike-zone bottom instead of crossing through the zone.
-      const isPracticeSwing=!!batter.userData.practiceSwing;
-      const levelDirection=(isPracticeSwing
-        ? new THREE.Vector3(.08,-.30,.16)
-        : new THREE.Vector3(.08,.98,.16)).normalize();
-      const contactDirection=(isPracticeSwing
-        ? new THREE.Vector3(.22,-.34,.08)
-        : new THREE.Vector3(.22,.96,.08)).normalize();
-      const followDirection=(isPracticeSwing
-        ? new THREE.Vector3(.82,-.38,-.08)
-        : new THREE.Vector3(.82,.57,-.08)).normalize();
-      const fullFollowDirection=(isPracticeSwing
-        ? new THREE.Vector3(-.72,-.38,.12)
-        : new THREE.Vector3(-.72,.69,.12)).normalize();
+      // Use the restored full-height swing path for every actual swing.
+      const levelDirection=new THREE.Vector3(.08,.98,.16).normalize();
+      const contactDirection=new THREE.Vector3(.22,.96,.08).normalize();
+      const followDirection=new THREE.Vector3(.82,.57,-.08).normalize();
+      const fullFollowDirection=new THREE.Vector3(-.72,.69,.12).normalize();
       const downQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),downDirection);
       const levelQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),levelDirection);
       const contactQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),contactDirection);
