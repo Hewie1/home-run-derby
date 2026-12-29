@@ -1365,7 +1365,10 @@ function resolveSwingMiss(){
     ball.visible=false;
     if(strikesCount>=3){
       outsCount++;
-      finishAtBat({pitcherPoints:1,delay:3600});
+      // Let the batter complete the full 900ms swing and follow-through
+      // before finishAtBat resets the pose for the between-at-bats walk.
+      const swingRemaining=Math.max(0,900-(performance.now()-(batter.userData.swingStart||0)));
+      setTimeout(()=>finishAtBat({pitcherPoints:1,delay:3600}),swingRemaining);
       announceResult('Strikeout');
     }else{
       message('STRIKE!');
