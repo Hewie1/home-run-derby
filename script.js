@@ -1598,6 +1598,8 @@ function animate(now){
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
     pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
+    // Carry the pitcher's center of mass toward the plate as the stride foot drives down.
+    pitcher.position.z=pitcherWindup.basePosition.z+.9*drive;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       const isLifted=leg.userData.personLeg===liftedPitcherSide;
       // The thigh raises the knee; the bent calf folds back toward the body.
@@ -1638,9 +1640,10 @@ function animate(now){
     // Add a short forward stride and follow-through after release, then let the
     // pitcher settle back naturally instead of snapping or sliding forward.
     const followThroughTime=isPitchReleased?(now-startTime)/1000:0;
-    const lungeAmount=followThroughTime<.85?Math.sin(Math.PI*followThroughTime/.85):0;
-    pitcher.position.z+=.38*lungeAmount;
-    pitcher.rotation.x=.18*lungeAmount;
+    // Continue the forward momentum after release, then ease back into stance.
+    const forwardMomentum=isPitchReleased?1-THREE.MathUtils.smoothstep(followThroughTime,0,1.15):0;
+    pitcher.position.z+=.9*forwardMomentum;
+    pitcher.rotation.x=.24*forwardMomentum;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       leg.rotation.set(0,0,0);
       leg.children.forEach(child=>child.rotation.set(0,0,0));
