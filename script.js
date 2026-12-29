@@ -1834,7 +1834,7 @@ function animate(now){
       const leadLegKick=kickRise*(1-kickFall);
       const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.48,.72);
       batterLegs.forEach(leg=>{
-        const lead=leg.userData.personLeg===(pitchers[current].hand==='L'?'right':'left');
+        const lead=leg.userData.personLeg===(pitchers[current].hand==='L'?'left':'right');
         const basePosition=leg.userData.basePosition;
         const baseRotation=leg.userData.baseRotation;
         leg.position.copy(basePosition);
@@ -1849,7 +1849,7 @@ function animate(now){
         }
       });
       batterFeet.forEach(foot=>{
-        const lead=foot.userData.personFoot===(pitchers[current].hand==='L'?'right':'left');
+        const lead=foot.userData.personFoot===(pitchers[current].hand==='L'?'left':'right');
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
@@ -1971,7 +1971,7 @@ function animate(now){
     const rise=THREE.MathUtils.smoothstep(kickProgress,.02,.34);
     const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
-    const leadSide=pitchers[current].hand==='L'?'right':'left';
+    const leadSide=pitchers[current].hand==='L'?'left':'right';
     batterLegs.forEach(leg=>{
       const lead=leg.userData.personLeg===leadSide;
       leg.position.copy(leg.userData.basePosition);
