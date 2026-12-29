@@ -2031,7 +2031,10 @@ function animate(now){
       const barrelVector=belowZoneCenterLocal.sub(swayHandPosition);
       const barrelDistance=barrelVector.length();
       const barrelDirection=barrelVector.normalize();
-      const swayAngle=Math.sin(swayProgress*Math.PI*4)*.16*swayEnvelope;
+      // Repeat the exact same practice-swing arc twice before the first pitch.
+      // The bat stays aimed below the strike zone while its barrel sweeps through
+      // two clear, matching arcs over the plate.
+      const swayAngle=Math.sin(swayProgress*Math.PI*4)*.42*swayEnvelope;
       const aimQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
       const swayQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),swayAngle);
       bat.quaternion.copy(aimQuaternion).multiply(swayQuaternion);
