@@ -1977,10 +1977,10 @@ function animate(now){
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*1.72;
-        leg.position.z+=visibleLegLift*.82;
-        leg.rotation.z+=visibleLegLift*.92;
-        leg.rotation.x+=visibleLegLift*.52;
+        leg.position.y+=visibleLegLift*.95;
+        leg.position.z+=visibleLegLift*.42;
+        leg.rotation.z+=visibleLegLift*.52;
+        leg.rotation.x+=visibleLegLift*.30;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1988,9 +1988,9 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*2.05;
-        foot.position.z+=visibleLegLift*.96;
-        foot.rotation.z+=visibleLegLift*.92;
+        foot.position.y+=visibleLegLift*1.10;
+        foot.position.z+=visibleLegLift*.50;
+        foot.rotation.z+=visibleLegLift*.52;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
