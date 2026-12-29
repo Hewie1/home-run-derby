@@ -1234,7 +1234,7 @@ function pitch(){
       playCatchSound();
       catcher.visible=true;
       catcherReturnStart=performance.now()+900;
-      catcherReturnFrom=new THREE.Vector3(.1,1.35,18.5);
+      catcherReturnFrom=getPitchLanding().clone();
       catcherReturnTo=getPitcherThrowingHandPosition().clone();
       $('pitchType').textContent=pitchKind;
       $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
@@ -1295,7 +1295,7 @@ function resolveSwingMiss(){
     playCatchSound();
     catcher.visible=true;
     catcherReturnStart=performance.now()+260;
-    catcherReturnFrom=new THREE.Vector3(.1,1.35,18.5);
+    catcherReturnFrom=getPitchLanding().clone();
     catcherReturnTo=getPitcherThrowingHandPosition().clone();
     $('pitchType').textContent=pitchKind;
     $('pitchVelocity').textContent=pitchReadoutVelocity+' MPH';
@@ -1630,9 +1630,9 @@ function animate(now){
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       const isLifted=leg.userData.personLeg===liftedPitcherSide;
       // The thigh raises the knee; the bent calf folds back toward the body.
-      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,-2.08,lift)*(1-drive)+(-.12)*drive:0;
+      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.38:-2.08,lift)*(1-drive)+(-.12)*drive:0;
       const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-1.52:-1.18,lift)*(1-drive)+.05*drive:0;
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.02:-1.18,lift)*(1-drive)+.05*drive:0;
     });
     // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
     pitcher.updateMatrixWorld(true);
