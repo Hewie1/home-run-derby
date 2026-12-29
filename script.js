@@ -1937,14 +1937,12 @@ function animate(now){
       bat.scale.y=1;
     }
   }
-  // Lift the FRONT (mound-side) leg during the pitcher's delivery,
-  // hold briefly, then visibly drive that foot back down before the swing.
+  // Restore the established batter leg kick timing and motion.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
-    // Restore the previous, smaller batter leg kick.
-    const kickStart=startTime-900;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+500),0,1);
-    const rise=THREE.MathUtils.smoothstep(kickProgress,.08,.38);
-    const plant=THREE.MathUtils.smoothstep(kickProgress,.68,.98);
+    const kickStart=startTime-100;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+340),0,1);
+    const rise=THREE.MathUtils.smoothstep(kickProgress,.12,.46);
+    const plant=THREE.MathUtils.smoothstep(kickProgress,.70,.98);
     const visibleLegLift=rise*(1-plant);
     const leadSide=pitchers[current].hand==='L'?'right':'left';
     batterLegs.forEach(leg=>{
