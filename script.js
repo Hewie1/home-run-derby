@@ -408,16 +408,6 @@ const hitTrail=new THREE.Line(hitTrailGeometry,new THREE.LineBasicMaterial({
 hitTrail.visible=false;
 scene.add(hitTrail);
 
-const foulLines=[
-  [new THREE.Vector3(-.15,.04,18),new THREE.Vector3(-35,.04,-30)],
-  [new THREE.Vector3(.15,.04,18),new THREE.Vector3(35,.04,-30)]
-];
-foulLines.forEach(points=>{
-  scene.add(new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(points),
-    new THREE.LineBasicMaterial({color:0xf3e8a6})
-  ));
-});
 
 const zonePoints=[new THREE.Vector3(-.72,1.12,18.43),new THREE.Vector3(.72,1.12,18.43),new THREE.Vector3(.72,2.52,18.43),new THREE.Vector3(-.72,2.52,18.43)];
 scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xf2fff5,transparent:true,opacity:.62})));
