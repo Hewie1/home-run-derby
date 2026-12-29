@@ -1160,7 +1160,7 @@ function placePCI(x,y){
   const zoneCenterX=rect.left+rect.width*.5;
   const zoneCenterY=rect.top+rect.height*.49;
   pciX=THREE.MathUtils.clamp(x,zoneCenterX-rect.width*.16,zoneCenterX+rect.width*.16);
-  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.22);
+  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.38);
   pci.style.display='block';
   pci.style.visibility='visible';
   pci.style.opacity='1';
@@ -1186,6 +1186,10 @@ document.addEventListener('keydown',e=>{
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
+  if(batter.userData.lastSwayAtBatNumber!==atBatNumber){
+    batter.userData.lastSwayAtBatNumber=atBatNumber;
+    batter.userData.atBatBatSwayStart=performance.now();
+  }
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   nextPitchToken++;
   if(hitPhysics){
@@ -2007,8 +2011,13 @@ function animate(now){
   // Add a restrained, continuous pre-pitch bat waggle while the batter is set.
   // Keep it subtle and suspend it during swings and the between-at-bats walk.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
+    const swayStart=batter.userData.atBatBatSwayStart||0;
+    const swayElapsed=swayStart?now-swayStart:Infinity;
+    const swayProgress=THREE.MathUtils.clamp(swayElapsed/2200,0,1);
+    const swayEnvelope=1-THREE.MathUtils.smoothstep(swayProgress,.88,1);
+    const batSwayAngle=swayElapsed>=0&&swayElapsed<2200?Math.sin(swayProgress*Math.PI*4)*.58*swayEnvelope:0;
     const waggleAngle=Math.sin(now*.0045)*.012;
-    const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle);
+    const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle+batSwayAngle);
     bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
     const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
     bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
