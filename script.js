@@ -476,7 +476,7 @@ function applyPitcherAppearance(){
     addAccent(new THREE.SphereGeometry(.16,12,8),mat(hairColors.clemens),0,3.42,.34).scale.set(1.15,.22,.18);
   }
 }
-let current='randy',active=false,startTime=0,duration=1450,pitchLocation={x:.05,y:1.1};
+let current='randy',active=false,startTime=0,pitchWindupStartTime=0,duration=1450,pitchLocation={x:.05,y:1.1};
 let swingUntil=0,pitchTimeout,pitchSfxTimeout,hitUntil=0,hitStart=0,activeUmpireStrikeSource=null;
 let ballsCount=0,strikesCount=0,outsCount=0,hitsCount=0;
 let hitPhysics=null;
@@ -1186,14 +1186,18 @@ function pitch(){
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   const windupDelay=570+Math.random()*180;
+  const skenesGlovePrep=current==='skenes'?450:0;
+  const windDuration=1120;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
-  startTime=performance.now()+windupDelay;
+  const pitchScheduleStart=performance.now();
+  pitchWindupStartTime=pitchScheduleStart+skenesGlovePrep+(skenesGlovePrep?0:windupDelay-windDuration);
+  startTime=pitchWindupStartTime+windDuration;
   ball.visible=false;
   clearTimeout(pitchTimeout);
   clearTimeout(pitchSfxTimeout);
-  pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),windupDelay);
+  pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),skenesGlovePrep+windDuration);
   pitchTimeout=setTimeout(()=>{
     if(!active || pitchResultLocked || gameOver)return;
     pitchResultLocked=true;
@@ -1240,7 +1244,7 @@ function pitch(){
     }finally{
       active=false;ball.visible=false;
     }
-  },windupDelay+duration*1.13);
+  },skenesGlovePrep+windDuration+duration*1.13);
 }
 
 function message(text){
@@ -1599,7 +1603,7 @@ function animate(now){
       // The thigh raises the knee; the bent calf folds back toward the body.
       leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,-2.08,lift)*(1-drive)+(-.12)*drive:0;
       const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,-1.18,lift)*(1-drive)+.05*drive:0;
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-1.52:-1.18,lift)*(1-drive)+.05*drive:0;
     });
     // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
     pitcher.updateMatrixWorld(true);
@@ -1670,7 +1674,15 @@ function animate(now){
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
-      gloveArm.rotation.x=releasePhase>0?.35:-.18;
+      if(current==='skenes'&&now<pitchWindupStartTime){
+        const glovePrep=THREE.MathUtils.smoothstep(now-(pitchWindupStartTime-450),0,450);
+        gloveArm.rotation.x=THREE.MathUtils.lerp(-.18,-1.35,glovePrep);
+      }else if(current==='skenes'&&now<startTime){
+        const windupProgress=THREE.MathUtils.smoothstep(now,pitchWindupStartTime,startTime);
+        gloveArm.rotation.x=THREE.MathUtils.lerp(-1.35,-.18,windupProgress);
+      }else{
+        gloveArm.rotation.x=releasePhase>0?.35:-.18;
+      }
     }
   }
 
