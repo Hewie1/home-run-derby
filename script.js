@@ -1966,8 +1966,8 @@ function animate(now){
   }
   // Restore the original, pronounced batter leg kick from the first kick iterations.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
-    const kickStart=startTime-720;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+720),0,1);
+    const kickStart=startTime-470;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+470),0,1);
     const rise=THREE.MathUtils.smoothstep(kickProgress,.02,.34);
     const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
@@ -1977,10 +1977,10 @@ function animate(now){
       leg.position.copy(leg.userData.basePosition);
       leg.rotation.copy(leg.userData.baseRotation);
       if(lead){
-        leg.position.y+=visibleLegLift*.95;
-        leg.position.z+=visibleLegLift*.42;
-        leg.rotation.z+=visibleLegLift*.52;
-        leg.rotation.x+=visibleLegLift*.30;
+        leg.position.y+=visibleLegLift*.72;
+        leg.position.z+=visibleLegLift*.32;
+        leg.rotation.z+=visibleLegLift*.40;
+        leg.rotation.x+=visibleLegLift*.23;
       }
     });
     batterFeet.forEach(foot=>{
@@ -1988,9 +1988,9 @@ function animate(now){
       foot.position.copy(foot.userData.basePosition);
       foot.rotation.copy(foot.userData.baseRotation);
       if(lead){
-        foot.position.y+=visibleLegLift*1.10;
-        foot.position.z+=visibleLegLift*.50;
-        foot.rotation.z+=visibleLegLift*.52;
+        foot.position.y+=visibleLegLift*.82;
+        foot.position.z+=visibleLegLift*.37;
+        foot.rotation.z+=visibleLegLift*.40;
       }
     });
   }else if(!batter.userData.swingStart && !batter.userData.atBatWalkStart){
