@@ -7,9 +7,9 @@ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
 camera.position.set(0,2.15,23.5);
 camera.lookAt(0,1.45,-13);
 
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -22,7 +22,7 @@ scene.add(new THREE.HemisphereLight(0xc8ddf4,0x514638,.92));
 const sun=new THREE.DirectionalLight(0xffedcf,2.15);
 sun.position.set(-24,34,18);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
 sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
 sun.shadow.camera.near=1;sun.shadow.camera.far=110;
@@ -38,7 +38,7 @@ const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:roug
 
 // Procedural PBR field and infield materials.
 function makeSurfaceMaps(kind){
-  const size=512, colorCanvas=document.createElement('canvas'), heightCanvas=document.createElement('canvas');
+  const size=256, colorCanvas=document.createElement('canvas'), heightCanvas=document.createElement('canvas');
   colorCanvas.width=colorCanvas.height=heightCanvas.width=heightCanvas.height=size;
   const c=colorCanvas.getContext('2d'), h=heightCanvas.getContext('2d');
   const image=c.createImageData(size,size), heightImage=h.createImageData(size,size);
@@ -67,8 +67,8 @@ function makeSurfaceMaps(kind){
   color.wrapS=color.wrapT=bump.wrapS=bump.wrapT=THREE.RepeatWrapping;
   color.repeat.set(kind==='grass'?9:5,kind==='grass'?9:5);bump.repeat.copy(color.repeat);
   if(THREE.SRGBColorSpace)color.colorSpace=THREE.SRGBColorSpace;
-  color.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  bump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  color.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  bump.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   return {map:color,bumpMap:bump,bumpScale:kind==='grass'?.075:.11,roughness:kind==='grass'?.94:.88,metalness:0};
 }
 const grassPBR=makeSurfaceMaps('grass'), dirtPBR=makeSurfaceMaps('dirt');
@@ -1555,7 +1555,7 @@ if(pci){pci.style.display='block';pci.style.visibility='visible';pci.style.opaci
 function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.setSize(innerWidth,innerHeight);
 
   // Keep the PCI centered in the strike zone after orientation or window changes.
@@ -1683,7 +1683,9 @@ function animate(now){
 
   const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
   pitcherArms.forEach(arm=>{
-    arm.rotation.z=arm.userData.personArm==='right'?-0.35:0.35;
+    // Rebuild the neutral arm pose every frame so a completed release cannot
+    // leave the throwing arm stuck in its follow-through rotation.
+    arm.rotation.set(0,0,arm.userData.personArm==='right'?-0.35:0.35);
   });
   if(pitcherArms.length){
     const delivery=active&&now>=startTime-windDuration&&now<startTime+duration*.18
