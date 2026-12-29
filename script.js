@@ -1627,7 +1627,7 @@ function resize(){
 window.addEventListener('resize',resize);
 
 function getPitcherThrowingHandPosition(){
-  const throwingSide=pitchers[current].hand==='L'?'left':'right';
+  const throwingSide='right';
   const throwingArm=pitcher.children.find(child=>child.userData.personArm===throwingSide);
   if(!throwingArm)return new THREE.Vector3(pitchers[current].hand==='L'?-.55:.55,pitcher.position.y+1.25,pitcher.position.z);
   pitcher.updateMatrixWorld(true);
@@ -1757,7 +1757,7 @@ function animate(now){
       : 0;
     const releaseElapsed=isReleased?(now-startTime)/1000:0;
     const releasePhase=isReleased?THREE.MathUtils.clamp(releaseElapsed/.24,0,1):0;
-    const throwingSide=pitchers[current].hand==='L'?'left':'right';
+    const throwingSide='right';
     const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
     if(throwingArm){
       if(isReleased){
@@ -1834,7 +1834,7 @@ function animate(now){
       const leadLegKick=kickRise*(1-kickFall);
       const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.48,.72);
       batterLegs.forEach(leg=>{
-        const lead=leg.userData.personLeg===(pitchers[current].hand==='L'?'left':'right');
+        const lead=leg.userData.personLeg===('right');
         const basePosition=leg.userData.basePosition;
         const baseRotation=leg.userData.baseRotation;
         leg.position.copy(basePosition);
@@ -1849,7 +1849,7 @@ function animate(now){
         }
       });
       batterFeet.forEach(foot=>{
-        const lead=foot.userData.personFoot===(pitchers[current].hand==='L'?'left':'right');
+        const lead=foot.userData.personFoot===('right');
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
@@ -1966,12 +1966,12 @@ function animate(now){
   }
   // Restore the original, pronounced batter leg kick from the first kick iterations.
   if(active && startTime && !batter.userData.swingStart && !batter.userData.atBatWalkStart){
-    const kickStart=startTime-470;
-    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+470),0,1);
+    const kickStart=startTime-220;
+    const kickProgress=THREE.MathUtils.clamp((now-kickStart)/Math.max(1,duration+220),0,1);
     const rise=THREE.MathUtils.smoothstep(kickProgress,.02,.34);
     const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
-    const leadSide=pitchers[current].hand==='L'?'left':'right';
+    const leadSide='right';
     batterLegs.forEach(leg=>{
       const lead=leg.userData.personLeg===leadSide;
       leg.position.copy(leg.userData.basePosition);
