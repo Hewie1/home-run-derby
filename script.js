@@ -309,7 +309,7 @@ batter.children.forEach(child=>{
 });
 const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0xc79a32));
 helmet.position.set(0,3.48,0);batter.add(helmet);
-const batLength=7.2;
+const batLength=8.2;
 const bat=new THREE.Mesh(new THREE.CylinderGeometry(.31,.12,batLength,16),mat(0xb88d59,.45));
 bat.position.set(-.55,2.55,.05);bat.rotation.z=-1.03;bat.rotation.x=.18;batter.add(bat);
 const batHandPosition=new THREE.Vector3(-.55,2.55,.05);
