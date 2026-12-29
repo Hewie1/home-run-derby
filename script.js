@@ -2012,10 +2012,13 @@ function animate(now){
     });
   }
 
-  // Keep the bat completely still in its original ready position between swings.
+  // Restore the subtle original idle bat waggle between swings.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
-    bat.position.copy(bat.userData.basePosition);
-    bat.quaternion.copy(bat.userData.baseQuaternion);
+    const waggleAngle=Math.sin(now*.0045)*.012;
+    const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle);
+    bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
+    const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+    bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
     bat.scale.y=1;
   }
 
