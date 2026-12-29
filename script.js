@@ -1776,7 +1776,8 @@ function animate(now){
       }else{
         const baseZ=gloveArm.userData.baseRotation?.z??-.35;
         gloveArm.rotation.z=baseZ;
-        gloveArm.rotation.x=releasePhase>0?.35:0;
+        const gloveRecovery=1-THREE.MathUtils.smoothstep(releaseElapsed,.24,.78);
+        gloveArm.rotation.x=.35*releasePhase*gloveRecovery;
       }
     }
   }
@@ -1960,7 +1961,16 @@ function animate(now){
     batter.rotation.y=batter.userData.baseRotation.y+(walking?Math.sin(walkElapsed*Math.PI*1.6)*.045:0);
     batterLegs.forEach(leg=>{
       const side=leg.userData.personLeg==='left'?1:-1;
+      leg.position.copy(leg.userData.basePosition);
+      leg.rotation.copy(leg.userData.baseRotation);
       leg.rotation.x=walking?gait*.32*side:0;
+    });
+    batterFeet.forEach(foot=>{
+      const side=foot.userData.personFoot==='left'?1:-1;
+      foot.position.copy(foot.userData.basePosition);
+      foot.rotation.copy(foot.userData.baseRotation);
+      foot.rotation.x=walking?-gait*.24*side:0;
+      foot.position.y+=walking?Math.max(0,gait)*.035:0;
     });
     batterArms.forEach(arm=>{
       const side=arm.userData.personArm==='right'?1:-1;
@@ -1972,7 +1982,14 @@ function animate(now){
       batter.userData.atBatWalkStart=0;
       batter.position.copy(batter.userData.basePosition);
       batter.rotation.copy(batter.userData.baseRotation);
-      batterLegs.forEach(leg=>leg.rotation.set(0,0,0));
+      batterLegs.forEach(leg=>{
+        leg.position.copy(leg.userData.basePosition);
+        leg.rotation.copy(leg.userData.baseRotation);
+      });
+      batterFeet.forEach(foot=>{
+        foot.position.copy(foot.userData.basePosition);
+        foot.rotation.copy(foot.userData.baseRotation);
+      });
       batterArms.forEach(arm=>arm.rotation.copy(arm.userData.baseRotation));
     }
   }
