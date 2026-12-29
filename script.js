@@ -564,7 +564,7 @@ function updateStadiumAtmosphere(){
   if(!audioContext)return;
   const pressure=getStadiumPressure();
   crowdIntensity=pressure;
-  if(crowdGain)crowdGain.gain.setTargetAtTime(.003+pressure*.30,audioContext.currentTime,.85);
+  if(crowdGain)crowdGain.gain.setTargetAtTime(.002+pressure*.18,audioContext.currentTime,.85);
   const now=performance.now();
   if(pressure>=.42&&now-lastPressureCheer>7500){
     playCrowdCheer(Math.min(1,.35+pressure*.65));
@@ -678,7 +678,7 @@ function startCrowdAmbience(){
   filter.type='lowpass';
   filter.frequency.value=1400;
   crowdGain=audioContext.createGain();
-  crowdGain.gain.value=.003;
+  crowdGain.gain.value=.002;
   crowdSource.connect(filter).connect(crowdGain).connect(masterGain);
   crowdSource.start();
   updateStadiumAtmosphere();
@@ -904,11 +904,11 @@ function playCatchSound(){
 
 function playCrowdCheer(intensity=0.65){
   const level=THREE.MathUtils.clamp(intensity,0,1);
-  noise(1.35,.075+level*.16,850);
-  noise(.85,.035+level*.10,1450);
-  tone(330,.65,.018+level*.025,'sine');
-  tone(440,.85,.014+level*.022,'sine',.12);
-  for(let i=0;i<7;i++)noise(.045,.025+level*.035,1900+Math.random()*900);
+  noise(1.35,.048+level*.10,850);
+  noise(.85,.023+level*.065,1450);
+  tone(330,.65,.012+level*.016,'sine');
+  tone(440,.85,.009+level*.014,'sine',.12);
+  for(let i=0;i<7;i++)noise(.045,.016+level*.022,1900+Math.random()*900);
 }
 
 function playCallSound(type){
