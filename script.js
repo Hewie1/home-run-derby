@@ -1933,9 +1933,23 @@ function animate(now){
       }else{
         bat.quaternion.copy(followQuaternion).slerp(fullFollowQuaternion,THREE.MathUtils.smoothstep(swingProgress,.78,1));
       }
-      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-      bat.scale.y=1;
-      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+      if(!isPracticeSwing && batter.userData.swingTarget){
+        // Keep the barrel tip pinned to the PCI position captured when the
+        // player started this swing, throughout the complete swing motion.
+        batter.updateMatrixWorld(true);
+        const handLocal=batHandPosition.clone();
+        const targetLocal=batter.worldToLocal(batter.userData.swingTarget.clone());
+        const barrelVector=targetLocal.sub(handLocal);
+        const barrelDistance=barrelVector.length();
+        const barrelDirection=barrelVector.normalize();
+        bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),barrelDirection);
+        bat.scale.y=barrelDistance/batLength;
+        bat.position.copy(handLocal).addScaledVector(barrelDirection,barrelDistance*.5);
+      }else{
+        const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
+        bat.scale.y=1;
+        bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+      }
     }else if(elapsed<1120){
       if(!batter.userData.swingRecoverStart){
         batter.userData.swingRecoverStart=now;
@@ -1982,6 +1996,7 @@ function animate(now){
         );
       });
       bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
+      bat.scale.y=1;
       const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
       bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
     }else{
