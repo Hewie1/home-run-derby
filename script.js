@@ -82,10 +82,14 @@ field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.
 // triangles keeps the turf from reading as scattered green confetti.
 
 
+// A circular infield keeps the dirt footprint exactly symmetrical across
+// the horizontal and vertical field axes.
 const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
-infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.012,-4);infield.scale.set(1,.72,1);scene.add(infield);
+infield.rotation.x=-Math.PI/2;infield.position.set(0,.012,-4);scene.add(infield);
 
-[{x:11.5,z:0},{x:0,z:-18},{x:-11.5,z:0}].forEach(p=>{
+// First and third base sit directly on their matching foul-line paths.
+// At z=0, each foul line crosses x=+/-13.21875.
+[{x:13.21875,z:0},{x:0,z:-18},{x:-13.21875,z:0}].forEach(p=>{
   const base=new THREE.Mesh(new THREE.BoxGeometry(1.15,.08,1.15),mat(0xf1eee2,.55));
   base.position.set(p.x,.06,p.z);base.rotation.y=Math.PI/4;scene.add(base);
 });
@@ -1594,8 +1598,11 @@ function keepPitcherSupportFootPlanted(plantedSide,footYaw){
   if(calfPivot)calfPivot.rotation.set(0,0,0);
 }
 
+let previousAnimationFrame=0;
 function animate(now){
   requestAnimationFrame(animate);
+  const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
+  previousAnimationFrame=now;
   const windDuration=1120;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
@@ -1914,7 +1921,7 @@ function animate(now){
   }
   contactSparks.forEach(spark=>{
     if(!spark.mesh.visible)return;
-    const dt=Math.min(.033,1/30);
+    const dt=frameDelta;
     spark.life-=dt;
     if(spark.life<=0){spark.mesh.visible=false;return;}
     spark.velocity.y-=9.8*dt;
