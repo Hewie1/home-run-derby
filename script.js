@@ -457,6 +457,21 @@ function applyPitcherAppearance(){
     hair.scale.set(1,1,1);
   }
 
+  // Give every pitcher a visible fielding glove on the non-throwing hand.
+  const throwingSide=p.hand==='L'?'left':'right';
+  const gloveArm=pitcher.children.find(child=>child.userData.personArm&&child.userData.personArm!==throwingSide);
+  if(gloveArm){
+    const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0x24282d,.72));
+    glove.scale.set(1.12,.82,.62);
+    glove.position.set(0,-.91,.08);
+    glove.userData.pitcherAppearance=true;
+    gloveArm.add(glove);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(0x171b20,.78));
+    cuff.position.set(0,-.70,.05);
+    cuff.userData.pitcherAppearance=true;
+    gloveArm.add(cuff);
+  }
+
   const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
   pitcher.scale.set(scales[current],scales[current],scales[current]);
   const addAccent=(geometry,material,x,y,z)=>{
@@ -1189,7 +1204,7 @@ function pitch(){
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   const windupDelay=570+Math.random()*180;
-  const skenesGlovePrep=current==='skenes'?450:0;
+  const skenesGlovePrep=current==='skenes'?650:0;
   const windDuration=1120;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
@@ -1217,7 +1232,7 @@ function pitch(){
       // Fire the physical glove/ball impact here instead of relying on any call or UI cue.
       playCatchSound();
       catcher.visible=true;
-      catcherReturnStart=performance.now()+260;
+      catcherReturnStart=performance.now()+900;
       catcherReturnFrom=new THREE.Vector3(.1,1.35,18.5);
       catcherReturnTo=getPitcherThrowingHandPosition().clone();
       $('pitchType').textContent=pitchKind;
@@ -1689,11 +1704,11 @@ function animate(now){
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
       if(current==='skenes'&&now<pitchWindupStartTime){
-        const glovePrep=THREE.MathUtils.smoothstep(now-(pitchWindupStartTime-450),0,450);
-        gloveArm.rotation.x=THREE.MathUtils.lerp(-.18,-1.35,glovePrep);
+        const glovePrep=THREE.MathUtils.smoothstep(now-(pitchWindupStartTime-650),0,650);
+        gloveArm.rotation.x=THREE.MathUtils.lerp(-.18,-1.58,glovePrep);
       }else if(current==='skenes'&&now<startTime){
         const windupProgress=THREE.MathUtils.smoothstep(now,pitchWindupStartTime,startTime);
-        gloveArm.rotation.x=THREE.MathUtils.lerp(-1.35,-.18,windupProgress);
+        gloveArm.rotation.x=THREE.MathUtils.lerp(-1.58,-.18,windupProgress);
       }else{
         gloveArm.rotation.x=releasePhase>0?.35:-.18;
       }
