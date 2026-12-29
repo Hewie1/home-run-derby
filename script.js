@@ -1160,7 +1160,7 @@ function placePCI(x,y){
   const zoneCenterX=rect.left+rect.width*.5;
   const zoneCenterY=rect.top+rect.height*.49;
   pciX=THREE.MathUtils.clamp(x,zoneCenterX-rect.width*.16,zoneCenterX+rect.width*.16);
-  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.38);
+  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.32);
   pci.style.display='block';
   pci.style.visibility='visible';
   pci.style.opacity='1';
@@ -2019,8 +2019,11 @@ function animate(now){
     const waggleAngle=Math.sin(now*.0045)*.012;
     const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle+batSwayAngle);
     bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
+    // Bring the two-cycle sway forward over home plate and lower it beneath the strike zone.
+    const platewardOffset=swayEnvelope*(swayElapsed>=0&&swayElapsed<2200?1:0);
+    const swayHandPosition=batHandPosition.clone().add(new THREE.Vector3(-.62*platewardOffset,-.48*platewardOffset,0));
     const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-    bat.position.copy(batHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
+    bat.position.copy(swayHandPosition).addScaledVector(idleBarrelDirection,batLength*.5);
   }
 
   if(batter.userData.atBatWalkStart){
