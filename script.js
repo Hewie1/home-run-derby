@@ -1900,7 +1900,7 @@ function animate(now){
       // Drive the barrel tip to a world-space path that stays to the
       // right of the strike zone. The zone's right edge is x=.72; x=1.15
       // gives the entire barrel tip a clear margin beyond that edge.
-      const rightOfZoneX=1.15;
+      const rightOfZoneX=2.0;
       const swingTargets=[
         new THREE.Vector3(rightOfZoneX,.88,18.43),
         new THREE.Vector3(rightOfZoneX,1.34,18.43),
