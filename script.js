@@ -1244,7 +1244,7 @@ function pitch(){
     }finally{
       active=false;ball.visible=false;
     }
-  },windupDelay+duration*1.13);
+  },skenesGlovePrep+windDuration+duration*1.13);
 }
 
 function message(text){
