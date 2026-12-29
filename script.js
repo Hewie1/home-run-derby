@@ -1897,46 +1897,36 @@ function animate(now){
         arm.rotation.z=base.z-side*armDrive*.48+side*armFinish*.12;
       });
       batter.updateMatrixWorld(true);
-      const downDirection=new THREE.Vector3(-.18,-.97,.12).normalize();
-      // Practice swings use a deliberately low bat path, keeping the barrel
-      // below the strike-zone bottom instead of crossing through the zone.
-      const isPracticeSwing=!!batter.userData.practiceSwing;
-      const levelDirection=(isPracticeSwing
-        ? new THREE.Vector3(.08,-.30,.16)
-        : new THREE.Vector3(.08,.98,.16)).normalize();
-      const contactDirection=(isPracticeSwing
-        ? new THREE.Vector3(.22,-.34,.08)
-        : new THREE.Vector3(.22,.96,.08)).normalize();
-      const followDirection=(isPracticeSwing
-        ? new THREE.Vector3(.82,-.38,-.08)
-        : new THREE.Vector3(.82,.57,-.08)).normalize();
-      const fullFollowDirection=(isPracticeSwing
-        ? new THREE.Vector3(-.72,-.38,.12)
-        : new THREE.Vector3(-.72,.69,.12)).normalize();
-      const downQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),downDirection);
-      const levelQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),levelDirection);
-      const contactQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),contactDirection);
-      const followQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),followDirection);
-      const fullFollowQuaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),fullFollowDirection);
-
-      if(swingProgress<.18){
-        bat.quaternion.copy(bat.userData.baseQuaternion).slerp(downQuaternion,THREE.MathUtils.smoothstep(swingProgress,0,.18));
-      }else if(swingProgress<.48){
-        bat.quaternion.copy(downQuaternion).slerp(levelQuaternion,THREE.MathUtils.smoothstep(swingProgress,.18,.48));
-      }else if(swingProgress<.58){
-        bat.quaternion.copy(levelQuaternion).slerp(contactQuaternion,THREE.MathUtils.smoothstep(swingProgress,.48,.58));
-      }else if(swingProgress<.78){
-        bat.quaternion.copy(contactQuaternion).slerp(followQuaternion,THREE.MathUtils.smoothstep(swingProgress,.58,.78));
-      }else{
-        bat.quaternion.copy(followQuaternion).slerp(fullFollowQuaternion,THREE.MathUtils.smoothstep(swingProgress,.78,1));
-      }
-      const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-      bat.scale.y=1;
-      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+      // Drive the barrel tip to a world-space path that stays to the
+      // right of the strike zone. The zone's right edge is x=.72; x=1.15
+      // gives the entire barrel tip a clear margin beyond that edge.
+      const rightOfZoneX=1.15;
+      const swingTargets=[
+        new THREE.Vector3(rightOfZoneX,.88,18.43),
+        new THREE.Vector3(rightOfZoneX,1.34,18.43),
+        new THREE.Vector3(rightOfZoneX,1.72,18.43),
+        new THREE.Vector3(rightOfZoneX,2.08,18.12),
+        new THREE.Vector3(rightOfZoneX,2.32,18.12)
+      ];
+      let targetIndex=0,targetBlend=0;
+      if(swingProgress<.18){targetIndex=0;targetBlend=THREE.MathUtils.smoothstep(swingProgress,0,.18);}
+      else if(swingProgress<.48){targetIndex=1;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.18,.48);}
+      else if(swingProgress<.58){targetIndex=2;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.48,.58);}
+      else if(swingProgress<.78){targetIndex=3;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.58,.78);}
+      else{targetIndex=4;targetBlend=THREE.MathUtils.smoothstep(swingProgress,.78,1);}
+      const targetWorld=swingTargets[targetIndex].clone().lerp(swingTargets[Math.min(targetIndex+1,4)],targetBlend);
+      const targetLocal=batter.worldToLocal(targetWorld);
+      const batVector=targetLocal.sub(batHandPosition);
+      const batDistance=batVector.length();
+      const batDirection=batVector.normalize();
+      bat.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),batDirection);
+      bat.scale.y=batDistance/batLength;
+      bat.position.copy(batHandPosition).addScaledVector(batDirection,batDistance*.5);
     }else if(elapsed<1120){
       if(!batter.userData.swingRecoverStart){
         batter.userData.swingRecoverStart=now;
         batter.userData.swingFinishQuaternion=bat.quaternion.clone();
+        batter.userData.swingFinishScale=bat.scale.y;
         batter.userData.swingFinishPosition=batter.position.clone();
         batter.userData.swingFinishRotation=batter.rotation.clone();
         batter.userData.swingFinishArmRotations=batterArms.map(arm=>arm.rotation.clone());
@@ -1979,8 +1969,9 @@ function animate(now){
         );
       });
       bat.quaternion.copy(batter.userData.swingFinishQuaternion).slerp(bat.userData.baseQuaternion,recover);
+      bat.scale.y=THREE.MathUtils.lerp(batter.userData.swingFinishScale,1,recover);
       const barrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
-      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*.5);
+      bat.position.copy(batHandPosition).addScaledVector(barrelDirection,batLength*bat.scale.y*.5);
     }else{
       batter.userData.swingStart=0;
       batter.userData.swingRecoverStart=0;
