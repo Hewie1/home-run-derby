@@ -1590,22 +1590,6 @@ function keepPitcherSupportFootPlanted(plantedSide,footYaw){
 
 function animate(now){
   requestAnimationFrame(animate);
-  // After receiving a pitch, the catcher sends the ball back to the mound.
-  if(catcherReturnStart){
-    const returnProgress=THREE.MathUtils.clamp((now-catcherReturnStart)/1050,0,1);
-    const eased=THREE.MathUtils.smoothstep(returnProgress,0,1);
-    const arc=Math.sin(returnProgress*Math.PI)*2.0;
-    ball.position.lerpVectors(catcherReturnFrom,catcherReturnTo,eased);
-    ball.position.y+=arc;
-    ball.visible=true;
-    ball.scale.setScalar(.78);
-    if(returnProgress>=1){
-      catcherReturnStart=0;
-      ball.visible=false;
-      catcher.visible=false;
-    }
-  }
-
   const windDuration=1120;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
@@ -2078,6 +2062,22 @@ function animate(now){
     ball.rotation.y+=spin.y*spinSeconds;
     ball.rotation.z+=spin.z*spinSeconds*handedDirection;
   }
+  // After receiving a pitch, the catcher sends the ball back to the mound.
+  if(catcherReturnStart){
+    const returnProgress=THREE.MathUtils.clamp((now-catcherReturnStart)/1050,0,1);
+    const eased=THREE.MathUtils.smoothstep(returnProgress,0,1);
+    const arc=Math.sin(returnProgress*Math.PI)*2.0;
+    ball.position.lerpVectors(catcherReturnFrom,catcherReturnTo,eased);
+    ball.position.y+=arc;
+    ball.visible=true;
+    ball.scale.setScalar(.78);
+    if(returnProgress>=1){
+      catcherReturnStart=0;
+      ball.visible=false;
+      catcher.visible=false;
+    }
+  }
+
   renderer.render(scene,camera);
 }
 
