@@ -1859,24 +1859,27 @@ function animate(now){
       const extension=THREE.MathUtils.smoothstep(swingProgress,.62,.90);
       const followThrough=THREE.MathUtils.smoothstep(swingProgress,.78,1);
 
-      // Lift the lead leg during the load, stride toward the pitch, then
-      // land firmly before the hips and shoulders rotate through contact.
-      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.015,.20);
-      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.30,.50);
+      // Load compactly, stride the lead foot toward the pitcher, plant it,
+      // then pivot the back foot as the hips and shoulders rotate through.
+      const kickRise=THREE.MathUtils.smoothstep(swingProgress,.015,.19);
+      const kickFall=THREE.MathUtils.smoothstep(swingProgress,.27,.47);
       const leadLegKick=kickRise*(1-kickFall);
+      const strideDrive=THREE.MathUtils.smoothstep(swingProgress,.18,.48);
+      const frontPlant=THREE.MathUtils.smoothstep(swingProgress,.39,.56);
       batterLegs.forEach(leg=>{
         const lead=leg.userData.personLeg==='right';
         leg.position.copy(leg.userData.basePosition);
         leg.rotation.copy(leg.userData.baseRotation);
         if(lead){
-          leg.position.y+=leadLegKick*.62;
-          leg.position.z+=leadLegKick*.22+stride*.24;
-          leg.rotation.z+=leadLegKick*.48-plant*.12;
-          leg.rotation.x+=leadLegKick*.22;
+          // Local +X points toward the mound from this batter's stance.
+          leg.position.y+=leadLegKick*.56;
+          leg.position.x+=strideDrive*.46;
+          leg.rotation.z+=leadLegKick*.42-frontPlant*.08;
+          leg.rotation.x+=leadLegKick*.18;
         }else{
-          // Back knee turns inward as the back heel releases.
-          leg.rotation.x+=hipTurn*.10;
-          leg.rotation.y-=hipTurn*.16;
+          // Back knee turns inward as the heel releases into the pivot.
+          leg.rotation.x+=frontPlant*.08;
+          leg.rotation.y-=frontPlant*.28;
         }
       });
       batterFeet.forEach(foot=>{
@@ -1884,22 +1887,23 @@ function animate(now){
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
-          foot.position.y+=leadLegKick*.78;
-          foot.position.z+=leadLegKick*.30+stride*.34;
-          foot.rotation.z+=leadLegKick*.48;
-          foot.rotation.x-=plant*.08;
+          foot.position.y+=leadLegKick*.70;
+          foot.position.x+=strideDrive*.54;
+          // The front foot settles before the upper body fires.
+          foot.rotation.z+=leadLegKick*.42;
+          foot.rotation.x-=frontPlant*.10;
         }else{
-          // Pivot the back foot as the hips open, rather than sliding it.
-          foot.rotation.y-=hipTurn*.24;
-          foot.rotation.x+=hipTurn*.06;
+          // Pivot the back shoe on its toe instead of sliding the whole foot.
+          foot.rotation.y-=frontPlant*.42;
+          foot.rotation.x+=frontPlant*.08;
         }
       });
 
-      // The pelvis starts the turn; the chest and arms follow a fraction later.
-      batter.rotation.y=Math.PI/2-load*.10+hipTurn*.42+shoulderTurn*.12;
-      batter.rotation.z=-load*.035+hipTurn*.035-followThrough*.025;
-      batter.position.y=batter.userData.basePosition.y-load*.055+extension*.025;
-      batter.position.x=batter.userData.basePosition.x+stride*.16+hipTurn*.07;
+      // The front foot plants first; hips lead, then chest and arms follow.
+      batter.rotation.y=Math.PI/2-load*.08+frontPlant*.10+hipTurn*.48+shoulderTurn*.10;
+      batter.rotation.z=-load*.025+hipTurn*.045-followThrough*.035;
+      batter.position.y=batter.userData.basePosition.y-load*.045+extension*.025;
+      batter.position.x=batter.userData.basePosition.x+strideDrive*.20+hipTurn*.10;
 
       batterArms.forEach(arm=>{
         const base=arm.userData.baseRotation;
