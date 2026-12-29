@@ -1192,7 +1192,7 @@ function pitch(){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
   const pitchScheduleStart=performance.now();
-  pitchWindupStartTime=pitchScheduleStart+skenesGlovePrep;
+  pitchWindupStartTime=pitchScheduleStart+skenesGlovePrep+(skenesGlovePrep?0:windupDelay-windDuration);
   startTime=pitchWindupStartTime+windDuration;
   ball.visible=false;
   clearTimeout(pitchTimeout);
