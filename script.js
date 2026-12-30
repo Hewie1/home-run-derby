@@ -288,6 +288,10 @@ function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false){
 }
 
 const pitcher=person(0x1b5277,0x916149,true);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
+pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>{
+  arm.userData.basePosition=arm.position.clone();
+  arm.userData.baseRotation=arm.rotation.clone();
+});
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
 const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
