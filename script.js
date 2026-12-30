@@ -1245,7 +1245,7 @@ function pitch(){
   const skenesGloveLower=current==='skenes'?500:0;
   const skenesTurnToSet=current==='skenes'?520:0;
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=1600;
+  const windDuration=current==='skenes'?2200:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1670,7 +1670,7 @@ function animate(now){
   requestAnimationFrame(animate);
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
-  const windDuration=1600;
+  const windDuration=current==='skenes'?2200:1600;
   // Keep Skenes' preparation timing in animate() scope because the glove
   // animation below runs after the body-windup branch has completed.
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
@@ -1687,7 +1687,7 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=.40, holdEnd=.57;
+    const liftEnd=current==='skenes'?.48:.40, holdEnd=current==='skenes'?.68:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
@@ -1709,9 +1709,9 @@ function animate(now){
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       const isLifted=leg.userData.personLeg===liftedPitcherSide;
       // The thigh raises the knee; the bent calf folds back toward the body.
-      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
+      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-2.42:current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
       const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-1.55:current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
     });
     // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
     pitcher.updateMatrixWorld(true);
@@ -1797,7 +1797,7 @@ function animate(now){
       }else if(delivery>0){
         const windupProgress=THREE.MathUtils.smoothstep(delivery,0,1);
         const neutralZ=throwingSide==='right'?.35:-.35;
-        throwingArm.rotation.x=-1.95*windupProgress;
+        throwingArm.rotation.x=-(current==='skenes'?2.25:1.95)*windupProgress;
         throwingArm.rotation.z=THREE.MathUtils.lerp(neutralZ,.15,windupProgress);
       }
     }
