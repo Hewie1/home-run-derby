@@ -1836,6 +1836,10 @@ function animate(now){
         if(forearm){
           forearm.rotation.z=1.78*armLift;
           forearm.rotation.x=-.10*armLift;
+          // Sweep the glove inward across the face as the elbow folds.
+          // The forearm's current pose otherwise leaves it outside the head.
+          const glove=pitcher.getObjectByName('single-fielding-glove');
+          if(glove)glove.position.x=1.5*armLift;
         }
       }else if(!isReleased&&delivery>0){
         // All pitchers point the glove toward home plate during the slow leg
