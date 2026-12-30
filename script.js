@@ -498,7 +498,7 @@ function applyPitcherAppearance(){
   const body=pitcher.children.find(child=>child.geometry?.type==='CylinderGeometry'&&child.position.y===2.25);
   const hair=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y>3.7);
   const head=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
-  const jerseyColors={randy:0x0b5d73,skenes:0xf0c330,chapman:0x1a2b50,clemens:0x17365d};
+  const jerseyColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
   const hairColors={randy:0x33251d,skenes:0xc9a36a,chapman:0x241a16,clemens:0x8a3d24};
   const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
   if(body)body.material.color.setHex(jerseyColors[current]);
