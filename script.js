@@ -1693,7 +1693,7 @@ function animate(now){
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
-    pitcher.rotation.x=-.28*(1-drive);
+    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,.52,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
