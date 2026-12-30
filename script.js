@@ -279,13 +279,19 @@ function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false){
   [-.7,.7].forEach(x=>{
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
     sleeve.scale.set(.92,.88,.9);sleeve.position.set(x,2.82,0);g.add(sleeve);
-    const armGeometry=new THREE.CylinderGeometry(.16,.13,1.65,14);
-    // Put the arm's origin at the shoulder so it rotates from the joint,
-    // rather than swinging around its midpoint and visibly separating.
-    armGeometry.translate(0,-.47,0);
-    const arm=new THREE.Mesh(armGeometry,skinMat);
+    // Shoulder, upper arm, elbow and forearm are separate pivots so
+    // the glove can come to the face with a natural bent-arm motion.
+    const arm=new THREE.Group();
     arm.position.set(x,2.82,0);arm.rotation.z=x>0?-.35:.35;
-    arm.userData.personArm=x>0?'left':'right';g.add(arm);
+    arm.userData.personArm=x>0?'left':'right';
+    const upperArm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.14,.9,14),skinMat);
+    upperArm.position.y=-.45;arm.add(upperArm);
+    const forearm=new THREE.Group();
+    forearm.position.y=-.9;forearm.userData.forearmPivot=true;
+    const lowerArm=new THREE.Mesh(new THREE.CylinderGeometry(.14,.12,.9,14),skinMat);
+    lowerArm.position.y=-.45;forearm.add(lowerArm);
+    arm.userData.forearm=forearm;
+    arm.add(forearm);g.add(arm);
   });
   g.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
   return g;
@@ -476,7 +482,7 @@ function applyPitcherAppearance(){
   const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
   if(body)body.material.color.setHex(jerseyColors[current]);
   if(head)head.material.color.setHex(skinColors[current]);
-  pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.material.color.setHex(skinColors[current]));
+  pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.traverse(part=>{if(part.isMesh)part.material.color.setHex(skinColors[current]);}));
   if(hair){
     hair.material.color.setHex(hairColors[current]);
     hair.scale.set(1,1,1);
@@ -487,8 +493,10 @@ function applyPitcherAppearance(){
   const throwingSide=p.hand==='L'?'left':'right';
   const pitcherArmsForAppearance=pitcher.children.filter(child=>child.userData.personArm);
   pitcherArmsForAppearance.forEach(arm=>{
-    arm.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>{
-      arm.remove(child);
+    const appearanceParts=[];
+    arm.traverse(child=>{if(child.userData.pitcherAppearance)appearanceParts.push(child);});
+    appearanceParts.forEach(child=>{
+      child.parent?.remove(child);
       child.geometry?.dispose();
       if(Array.isArray(child.material))child.material.forEach(material=>material.dispose());
       else child.material?.dispose();
@@ -499,15 +507,15 @@ function applyPitcherAppearance(){
     const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0x24282d,.72));
     glove.name='single-fielding-glove';
     glove.scale.set(1.12,.82,.62);
-    glove.position.set(0,-1.82,.15);
+    glove.position.set(0,-.86,.15);
     glove.userData.basePosition=glove.position.clone();
     glove.userData.pitcherAppearance=true;
-    gloveArm.add(glove);
+    (gloveArm.userData.forearm??gloveArm).add(glove);
     const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(0x171b20,.78));
     cuff.name='fielding-glove-cuff';
-    cuff.position.set(0,-1.12,.10);
+    cuff.position.set(0,-.55,.10);
     cuff.userData.pitcherAppearance=true;
-    gloveArm.add(cuff);
+    (gloveArm.userData.forearm??gloveArm).add(cuff);
   }
 
   const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
@@ -1697,7 +1705,7 @@ function animate(now){
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
-    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,1.48,drive);
+    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,1.78,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
@@ -1758,7 +1766,7 @@ function animate(now){
     pitcher.position.z+=.9*forwardMomentum;
     const leanIn=THREE.MathUtils.smoothstep(followThroughTime,0,Math.min(.16,followThroughDuration*.35));
     const leanOut=1-THREE.MathUtils.smoothstep(followThroughTime,followThroughDuration*.45,followThroughDuration);
-    pitcher.rotation.x=.24*leanIn*leanOut;
+    pitcher.rotation.x=.42*leanIn*leanOut;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       if(leg.userData.basePosition)leg.position.copy(leg.userData.basePosition);
       leg.rotation.set(0,0,0);
@@ -1778,6 +1786,7 @@ function animate(now){
     // Rebuild the exact neutral pose every frame before applying the delivery.
     arm.position.copy(arm.userData.basePosition);
     arm.rotation.set(0,0,arm.userData.personArm==='right'?.35:-.35);
+    if(arm.userData.forearm)arm.userData.forearm.rotation.set(0,0,0);
     if(arm.userData.glove)arm.userData.glove.visible=false;
   });
   if(pitcherArms.length){
@@ -1813,21 +1822,19 @@ function animate(now){
         // Chest square to the plate: raise glove to face, hold, lower, then
         // turn side-on before the first frame of the actual windup.
         const armBaseRotation=gloveArm.userData.baseRotation;
-        // The arm now pivots at the shoulder. Keep its position fixed so
-        // the upper arm stays connected while the glove rises naturally.
-        const raisedZ=2.0;
-        if(skenesPrepElapsed<550){
-          const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,550);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,raisedZ,raiseProgress);
-        }else if(skenesPrepElapsed<900){
-          gloveArm.rotation.z=raisedZ;
-        }else if(skenesPrepElapsed<1400){
-          const lowerProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-900,0,500);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(raisedZ,baseZ,lowerProgress);
-        }else{
-          gloveArm.rotation.z=armBaseRotation?.z??baseZ;
-        }
+        const forearm=gloveArm.userData.forearm;
+        // Lift from the shoulder, then flex the elbow so the glove reaches
+        // the lower face instead of keeping the whole arm rigid and straight.
+        const raiseEnd=550,holdEnd=900,lowerEnd=1400;
+        const raise=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,raiseEnd);
+        const lower=THREE.MathUtils.smoothstep(skenesPrepElapsed-holdEnd,0,lowerEnd-holdEnd);
+        const armLift=raise*(1-lower);
+        gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.38,armLift);
         gloveArm.rotation.x=armBaseRotation?.x??0;
+        if(forearm){
+          forearm.rotation.z=1.78*armLift;
+          forearm.rotation.x=-.10*armLift;
+        }
       }else if(!isReleased&&delivery>0){
         // All pitchers point the glove toward home plate during the slow leg
         // drop, hold it briefly, then return it smoothly as the stride lands.
