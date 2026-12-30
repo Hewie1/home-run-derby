@@ -1688,7 +1688,7 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=current==='skenes'?.22:current==='chapman'?.32:.40, holdEnd=current==='skenes'?.38:current==='chapman'?.52:.57;
+    const liftEnd=current==='skenes'||current==='chapman'?.22:.40, holdEnd=current==='skenes'||current==='chapman'?.38:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
