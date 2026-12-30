@@ -1629,7 +1629,7 @@ function resize(){
 window.addEventListener('resize',resize);
 
 function getPitcherThrowingHandPosition(){
-  const throwingSide='right';
+  const throwingSide=pitchers[current].hand==='L'?'left':'right';
   const throwingArm=pitcher.children.find(child=>child.userData.personArm===throwingSide);
   if(!throwingArm)return new THREE.Vector3(pitchers[current].hand==='L'?-.55:.55,pitcher.position.y+1.25,pitcher.position.z);
   pitcher.updateMatrixWorld(true);
@@ -1759,7 +1759,7 @@ function animate(now){
       : 0;
     const releaseElapsed=isReleased?(now-startTime)/1000:0;
     const releasePhase=isReleased?THREE.MathUtils.clamp(releaseElapsed/.24,0,1):0;
-    const throwingSide='right';
+    const throwingSide=pitchers[current].hand==='L'?'left':'right';
     const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
     if(throwingArm){
       if(isReleased){
@@ -1788,8 +1788,11 @@ function animate(now){
           const basePosition=gloveArm.userData.basePosition;
           const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
           const mouthRotation=new THREE.Euler(.29,0,.70);
-          const mouthOffset=new THREE.Vector3(0,.92,0).applyEuler(mouthRotation);
-          const mouthArmPosition=new THREE.Vector3(0,3.65,.35).sub(mouthOffset);
+          // The visible glove is attached 1.35 units below the arm mesh origin.
+          // Position the glove itself at Skenes' mouth, not the arm/shoulder.
+          const gloveOffset=new THREE.Vector3(0,-1.35,.15).applyEuler(mouthRotation);
+          const mouthGlovePosition=new THREE.Vector3(0,3.48,.48);
+          const mouthArmPosition=mouthGlovePosition.sub(gloveOffset);
           const sideFacingYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
           if(prepElapsed<650){
             const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
