@@ -1707,7 +1707,7 @@ function animate(now){
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
-    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,1.78,drive);
+    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,1.92,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
@@ -1768,7 +1768,7 @@ function animate(now){
     pitcher.position.z+=.9*forwardMomentum;
     const leanIn=THREE.MathUtils.smoothstep(followThroughTime,0,Math.min(.16,followThroughDuration*.35));
     const leanOut=1-THREE.MathUtils.smoothstep(followThroughTime,followThroughDuration*.45,followThroughDuration);
-    pitcher.rotation.x=.42*leanIn*leanOut;
+    pitcher.rotation.x=.58*leanIn*leanOut;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       if(leg.userData.basePosition)leg.position.copy(leg.userData.basePosition);
       leg.rotation.set(0,0,0);
@@ -1836,10 +1836,17 @@ function animate(now){
         if(forearm){
           forearm.rotation.z=1.78*armLift;
           forearm.rotation.x=-.10*armLift;
-          // Sweep the glove inward across the face as the elbow folds.
-          // The forearm's current pose otherwise leaves it outside the head.
+          // Place the glove at the actual mouth position in pitcher-local
+          // space, converted into the moving forearm's local coordinates.
+          // This makes the glove cover the face instead of relying on an
+          // approximate sideways offset that can leave it beside the head.
           const glove=pitcher.getObjectByName('single-fielding-glove');
-          if(glove)glove.position.x=1.5*armLift;
+          if(glove){
+            pitcher.updateMatrixWorld(true);
+            const mouthWorld=pitcher.localToWorld(new THREE.Vector3(0,3.58,.40));
+            const mouthInForearm=forearm.worldToLocal(mouthWorld);
+            glove.position.copy(glove.userData.basePosition).lerp(mouthInForearm,armLift);
+          }
         }
       }else if(!isReleased&&delivery>0){
         // All pitchers point the glove toward home plate during the slow leg
