@@ -1688,7 +1688,7 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=current==='skenes'?.32:.40, holdEnd=current==='skenes'?.52:.57;
+    const liftEnd=current==='skenes'?.22:current==='chapman'?.32:.40, holdEnd=current==='skenes'?.38:current==='chapman'?.52:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
@@ -1710,9 +1710,9 @@ function animate(now){
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       const isLifted=leg.userData.personLeg===liftedPitcherSide;
       // The thigh raises the knee; the bent calf folds back toward the body.
-      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-1.72:current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
+      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-1.72:current==='chapman'?-1.92:-2.08,lift)*(1-drive):0;
       const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-0.92:current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-0.92:current==='chapman'?-1.12:-1.18,lift)*(1-drive):0;
     });
     // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
     pitcher.updateMatrixWorld(true);
@@ -1810,7 +1810,7 @@ function animate(now){
         // turn side-on before the first frame of the actual windup.
         const skenesGlove=gloveArm.children.find(child=>child.name==='single-fielding-glove');
         const gloveBase=skenesGlove?.userData.basePosition;
-        const mouthTarget=new THREE.Vector3(0,3.48,.36);
+        const mouthTarget=new THREE.Vector3(0,3.58,.62);
         if(skenesPrepElapsed<650){
           const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,650);
           gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.72,raiseProgress);
