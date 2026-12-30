@@ -1790,7 +1790,6 @@ function animate(now){
       throwingArm.rotation.z=THREE.MathUtils.lerp(throwingArm.userData.baseRotation.z,.15,cock);
     }
     if(gloveArm){
-      if(gloveArm.userData.glove)gloveArm.userData.glove.visible=true;
       const gloveSet=THREE.MathUtils.smoothstep(progress,.08,.52);
       gloveArm.rotation.x=.42*gloveSet;
       gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12,gloveSet);
@@ -1817,7 +1816,6 @@ function animate(now){
         :THREE.MathUtils.lerp(-.15,throwingArm.userData.baseRotation.z,recovery);
     }
     if(gloveArm){
-      if(gloveArm.userData.glove)gloveArm.userData.glove.visible=true;
       const tuck=1-THREE.MathUtils.smoothstep(releaseElapsed,.04,.34);
       gloveArm.rotation.x=.42*tuck;
       gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12,tuck);
