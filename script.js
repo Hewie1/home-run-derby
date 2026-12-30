@@ -507,6 +507,8 @@ function applyPitcherAppearance(){
     const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0x24282d,.72));
     glove.name='single-fielding-glove';
     glove.scale.set(1.12,.82,.62);
+    // Angle the glove slightly back across the face so its palm can cover the mouth.
+    glove.rotation.z=-.28;
     glove.position.set(0,-.86,.15);
     glove.userData.basePosition=glove.position.clone();
     glove.userData.pitcherAppearance=true;
