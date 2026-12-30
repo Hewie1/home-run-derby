@@ -675,26 +675,30 @@ function playImpactSample(buffer, duration=.9, volume=1.8){
 }
 
 function ensureAudio(){
-  if(!audioContext){
-    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass)return null;
-    audioContext=new AudioContextClass();
-    masterGain=audioContext.createGain();
-    masterGain.gain.value=soundMuted?0:1.15;
-    const impactLimiter=audioContext.createDynamicsCompressor();
-    impactLimiter.threshold.value=-14;
-    impactLimiter.knee.value=8;
-    impactLimiter.ratio.value=12;
-    impactLimiter.attack.value=.001;
-    impactLimiter.release.value=.16;
-    masterGain.connect(impactLimiter).connect(audioContext.destination);
-    startCrowdAmbience();
-    startOrgan();
-    loadImpactSamples();
-    loadUmpireCalls();
+  try{
+    if(!audioContext){
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return null;
+      audioContext=new AudioContextClass();
+      masterGain=audioContext.createGain();
+      masterGain.gain.value=soundMuted?0:1.15;
+      const impactLimiter=audioContext.createDynamicsCompressor();
+      impactLimiter.threshold.value=-14;
+      impactLimiter.knee.value=8;
+      impactLimiter.ratio.value=12;
+      impactLimiter.attack.value=.001;
+      impactLimiter.release.value=.16;
+      masterGain.connect(impactLimiter).connect(audioContext.destination);
+      startCrowdAmbience();
+      loadImpactSamples();
+      loadUmpireCalls();
+    }
+    if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+    return audioContext;
+  }catch(error){
+    console.warn('Audio unavailable; continuing without sound.',error);
+    return null;
   }
-  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
-  return audioContext;
 }
 
 function startCrowdAmbience(){
@@ -2301,17 +2305,26 @@ const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
 startButton.addEventListener('click',()=>{
   if(gameStarted)return;
-  ensureAudio();
-  applySelectedPitcher();
+  // Start the game independently of optional browser audio support.
   gameStarted=true;
   document.getElementById('game').classList.add('game-active');
+  startScreen.classList.add('hidden');
   if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
   startMusicStarted=false;
-  startOrgan();
-  startScreen.classList.add('hidden');
-  updateDuelScore();
+  try{
+    applySelectedPitcher();
+  }catch(error){
+    console.error('Unable to apply pitcher selection:',error);
+  }
+  try{
+    ensureAudio();
+    startOrgan();
+  }catch(error){
+    console.warn('Audio startup failed; game will continue silently.',error);
+  }
+  try{updateDuelScore();}catch(error){console.error('Score display update failed:',error);}
   message('PLAY BALL!');
-  speakCall('Play ball!',.82,.75);
+  try{speakCall('Play ball!',.82,.75);}catch(error){}
   scheduleNextPitch(2800);
 });
 
