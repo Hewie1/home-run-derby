@@ -1672,10 +1672,37 @@ function placePitcherFootAtCalfEnd(foot,calf){
 }
 
 function keepPitcherSupportFootPlanted(plantedSide,footYaw){
+  const leg=pitcher.children.find(child=>child.userData.personLeg===plantedSide);
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
-  if(!foot?.userData.plantedWorldPosition)return;
+  const calf=leg?.children.find(child=>child.userData.personCalf);
+  if(!leg||!foot||!calf?.userData.baseRotation||!foot.userData.plantedWorldPosition)return;
   pitcher.updateMatrixWorld(true);
-  foot.position.copy(pitcher.worldToLocal(foot.userData.plantedWorldPosition.clone()));
+  const footLocal=pitcher.worldToLocal(foot.userData.plantedWorldPosition.clone());
+  foot.position.copy(footLocal);
+  const ankleTarget=footLocal.clone().add(new THREE.Vector3(0,.10,-.08));
+  const hipPosition=leg.position.clone();
+  const reachVector=ankleTarget.sub(hipPosition);
+  const thighLength=.92,calfLength=.82;
+  const reach=THREE.MathUtils.clamp(reachVector.length(),Math.abs(thighLength-calfLength)+.01,thighLength+calfLength-.01);
+  const direction=reachVector.normalize();
+  const bendPlane=new THREE.Vector3(0,0,1);
+  bendPlane.addScaledVector(direction,-bendPlane.dot(direction));
+  if(bendPlane.lengthSq()<.0001){
+    bendPlane.set(1,0,0);
+    bendPlane.addScaledVector(direction,-bendPlane.dot(direction));
+  }
+  bendPlane.normalize();
+  const along=(thighLength*thighLength-calfLength*calfLength+reach*reach)/(2*reach);
+  const height=Math.sqrt(Math.max(.001,thighLength*thighLength-along*along));
+  const kneeOffset=direction.clone().multiplyScalar(along).addScaledVector(bendPlane,height);
+  const thighDirection=kneeOffset.normalize();
+  const calfDirection=direction.clone().multiplyScalar(reach).sub(kneeOffset).normalize();
+  const down=new THREE.Vector3(0,-1,0);
+  const thighQuaternion=new THREE.Quaternion().setFromUnitVectors(down,thighDirection);
+  const calfQuaternion=new THREE.Quaternion().setFromUnitVectors(down,calfDirection);
+  leg.quaternion.copy(thighQuaternion);
+  calf.quaternion.copy(thighQuaternion.clone().invert().multiply(calfQuaternion));
+  pitcher.updateMatrixWorld(true);
   const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
   const inverseRoot=rootWorldQ.clone().invert();
   const worldFootQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),footYaw);
