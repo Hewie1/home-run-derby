@@ -506,7 +506,11 @@ function applyPitcherAppearance(){
     hair.scale.set(1,1,1);
   }
 
-  // Give every pitcher a visible fielding glove on the non-throwing hand.
+  // Clear the previous pitcher's glove from either arm before assigning
+  // exactly one glove to the current non-throwing hand.
+  pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>{
+    arm.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>arm.remove(child));
+  });
   const throwingSide=p.hand==='L'?'left':'right';
   const gloveArm=pitcher.children.find(child=>child.userData.personArm&&child.userData.personArm!==throwingSide);
   if(gloveArm){
