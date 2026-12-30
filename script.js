@@ -493,8 +493,10 @@ function applyPitcherAppearance(){
   const throwingSide=p.hand==='L'?'left':'right';
   const pitcherArmsForAppearance=pitcher.children.filter(child=>child.userData.personArm);
   pitcherArmsForAppearance.forEach(arm=>{
-    arm.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>{
-      arm.remove(child);
+    const appearanceParts=[];
+    arm.traverse(child=>{if(child.userData.pitcherAppearance)appearanceParts.push(child);});
+    appearanceParts.forEach(child=>{
+      child.parent?.remove(child);
       child.geometry?.dispose();
       if(Array.isArray(child.material))child.material.forEach(material=>material.dispose());
       else child.material?.dispose();
