@@ -455,9 +455,9 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8))
 
 const pitchers={
   // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
-  randy:{name:'Randy Johnson',hand:'R',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
+  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
   skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87}},
-  chapman:{name:'Aroldis Chapman',hand:'R',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
+  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
   clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,SPLITTER:87}}
 };
 
@@ -1227,10 +1227,13 @@ function pitch(){
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   const windupDelay=570+Math.random()*180;
+  // Skenes first faces the plate for the glove-to-face routine, then turns
+  // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?650:0;
   const skenesGloveHold=current==='skenes'?350:0;
   const skenesGloveLower=current==='skenes'?500:0;
-  const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower;
+  const skenesTurnToSet=current==='skenes'?520:0;
+  const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
   const windDuration=1120;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
@@ -1659,6 +1662,17 @@ function animate(now){
   const windDuration=1120;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
+    // Before Skenes starts his windup, square his chest to home plate for
+    // the complete glove routine, then rotate him back to his side-on set.
+    if(current==='skenes'){
+      const prepStart=pitchWindupStartTime-2020;
+      const prepElapsed=now-prepStart;
+      const turnProgress=THREE.MathUtils.smoothstep(prepElapsed-1500,0,520);
+      pitcher.rotation.y=THREE.MathUtils.lerp(0,-Math.PI/2,turnProgress);
+      pitcher.rotation.x=0;
+      pitcher.rotation.z=0;
+      pitcher.position.copy(pitcherWindup.basePosition);
+    }
     // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
     const windupDirection=pitchers[current].hand==='L'?1:-1;
     // Lefties lift the leg opposite their left throwing arm; righties lift the leg opposite their right throwing arm.
@@ -1775,17 +1789,21 @@ function animate(now){
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
       if(current==='skenes'&&now<pitchWindupStartTime){
-        const prepStart=pitchWindupStartTime-650-350-500;
+        const prepStart=pitchWindupStartTime-2020;
         const prepElapsed=now-prepStart;
         const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
+        // The chest remains square to the plate while the glove rises to the
+        // face, holds briefly, and lowers. The body turns side-on afterward.
         if(prepElapsed<650){
           const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
           gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,2.42,raiseProgress);
         }else if(prepElapsed<1000){
           gloveArm.rotation.z=2.42;
-        }else{
+        }else if(prepElapsed<1500){
           const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
           gloveArm.rotation.z=THREE.MathUtils.lerp(2.42,baseZ,lowerProgress);
+        }else{
+          gloveArm.rotation.z=baseZ;
         }
         gloveArm.rotation.x=0;
       }else{
