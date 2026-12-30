@@ -279,8 +279,12 @@ function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false){
   [-.7,.7].forEach(x=>{
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
     sleeve.scale.set(.92,.88,.9);sleeve.position.set(x,2.82,0);g.add(sleeve);
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,1.65,14),skinMat);
-    arm.position.set(x,2.35,0);arm.rotation.z=x>0?-.35:.35;
+    const armGeometry=new THREE.CylinderGeometry(.16,.13,1.65,14);
+    // Put the arm's origin at the shoulder so it rotates from the joint,
+    // rather than swinging around its midpoint and visibly separating.
+    armGeometry.translate(0,-.47,0);
+    const arm=new THREE.Mesh(armGeometry,skinMat);
+    arm.position.set(x,2.82,0);arm.rotation.z=x>0?-.35:.35;
     arm.userData.personArm=x>0?'left':'right';g.add(arm);
   });
   g.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
@@ -495,7 +499,7 @@ function applyPitcherAppearance(){
     const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0x24282d,.72));
     glove.name='single-fielding-glove';
     glove.scale.set(1.12,.82,.62);
-    glove.position.set(0,-1.35,.15);
+    glove.position.set(0,-1.82,.15);
     glove.userData.basePosition=glove.position.clone();
     glove.userData.pitcherAppearance=true;
     gloveArm.add(glove);
@@ -1241,7 +1245,7 @@ function pitch(){
   const windupDelay=570+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
-  const skenesGlovePrep=current==='skenes'?650:0;
+  const skenesGlovePrep=current==='skenes'?550:0;
   const skenesGloveHold=current==='skenes'?350:0;
   const skenesGloveLower=current==='skenes'?500:0;
   const skenesTurnToSet=current==='skenes'?520:0;
@@ -1675,7 +1679,7 @@ function animate(now){
   // Keep Skenes' preparation timing in animate() scope because the glove
   // animation below runs after the body-windup branch has completed.
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
-  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-2020):0;
+  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-1920):0;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Before Skenes starts his windup, square his chest to home plate for
@@ -1808,34 +1812,20 @@ function animate(now){
       if(current==='skenes'&&skenesPrepActive){
         // Chest square to the plate: raise glove to face, hold, lower, then
         // turn side-on before the first frame of the actual windup.
-        const skenesGlove=gloveArm.children.find(child=>child.name==='single-fielding-glove');
-        const armBase=gloveArm.userData.basePosition;
         const armBaseRotation=gloveArm.userData.baseRotation;
-        const mouthTarget=new THREE.Vector3(0,3.58,.62);
-        const getArmPositionAtMouth=()=>{
-          if(!skenesGlove||!armBase)return armBase;
-          // Solve the arm's parent-space position from the glove's world
-          // position. The glove remains a child of the arm throughout.
-          gloveArm.position.copy(armBase);
-          pitcher.updateMatrixWorld(true);
-          const gloveInPitcherSpace=pitcher.worldToLocal(skenesGlove.getWorldPosition(new THREE.Vector3()));
-          return armBase.clone().add(mouthTarget.clone().sub(gloveInPitcherSpace));
-        };
-        const armAtMouth=getArmPositionAtMouth();
-        if(skenesPrepElapsed<650){
-          const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,650);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.72,raiseProgress);
-          gloveArm.position.lerpVectors(armBase,armAtMouth,raiseProgress);
-        }else if(skenesPrepElapsed<1000){
-          gloveArm.rotation.z=1.72;
-          gloveArm.position.copy(armAtMouth);
-        }else if(skenesPrepElapsed<1500){
-          const lowerProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-1000,0,500);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(1.72,baseZ,lowerProgress);
-          gloveArm.position.lerpVectors(armAtMouth,armBase,lowerProgress);
+        // The arm now pivots at the shoulder. Keep its position fixed so
+        // the upper arm stays connected while the glove rises naturally.
+        const raisedZ=2.0;
+        if(skenesPrepElapsed<550){
+          const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,550);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,raisedZ,raiseProgress);
+        }else if(skenesPrepElapsed<900){
+          gloveArm.rotation.z=raisedZ;
+        }else if(skenesPrepElapsed<1400){
+          const lowerProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-900,0,500);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(raisedZ,baseZ,lowerProgress);
         }else{
           gloveArm.rotation.z=armBaseRotation?.z??baseZ;
-          if(armBase)gloveArm.position.copy(armBase);
         }
         gloveArm.rotation.x=armBaseRotation?.x??0;
       }else if(!isReleased&&delivery>0){
