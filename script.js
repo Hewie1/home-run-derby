@@ -277,7 +277,7 @@ function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false,articulated
     shoe.position.set(x,.12,.17);shoe.userData.personFoot=side;g.add(shoe);
   });
   [-.7,.7].forEach(x=>{
-    const side=x>0?'left':'right';
+    const side=articulatedArms?(x>0?'right':'left'):(x>0?'left':'right');
     const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),jerseyMat);
     sleeve.scale.set(.92,.88,.9);sleeve.position.set(x,2.82,0);g.add(sleeve);
     if(articulatedArms){
