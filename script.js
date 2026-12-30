@@ -1747,7 +1747,6 @@ function animate(now){
       gloveArm.position.lerpVectors(mouthArmPosition,gloveArm.userData.basePosition,progress);
       gloveArm.rotation.copy(mouthRotation).slerp(gloveArm.userData.baseRotation,progress);
     }
-    if(gloveArm.userData.glove)gloveArm.userData.glove.visible=true;
   }else if(inWindup){
     const progress=THREE.MathUtils.clamp((now-windupStart)/windDuration,0,1);
     const lift=THREE.MathUtils.smoothstep(progress,.015,.39);
