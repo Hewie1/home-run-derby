@@ -1227,7 +1227,7 @@ function pitch(){
   const skenesGloveHold=current==='skenes'?350:0;
   const skenesGloveLower=current==='skenes'?500:0;
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower;
-  const windDuration=1120;
+  const windDuration=current==='randy'?720:1120;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1652,104 +1652,150 @@ function animate(now){
   requestAnimationFrame(animate);
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
-  const windDuration=1120;
-  if(active&&now<startTime){
-    const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
-    // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
-    const windupDirection=pitchers[current].hand==='L'?1:-1;
-    // Lefties lift the leg opposite their left throwing arm; righties lift the leg opposite their right throwing arm.
-    // Raise the knee toward the chest, hold it, then stride down and forward.
-    const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
-    const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=.40, holdEnd=.57;
-    const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
-    const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
-    const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
-    const footYaw=sideFootYaw*(1-drive);
-    pitcher.rotation.x=-.28*(1-drive);
-    // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
-    pitcher.rotation.y=sideFootYaw*(1-drive);
-    pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
-    pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
-    // Carry the pitcher's center of mass toward the plate as the stride foot drives down.
-    pitcher.position.z=pitcherWindup.basePosition.z+.9*drive;
-    pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
-      const isLifted=leg.userData.personLeg===liftedPitcherSide;
-      // The thigh raises the knee; the bent calf folds back toward the body.
-      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
-      const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
-    });
-    // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
-    pitcher.updateMatrixWorld(true);
-    const liftedLeg=pitcher.children.find(child=>child.userData.personLeg===liftedPitcherSide);
-    const liftedCalf=liftedLeg?.children.find(child=>child.userData.personCalf);
-    const liftedFoot=pitcher.children.find(child=>child.userData.personFoot===liftedPitcherSide);
-    if(liftedCalf&&liftedFoot){
-      const footWorld=liftedCalf.localToWorld(new THREE.Vector3(0,-.84,.17));
-      pitcher.worldToLocal(footWorld);
-      liftedFoot.position.copy(footWorld);
-      const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
-      const calfWorldQ=liftedCalf.getWorldQuaternion(new THREE.Quaternion());
-      liftedFoot.quaternion.copy(rootWorldQ.invert().multiply(calfWorldQ));
+  const windDuration=current==='randy'?720:1120;
+  if(current==='randy'){
+    if(active&&now<startTime){
+      const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
+      if(windProgress<.48){
+        pitcher.rotation.x=-.95;
+        pitcher.rotation.y=0;
+        pitcher.rotation.z=-.58*THREE.MathUtils.smoothstep(windProgress,0,.48);
+        pitcher.position.y=pitcherWindup.basePosition.y+.95*THREE.MathUtils.smoothstep(windProgress,0,.48);
+        const lift=THREE.MathUtils.smoothstep(windProgress,0,.48);
+        pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+          const isLifted=leg.userData.personLeg==='left';
+          leg.rotation.x=isLifted?1.57*lift:.12*lift;
+          const calf=leg.children.find(child=>child.userData.personCalf);
+          if(calf)calf.rotation.x=isLifted?-1.57*lift:0;
+        });
+      }else{
+        const drive=THREE.MathUtils.smoothstep(windProgress,.48,1);
+        pitcher.rotation.x=-.95*(1-drive);
+        pitcher.rotation.y=0;
+        pitcher.rotation.z=-.58*(1-drive)+.18*drive;
+        pitcher.position.y=pitcherWindup.basePosition.y+.95*(1-drive);
+        pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+          const isLifted=leg.userData.personLeg==='left';
+          leg.rotation.x=isLifted?THREE.MathUtils.lerp(1.57,0,drive):0;
+          const calf=leg.children.find(child=>child.userData.personCalf);
+          if(calf)calf.rotation.x=isLifted?THREE.MathUtils.lerp(-1.57,0,drive):0;
+        });
+      }
+    }else{
+      pitcher.rotation.set(0,0,0);
+      pitcher.position.copy(pitcherWindup.basePosition);
+      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+        leg.rotation.set(0,0,0);
+        leg.children.forEach(child=>child.rotation.set(0,0,0));
+      });
+      pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
+        if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
+        foot.rotation.set(0,0,0);
+      });
     }
-    // Both toes begin turned to the side, then rotate toward home plate.
-    const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
-    const inverseRootQ=rootWorldQ.clone().invert();
-    const deliveryFootQ=inverseRootQ.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),footYaw));
-    pitcher.children.filter(child=>child.userData.personFoot&&child.userData.personFoot!==plantedPitcherSide).forEach(foot=>{
-      foot.quaternion.copy(deliveryFootQ);
-    });
-    keepPitcherSupportFootPlanted(plantedPitcherSide,footYaw);
   }else{
-    pitcher.rotation.z=0;
-    pitcher.rotation.x=0;
-    const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
-    // Once the pitch is released, hold the pitcher facing home plate.
-    // Between pitches, return to the mirrored side-on starting stance.
-    const isPitchReleased=active&&now>=startTime;
-    if(isPitchReleased)pitcherFacingPlate=true;
-    pitcher.rotation.y=(isPitchReleased||pitcherFacingPlate)?0:sideFootYaw;
-    // Finish the stride and body recovery before the pitch timer ends, so
-    // deactivating the pitch cannot snap the pitcher back to the mound.
-    const followThroughTime=isPitchReleased?(now-startTime)/1000:0;
-    const followThroughDuration=Math.max(.01,duration*1.13/1000);
-    const forwardMomentum=isPitchReleased?1-THREE.MathUtils.smoothstep(followThroughTime,0,followThroughDuration):0;
-    pitcher.position.copy(pitcherWindup.basePosition);
-    pitcher.position.y-=.12*forwardMomentum;
-    pitcher.position.z+=.9*forwardMomentum;
-    const leanIn=THREE.MathUtils.smoothstep(followThroughTime,0,Math.min(.16,followThroughDuration*.35));
-    const leanOut=1-THREE.MathUtils.smoothstep(followThroughTime,followThroughDuration*.45,followThroughDuration);
-    pitcher.rotation.x=.24*leanIn*leanOut;
-    pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
-      if(leg.userData.basePosition)leg.position.copy(leg.userData.basePosition);
-      leg.rotation.set(0,0,0);
-      leg.children.forEach(child=>child.rotation.set(0,0,0));
-    });
-    pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
-      if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
-      foot.rotation.set(0,isPitchReleased?0:sideFootYaw,0);
-    });
-    // Release the support-foot world anchor once the ball leaves the hand.
-    // Keeping it pinned while the pitcher's body drives forward can pull the
-    // leg away from the pelvis and make a detached, third-leg shape.
+    if(active&&now<startTime){
+      const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
+      // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
+      const windupDirection=pitchers[current].hand==='L'?1:-1;
+      // Lefties lift the leg opposite their left throwing arm; righties lift the leg opposite their right throwing arm.
+      // Raise the knee toward the chest, hold it, then stride down and forward.
+      const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
+      const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
+      const liftEnd=.40, holdEnd=.57;
+      const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
+      const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
+      const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
+      const footYaw=sideFootYaw*(1-drive);
+      pitcher.rotation.x=-.28*(1-drive);
+      // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
+      pitcher.rotation.y=sideFootYaw*(1-drive);
+      pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
+      pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
+      // Carry the pitcher's center of mass toward the plate as the stride foot drives down.
+      pitcher.position.z=pitcherWindup.basePosition.z+.9*drive;
+      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+        const isLifted=leg.userData.personLeg===liftedPitcherSide;
+        // The thigh raises the knee; the bent calf folds back toward the body.
+        leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
+        const calfPivot=leg.children.find(child=>child.userData.personCalf);
+        if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
+      });
+      // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
+      pitcher.updateMatrixWorld(true);
+      const liftedLeg=pitcher.children.find(child=>child.userData.personLeg===liftedPitcherSide);
+      const liftedCalf=liftedLeg?.children.find(child=>child.userData.personCalf);
+      const liftedFoot=pitcher.children.find(child=>child.userData.personFoot===liftedPitcherSide);
+      if(liftedCalf&&liftedFoot){
+        const footWorld=liftedCalf.localToWorld(new THREE.Vector3(0,-.84,.17));
+        pitcher.worldToLocal(footWorld);
+        liftedFoot.position.copy(footWorld);
+        const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
+        const calfWorldQ=liftedCalf.getWorldQuaternion(new THREE.Quaternion());
+        liftedFoot.quaternion.copy(rootWorldQ.invert().multiply(calfWorldQ));
+      }
+      // Both toes begin turned to the side, then rotate toward home plate.
+      const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
+      const inverseRootQ=rootWorldQ.clone().invert();
+      const deliveryFootQ=inverseRootQ.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),footYaw));
+      pitcher.children.filter(child=>child.userData.personFoot&&child.userData.personFoot!==plantedPitcherSide).forEach(foot=>{
+        foot.quaternion.copy(deliveryFootQ);
+      });
+      keepPitcherSupportFootPlanted(plantedPitcherSide,footYaw);
+    }else{
+      pitcher.rotation.z=0;
+      pitcher.rotation.x=0;
+      const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
+      // Once the pitch is released, hold the pitcher facing home plate.
+      // Between pitches, return to the mirrored side-on starting stance.
+      const isPitchReleased=active&&now>=startTime;
+      if(isPitchReleased)pitcherFacingPlate=true;
+      pitcher.rotation.y=(isPitchReleased||pitcherFacingPlate)?0:sideFootYaw;
+      // Finish the stride and body recovery before the pitch timer ends, so
+      // deactivating the pitch cannot snap the pitcher back to the mound.
+      const followThroughTime=isPitchReleased?(now-startTime)/1000:0;
+      const followThroughDuration=Math.max(.01,duration*1.13/1000);
+      const forwardMomentum=isPitchReleased?1-THREE.MathUtils.smoothstep(followThroughTime,0,followThroughDuration):0;
+      pitcher.position.copy(pitcherWindup.basePosition);
+      pitcher.position.y-=.12*forwardMomentum;
+      pitcher.position.z+=.9*forwardMomentum;
+      const leanIn=THREE.MathUtils.smoothstep(followThroughTime,0,Math.min(.16,followThroughDuration*.35));
+      const leanOut=1-THREE.MathUtils.smoothstep(followThroughTime,followThroughDuration*.45,followThroughDuration);
+      pitcher.rotation.x=.24*leanIn*leanOut;
+      pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
+        if(leg.userData.basePosition)leg.position.copy(leg.userData.basePosition);
+        leg.rotation.set(0,0,0);
+        leg.children.forEach(child=>child.rotation.set(0,0,0));
+      });
+      pitcher.children.filter(child=>child.userData.personFoot).forEach(foot=>{
+        if(foot.userData.basePosition)foot.position.copy(foot.userData.basePosition);
+        foot.rotation.set(0,isPitchReleased?0:sideFootYaw,0);
+      });
+      // Release the support-foot world anchor once the ball leaves the hand.
+      // Keeping it pinned while the pitcher's body drives forward can pull the
+      // leg away from the pelvis and make a detached, third-leg shape.
+    }
   }
 
   const pitcherArms=pitcher.children.filter(child=>child.userData.personArm);
   pitcherArms.forEach(arm=>{
-    // Rebuild the exact neutral pose every frame before applying the delivery.
+    // Randy retains the original mirrored arm rest pose; other pitchers use the current rig pose.
     arm.position.copy(arm.userData.basePosition);
-    arm.rotation.set(0,0,arm.userData.personArm==='right'?.35:-.35);
+    arm.rotation.set(0,0,current==='randy'?(arm.userData.personArm==='right'?-.35:.35):(arm.userData.personArm==='right'?.35:-.35));
     if(arm.userData.glove)arm.userData.glove.visible=false;
   });
   if(pitcherArms.length){
     const isReleased=active&&now>=startTime;
-    const delivery=active&&now>=startTime-windDuration&&now<startTime
-      ? THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1)
-      : 0;
+    const delivery=current==='randy'
+      ? (active&&now>=startTime-windDuration&&now<startTime+duration*.18
+          ? THREE.MathUtils.clamp((now-(startTime-windDuration))/(windDuration+duration*.18),0,1)
+          : 0)
+      : (active&&now>=startTime-windDuration&&now<startTime
+          ? THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1)
+          : 0);
     const releaseElapsed=isReleased?(now-startTime)/1000:0;
     const releasePhase=isReleased?THREE.MathUtils.clamp(releaseElapsed/.24,0,1):0;
-    const throwingSide='right';
+    const throwingSide=pitchers[current].hand==='L'?'left':'right';
     const throwingArm=pitcherArms.find(arm=>arm.userData.personArm===throwingSide);
     if(throwingArm){
       if(isReleased){
@@ -1770,7 +1816,9 @@ function animate(now){
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
-      if(current==='skenes'&&now<pitchWindupStartTime){
+      if(current==='randy'){
+        gloveArm.rotation.x=releasePhase>0?.35:-.18;
+      }else if(current==='skenes'&&now<pitchWindupStartTime){
         const prepStart=pitchWindupStartTime-650-350-500;
         const prepElapsed=now-prepStart;
         const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
