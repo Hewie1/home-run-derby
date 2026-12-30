@@ -1650,6 +1650,7 @@ function keepPitcherSupportFootPlanted(plantedSide,footYaw){
 let previousAnimationFrame=0;
 function animate(now){
   requestAnimationFrame(animate);
+  try{
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
   const windDuration=current==='randy'?720:1120;
@@ -2267,6 +2268,11 @@ function animate(now){
   }
 
   renderer.render(scene,camera);
+  }catch(error){
+    // Keep the stadium visible even if an individual animation update fails.
+    console.error('Diamond Live animation frame error:',error);
+    try{renderer.render(scene,camera);}catch(renderError){console.error('Diamond Live render error:',renderError);}
+  }
 }
 
 requestAnimationFrame(animate);
