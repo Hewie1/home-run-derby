@@ -1843,9 +1843,12 @@ function animate(now){
           const glove=pitcher.getObjectByName('single-fielding-glove');
           if(glove){
             pitcher.updateMatrixWorld(true);
-            const mouthWorld=pitcher.localToWorld(new THREE.Vector3(0,3.58,.40));
+            const mouthWorld=pitcher.localToWorld(new THREE.Vector3(0,3.48,.43));
             const mouthInForearm=forearm.worldToLocal(mouthWorld);
-            glove.position.copy(glove.userData.basePosition).lerp(mouthInForearm,armLift);
+            // Once the glove is raised, pin its center directly to the mouth.
+            // Do not blend toward an approximate arm-relative location.
+            if(armLift>.55)glove.position.copy(mouthInForearm);
+            else glove.position.copy(glove.userData.basePosition).lerp(mouthInForearm,armLift/.55);
           }
         }
       }else if(!isReleased&&delivery>0){
