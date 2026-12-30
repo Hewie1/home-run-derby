@@ -463,7 +463,7 @@ const pitchers={
   // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
   randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
   skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87}},
-  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
+  chapman:{name:'Aroldis Chapman',hand:'R',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
   clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,SPLITTER:87}}
 };
 
