@@ -110,3 +110,7 @@
 /* Keep the in-game scoreboard out of the pitcher-selection start menu. */
 #game:not(.game-active) .top-hud,
 #game:not(.game-active) .duel-hud{display:none!important}
+
+/* Keep the pitcher cards explicitly interactive above the lobby backdrop. */
+#pitcherChoices{position:relative;z-index:2;pointer-events:auto}
+#pitcherChoices button{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation}
