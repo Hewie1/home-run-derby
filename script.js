@@ -1718,6 +1718,8 @@ function animate(now){
   const pitcherData=pitchers[current];
   const throwingSide=getPitcherThrowingSide();
   const gloveSide=throwingSide==='left'?'right':'left';
+  const throwingArmTurn=throwingSide==='right'?1:-1;
+  const gloveArmTurn=gloveSide==='right'?1:-1;
   const liftedSide=throwingSide==='left'?'right':'left';
   const plantedSide=liftedSide==='left'?'right':'left';
   const sideFacingYaw=pitcherData.hand==='L'?Math.PI/2:-Math.PI/2;
@@ -1755,7 +1757,7 @@ function animate(now){
 
   if(isSkenesPrep&&gloveArm){
     const raiseEnd=650,holdEnd=1000,prepEnd=1500;
-    const mouthRotation=new THREE.Euler(.29,0,.70);
+    const mouthRotation=new THREE.Euler(.29,0,.70*gloveArmTurn);
     const baseGloveQuaternion=new THREE.Quaternion().setFromEuler(gloveArm.userData.baseRotation);
     const mouthGloveQuaternion=new THREE.Quaternion().setFromEuler(mouthRotation);
     const mouthTarget=new THREE.Vector3(0,3.65,.35);
@@ -1815,12 +1817,12 @@ function animate(now){
     if(throwingArm){
       const cock=THREE.MathUtils.smoothstep(progress,.12,.72);
       throwingArm.rotation.x=1.75*cock;
-      throwingArm.rotation.z=THREE.MathUtils.lerp(throwingArm.userData.baseRotation.z,.15,cock);
+      throwingArm.rotation.z=THREE.MathUtils.lerp(throwingArm.userData.baseRotation.z,.15*throwingArmTurn,cock);
     }
     if(gloveArm){
       const gloveSet=THREE.MathUtils.smoothstep(progress,.08,.52);
       gloveArm.rotation.x=-.48*gloveSet;
-      gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12,gloveSet);
+      gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12*gloveArmTurn,gloveSet);
     }
   }else if(isReleased){
     const followDuration=Math.max(.01,duration*1.13/1000);
@@ -1840,13 +1842,13 @@ function animate(now){
         ?THREE.MathUtils.lerp(1.75,-1.05,releasePhase)
         :THREE.MathUtils.lerp(-1.05,throwingArm.userData.baseRotation.x,recovery);
       throwingArm.rotation.z=releaseElapsed<.24
-        ?THREE.MathUtils.lerp(.15,-.18,releasePhase)
-        :THREE.MathUtils.lerp(-.18,throwingArm.userData.baseRotation.z,recovery);
+        ?THREE.MathUtils.lerp(.15*throwingArmTurn,-.18*throwingArmTurn,releasePhase)
+        :THREE.MathUtils.lerp(-.18*throwingArmTurn,throwingArm.userData.baseRotation.z,recovery);
     }
     if(gloveArm){
       const tuck=1-THREE.MathUtils.smoothstep(releaseElapsed,.04,.34);
       gloveArm.rotation.x=-.48*tuck;
-      gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12,tuck);
+      gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12*gloveArmTurn,tuck);
     }
   }else{
     pitcher.rotation.y=pitcherFacingPlate?0:sideFacingYaw;
