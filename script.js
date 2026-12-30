@@ -2334,12 +2334,19 @@ function applySelectedPitcher(){
   applyPitcherAppearance();
 }
 
-document.querySelectorAll('#pitcherChoices button').forEach(button=>{
-  button.addEventListener('click',()=>{
-    document.querySelectorAll('#pitcherChoices button').forEach(choice=>choice.classList.remove('selected'));
-    button.classList.add('selected');
-    current=button.dataset.pitcher;
+const pitcherChoices=document.getElementById('pitcherChoices');
+pitcherChoices.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-pitcher]');
+  if(!button || !pitchers[button.dataset.pitcher] || gameStarted)return;
+  current=button.dataset.pitcher;
+  pitcherChoices.querySelectorAll('button[data-pitcher]').forEach(choice=>{
+    const selected=choice===button;
+    choice.classList.toggle('selected',selected);
+    choice.setAttribute('aria-pressed',String(selected));
   });
+  // Update the lobby preview and pitcher details immediately, not only
+  // after START GAME is pressed.
+  applySelectedPitcher();
 });
 
 const startButton=document.getElementById('startButton');
