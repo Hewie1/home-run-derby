@@ -1797,7 +1797,7 @@ function animate(now){
     pitcher.rotation.x=-.20*drive;
     pitcher.rotation.z=(pitcherData.hand==='L'?1:-1)*(.12*kneeLift-.08*drive);
     pitcher.position.y+=.10*kneeLift-.10*drive;
-    pitcher.position.z+=.82*drive;
+    pitcher.position.z+=.66*drive;
 
     pitcherLegs.forEach(leg=>{
       const calf=leg.children.find(child=>child.userData.personCalf);
@@ -1842,7 +1842,7 @@ function animate(now){
     pitcher.rotation.y=0;
     pitcher.rotation.x=.24*bodyDip;
     pitcher.position.y-=.10*bodyDip;
-    pitcher.position.z+=.82*driveHold;
+    pitcher.position.z+=.66*driveHold;
 
     // Keep the stride leg extended through release, then retract it as the
     // torso recovers. The support-leg IK releases smoothly back to neutral.
