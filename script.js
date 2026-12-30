@@ -509,15 +509,30 @@ function applyPitcherAppearance(){
     glove.scale.set(1.12,.82,.62);
     // Angle the glove slightly back across the face so its palm can cover the mouth.
     glove.rotation.z=-.28;
-    glove.position.set(0,-.86,.15);
-    glove.userData.basePosition=glove.position.clone();
-    glove.userData.pitcherAppearance=true;
-    (gloveArm.userData.forearm??gloveArm).add(glove);
-    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(0x171b20,.78));
-    cuff.name='fielding-glove-cuff';
-    cuff.position.set(0,-.55,.10);
-    cuff.userData.pitcherAppearance=true;
-    (gloveArm.userData.forearm??gloveArm).add(cuff);
+    // Parent the glove to the actual lower-arm mesh, not merely the
+    // forearm pivot. This makes the wrist-to-glove connection explicit:
+    // shoulder -> upper arm -> forearm pivot -> lower arm -> glove.
+    const lowerArm=gloveArm.userData.forearm?.children.find(child=>child.isMesh);
+    if(lowerArm){
+      glove.position.set(0,-.41,.15);
+      glove.userData.basePosition=glove.position.clone();
+      glove.userData.pitcherAppearance=true;
+      lowerArm.add(glove);
+      const wrist=new THREE.Mesh(
+        new THREE.SphereGeometry(.145,14,12),
+        skinMat
+      );
+      wrist.name='fielding-glove-wrist-connection';
+      wrist.scale.set(.9,1.35,.9);
+      wrist.position.set(0,-.27,.10);
+      wrist.userData.pitcherAppearance=true;
+      lowerArm.add(wrist);
+      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(0x171b20,.78));
+      cuff.name='fielding-glove-cuff';
+      cuff.position.set(0,-.16,.10);
+      cuff.userData.pitcherAppearance=true;
+      lowerArm.add(cuff);
+    }
   }
 
   const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
