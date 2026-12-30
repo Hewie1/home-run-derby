@@ -288,16 +288,6 @@ function person(uniform=0xdddeda,skin=0x916149,articulatedLegs=false){
 }
 
 const pitcher=person(0x1b5277,0x916149,true);pitcher.position.set(0,1.18,-13.2);pitcher.scale.setScalar(.72);scene.add(pitcher);
-pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>{
-  arm.userData.basePosition=arm.position.clone();
-  arm.userData.baseRotation=arm.rotation.clone();
-  const glove=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),mat(0x3b2418,.72));
-  glove.scale.set(.9,.62,1.12);
-  glove.position.set(0,.92,0);
-  glove.visible=false;
-  arm.add(glove);
-  arm.userData.glove=glove;
-});
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
 const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
@@ -461,7 +451,7 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8))
 
 const pitchers={
   // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
-  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
+  randy:{name:'Randy Johnson',hand:'R',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
   skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87}},
   chapman:{name:'Aroldis Chapman',hand:'R',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
   clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,SPLITTER:87}}
@@ -1780,46 +1770,20 @@ function animate(now){
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
-      if(current==='skenes'){
-        if(gloveArm.userData.glove)gloveArm.userData.glove.visible=true;
-        if(now<pitchWindupStartTime){
-          const prepStart=pitchWindupStartTime-650-350-500;
-          const prepElapsed=now-prepStart;
-          const basePosition=gloveArm.userData.basePosition;
-          const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
-          const mouthRotation=new THREE.Euler(.29,0,.70);
-          // The visible glove is attached 1.35 units below the arm mesh origin.
-          // Position the glove itself at Skenes' mouth, not the arm/shoulder.
-          const gloveOffset=new THREE.Vector3(0,-1.35,.15).applyEuler(mouthRotation);
-          const mouthGlovePosition=new THREE.Vector3(0,3.48,.48);
-          const mouthArmPosition=mouthGlovePosition.sub(gloveOffset);
-          const sideFacingYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
-          if(prepElapsed<650){
-            const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
-            // Turn Skenes' chest toward home plate as the glove rises to his mouth.
-            pitcher.rotation.y=THREE.MathUtils.lerp(sideFacingYaw,0,raiseProgress);
-            gloveArm.position.lerpVectors(basePosition,mouthArmPosition,raiseProgress);
-            gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,.70,raiseProgress);
-            gloveArm.rotation.x=.29*raiseProgress;
-          }else if(prepElapsed<1000){
-            // Hold the glove at the mouth with the chest square to home plate.
-            pitcher.rotation.y=0;
-            gloveArm.position.copy(mouthArmPosition);
-            gloveArm.rotation.z=.70;
-            gloveArm.rotation.x=.29;
-          }else{
-            // Lower the glove and turn back side-on before the windup begins.
-            const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
-            pitcher.rotation.y=THREE.MathUtils.lerp(0,sideFacingYaw,lowerProgress);
-            gloveArm.position.lerpVectors(mouthArmPosition,basePosition,lowerProgress);
-            gloveArm.rotation.z=THREE.MathUtils.lerp(.70,baseZ,lowerProgress);
-            gloveArm.rotation.x=THREE.MathUtils.lerp(.29,0,lowerProgress);
-          }
+      if(current==='skenes'&&now<pitchWindupStartTime){
+        const prepStart=pitchWindupStartTime-650-350-500;
+        const prepElapsed=now-prepStart;
+        const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
+        if(prepElapsed<650){
+          const raiseProgress=THREE.MathUtils.smoothstep(prepElapsed,0,650);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,2.42,raiseProgress);
+        }else if(prepElapsed<1000){
+          gloveArm.rotation.z=2.42;
         }else{
-          gloveArm.position.copy(gloveArm.userData.basePosition);
-          gloveArm.rotation.x=0;
-          gloveArm.rotation.z=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
+          const lowerProgress=THREE.MathUtils.smoothstep(prepElapsed-1000,0,500);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(2.42,baseZ,lowerProgress);
         }
+        gloveArm.rotation.x=0;
       }else{
         const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
         gloveArm.rotation.z=baseZ;
