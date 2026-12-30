@@ -1781,14 +1781,18 @@ function animate(now){
   pitcherArms.forEach(arm=>{
     // Randy retains the original mirrored arm rest pose; other pitchers use the current rig pose.
     arm.position.copy(arm.userData.basePosition);
-    arm.rotation.set(0,0,current==='randy'?(arm.userData.personArm==='right'?.35:-.35):(arm.userData.personArm==='right'?.35:-.35));
+    arm.rotation.set(0,0,current==='randy'?(arm.userData.personArm==='right'?-.35:.35):(arm.userData.personArm==='right'?.35:-.35));
     if(arm.userData.glove)arm.userData.glove.visible=false;
   });
   if(pitcherArms.length){
     const isReleased=active&&now>=startTime;
-    const delivery=active&&now>=startTime-windDuration&&now<startTime
-      ? THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1)
-      : 0;
+    const delivery=current==='randy'
+      ? (active&&now>=startTime-windDuration&&now<startTime+duration*.18
+          ? THREE.MathUtils.clamp((now-(startTime-windDuration))/(windDuration+duration*.18),0,1)
+          : 0)
+      : (active&&now>=startTime-windDuration&&now<startTime
+          ? THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1)
+          : 0);
     const releaseElapsed=isReleased?(now-startTime)/1000:0;
     const releasePhase=isReleased?THREE.MathUtils.clamp(releaseElapsed/.24,0,1):0;
     const throwingSide=pitchers[current].hand==='L'?'left':'right';
@@ -1812,7 +1816,9 @@ function animate(now){
     }
     const gloveArm=pitcherArms.find(arm=>arm.userData.personArm!==throwingSide);
     if(gloveArm){
-      if(current==='skenes'&&now<pitchWindupStartTime){
+      if(current==='randy'){
+        gloveArm.rotation.x=releasePhase>0?.35:-.18;
+      }else if(current==='skenes'&&now<pitchWindupStartTime){
         const prepStart=pitchWindupStartTime-650-350-500;
         const prepElapsed=now-prepStart;
         const baseZ=gloveArm.userData.baseRotation?.z??(gloveArm.userData.personArm==='right'?.35:-.35);
