@@ -520,7 +520,7 @@ function applyPitcherAppearance(){
       lowerArm.add(glove);
       const wrist=new THREE.Mesh(
         new THREE.SphereGeometry(.145,14,12),
-        skinMat
+        mat(skinColors[current],.88)
       );
       wrist.name='fielding-glove-wrist-connection';
       wrist.scale.set(.9,1.35,.9);
