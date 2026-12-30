@@ -1792,8 +1792,8 @@ function animate(now){
     pitcherLegs.forEach(leg=>{
       const calf=leg.children.find(child=>child.userData.personCalf);
       if(leg.userData.personLeg===liftedSide){
-        leg.rotation.x=-1.72*kneeLift+.46*drive;
-        if(calf)calf.rotation.x=1.28*kneeLift-.16*drive;
+        leg.rotation.x=-1.72*kneeLift-.46*drive;
+        if(calf)calf.rotation.x=1.28*kneeLift+.16*drive;
       }else{
         leg.rotation.x=.10*drive;
         if(calf)calf.rotation.x=0;
@@ -1814,12 +1814,12 @@ function animate(now){
 
     if(throwingArm){
       const cock=THREE.MathUtils.smoothstep(progress,.12,.72);
-      throwingArm.rotation.x=-1.95*cock;
+      throwingArm.rotation.x=1.75*cock;
       throwingArm.rotation.z=THREE.MathUtils.lerp(throwingArm.userData.baseRotation.z,.15,cock);
     }
     if(gloveArm){
       const gloveSet=THREE.MathUtils.smoothstep(progress,.08,.52);
-      gloveArm.rotation.x=.42*gloveSet;
+      gloveArm.rotation.x=-.48*gloveSet;
       gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12,gloveSet);
     }
   }else if(isReleased){
@@ -1837,15 +1837,15 @@ function animate(now){
       const releasePhase=THREE.MathUtils.clamp(releaseElapsed/.24,0,1);
       const recovery=THREE.MathUtils.smoothstep(releaseElapsed,.24,.78);
       throwingArm.rotation.x=releaseElapsed<.24
-        ?THREE.MathUtils.lerp(-1.95,.95,releasePhase)
-        :THREE.MathUtils.lerp(.95,throwingArm.userData.baseRotation.x,recovery);
+        ?THREE.MathUtils.lerp(1.75,-1.05,releasePhase)
+        :THREE.MathUtils.lerp(-1.05,throwingArm.userData.baseRotation.x,recovery);
       throwingArm.rotation.z=releaseElapsed<.24
-        ?THREE.MathUtils.lerp(.15,-.15,releasePhase)
-        :THREE.MathUtils.lerp(-.15,throwingArm.userData.baseRotation.z,recovery);
+        ?THREE.MathUtils.lerp(.15,-.18,releasePhase)
+        :THREE.MathUtils.lerp(-.18,throwingArm.userData.baseRotation.z,recovery);
     }
     if(gloveArm){
       const tuck=1-THREE.MathUtils.smoothstep(releaseElapsed,.04,.34);
-      gloveArm.rotation.x=.42*tuck;
+      gloveArm.rotation.x=-.48*tuck;
       gloveArm.rotation.z=THREE.MathUtils.lerp(gloveArm.userData.baseRotation.z,.12,tuck);
     }
   }else{
