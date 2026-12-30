@@ -496,6 +496,7 @@ function applyPitcherAppearance(){
     glove.name='single-fielding-glove';
     glove.scale.set(1.12,.82,.62);
     glove.position.set(0,-1.35,.15);
+    glove.userData.basePosition=glove.position.clone();
     glove.userData.pitcherAppearance=true;
     gloveArm.add(glove);
     const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(0x171b20,.78));
@@ -1709,9 +1710,9 @@ function animate(now){
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       const isLifted=leg.userData.personLeg===liftedPitcherSide;
       // The thigh raises the knee; the bent calf folds back toward the body.
-      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-2.42:current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
+      leg.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-1.72:current==='chapman'?-2.38:-2.08,lift)*(1-drive):0;
       const calfPivot=leg.children.find(child=>child.userData.personCalf);
-      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-1.55:current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
+      if(calfPivot)calfPivot.rotation.x=isLifted?THREE.MathUtils.lerp(0,current==='skenes'?-0.92:current==='chapman'?-2.02:-1.18,lift)*(1-drive):0;
     });
     // Move the lifted shoe with the articulated lower leg, rather than leaving it on the ground.
     pitcher.updateMatrixWorld(true);
@@ -1807,15 +1808,36 @@ function animate(now){
       if(current==='skenes'&&skenesPrepActive){
         // Chest square to the plate: raise glove to face, hold, lower, then
         // turn side-on before the first frame of the actual windup.
+        const skenesGlove=gloveArm.children.find(child=>child.name==='single-fielding-glove');
+        const gloveBase=skenesGlove?.userData.basePosition;
+        const mouthTarget=new THREE.Vector3(0,2.72,.58);
         if(skenesPrepElapsed<650){
           const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,650);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,2.42,raiseProgress);
+          gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.72,raiseProgress);
+          if(skenesGlove&&gloveBase){
+            pitcher.updateMatrixWorld(true);
+            const targetWorld=pitcher.localToWorld(mouthTarget.clone());
+            const targetLocal=gloveArm.worldToLocal(targetWorld);
+            skenesGlove.position.lerpVectors(gloveBase,targetLocal,raiseProgress);
+          }
         }else if(skenesPrepElapsed<1000){
-          gloveArm.rotation.z=2.42;
+          gloveArm.rotation.z=1.72;
+          if(skenesGlove&&gloveBase){
+            pitcher.updateMatrixWorld(true);
+            skenesGlove.position.copy(gloveArm.worldToLocal(pitcher.localToWorld(mouthTarget.clone())));
+          }
         }else if(skenesPrepElapsed<1500){
           const lowerProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-1000,0,500);
-          gloveArm.rotation.z=THREE.MathUtils.lerp(2.42,baseZ,lowerProgress);
-        }else gloveArm.rotation.z=baseZ;
+          gloveArm.rotation.z=THREE.MathUtils.lerp(1.72,baseZ,lowerProgress);
+          if(skenesGlove&&gloveBase){
+            pitcher.updateMatrixWorld(true);
+            const targetLocal=gloveArm.worldToLocal(pitcher.localToWorld(mouthTarget.clone()));
+            skenesGlove.position.lerpVectors(targetLocal,gloveBase,lowerProgress);
+          }
+        }else{
+          gloveArm.rotation.z=baseZ;
+          if(skenesGlove&&gloveBase)skenesGlove.position.copy(gloveBase);
+        }
         gloveArm.rotation.x=0;
       }else if(!isReleased&&delivery>0){
         // All pitchers point the glove toward home plate during the slow leg
