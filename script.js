@@ -1286,7 +1286,7 @@ function pitch(){
   pitchReadoutVelocity=displayedVelocity;
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
-  const windupDelay=570+Math.random()*180;
+  // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.\n  const windupDelay=(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?550:0;
@@ -1294,7 +1294,7 @@ function pitch(){
   const skenesGloveLower=current==='skenes'?500:0;
   const skenesTurnToSet=current==='skenes'?520:0;
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=current==='skenes'?2200:1600;
+  const windDuration=current==='skenes'?2200:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1880,13 +1880,15 @@ function animate(now){
             const elbowAngle=Math.acos(THREE.MathUtils.clamp(
               (distance*distance-upperLength*upperLength-lowerLength*lowerLength)/
               (2*upperLength*lowerLength),-1,1));
-            const shoulderAngle=targetAngle-Math.atan2(
+            // Use the opposite inverse-kinematics bend branch for Skenes so
+            // his glove-side elbow folds toward the left instead of the right.
+            const shoulderAngle=targetAngle+Math.atan2(
               lowerLength*Math.sin(elbowAngle),
               upperLength+lowerLength*Math.cos(elbowAngle)
             );
             const reachShoulder=shoulderAngle+Math.PI/2;
             gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,reachShoulder,armLift);
-            forearm.rotation.z=elbowAngle*armLift;
+            forearm.rotation.z=-elbowAngle*armLift;
             forearm.rotation.x=-.10*armLift;
             // The glove stays fixed at the end of the forearm, like a hand
             // attached to the wrist. Only the connected arm joints move.
