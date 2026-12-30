@@ -106,3 +106,7 @@
 /* Hide the desktop pointer while actively playing. */
 #game.game-active,
 #game.game-active *{cursor:none!important}
+
+/* Keep the in-game scoreboard out of the pitcher-selection start menu. */
+#game:not(.game-active) .top-hud,
+#game:not(.game-active) .duel-hud{display:none!important}
