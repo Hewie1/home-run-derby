@@ -1671,17 +1671,15 @@ function placePitcherFootAtCalfEnd(foot,calf){
   foot.quaternion.copy(rootWorldQ.invert().multiply(calfWorldQ));
 }
 
-function keepPitcherSupportFootPlanted(plantedSide,footYaw){
+function keepPitcherSupportFootPlanted(plantedSide,footYaw,releaseBlend=0){
   const leg=pitcher.children.find(child=>child.userData.personLeg===plantedSide);
   const foot=pitcher.children.find(child=>child.userData.personFoot===plantedSide);
   const calf=leg?.children.find(child=>child.userData.personCalf);
   if(!leg||!foot||!calf?.userData.baseRotation||!foot.userData.plantedWorldPosition)return;
   pitcher.updateMatrixWorld(true);
   const footLocal=pitcher.worldToLocal(foot.userData.plantedWorldPosition.clone());
-  foot.position.copy(footLocal);
   const ankleTarget=footLocal.clone().add(new THREE.Vector3(0,.10,-.08));
-  const hipPosition=leg.position.clone();
-  const reachVector=ankleTarget.sub(hipPosition);
+  const reachVector=ankleTarget.sub(leg.position);
   const thighLength=.92,calfLength=.82;
   const reach=THREE.MathUtils.clamp(reachVector.length(),Math.abs(thighLength-calfLength)+.01,thighLength+calfLength-.01);
   const direction=reachVector.normalize();
@@ -1699,14 +1697,20 @@ function keepPitcherSupportFootPlanted(plantedSide,footYaw){
   const calfDirection=direction.clone().multiplyScalar(reach).sub(kneeOffset).normalize();
   const down=new THREE.Vector3(0,-1,0);
   const thighQuaternion=new THREE.Quaternion().setFromUnitVectors(down,thighDirection);
-  const calfQuaternion=new THREE.Quaternion().setFromUnitVectors(down,calfDirection);
-  leg.quaternion.copy(thighQuaternion);
-  calf.quaternion.copy(thighQuaternion.clone().invert().multiply(calfQuaternion));
+  const calfWorldQuaternion=new THREE.Quaternion().setFromUnitVectors(down,calfDirection);
+  const calfLocalQuaternion=thighQuaternion.clone().invert().multiply(calfWorldQuaternion);
+  const baseLegQuaternion=new THREE.Quaternion().setFromEuler(leg.userData.baseRotation);
+  const baseCalfQuaternion=new THREE.Quaternion().setFromEuler(calf.userData.baseRotation);
+  leg.quaternion.copy(thighQuaternion).slerp(baseLegQuaternion,releaseBlend);
+  calf.quaternion.copy(calfLocalQuaternion).slerp(baseCalfQuaternion,releaseBlend);
   pitcher.updateMatrixWorld(true);
   const rootWorldQ=pitcher.getWorldQuaternion(new THREE.Quaternion());
   const inverseRoot=rootWorldQ.clone().invert();
   const worldFootQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),footYaw);
-  foot.quaternion.copy(inverseRoot.multiply(worldFootQ));
+  const plantedFootQuaternion=inverseRoot.multiply(worldFootQ);
+  const baseFootQuaternion=new THREE.Quaternion().setFromEuler(foot.userData.baseRotation);
+  foot.position.copy(footLocal).lerp(foot.userData.basePosition,releaseBlend);
+  foot.quaternion.copy(plantedFootQuaternion).slerp(baseFootQuaternion,releaseBlend);
 }
 
 let previousAnimationFrame=0;
@@ -1826,24 +1830,43 @@ function animate(now){
     }
   }else if(isReleased){
     const followDuration=Math.max(.01,duration*1.13/1000);
-    const momentum=1-THREE.MathUtils.smoothstep(releaseElapsed,0,followDuration);
-    const leanIn=THREE.MathUtils.smoothstep(releaseElapsed,0,Math.min(.16,followDuration*.35));
-    const leanOut=1-THREE.MathUtils.smoothstep(releaseElapsed,followDuration*.45,followDuration);
+    const followProgress=THREE.MathUtils.clamp(releaseElapsed/followDuration,0,1);
+    const recovery=THREE.MathUtils.smoothstep(followProgress,.48,1);
+    const driveHold=1-recovery;
+    const bodyDip=Math.sin(followProgress*Math.PI);
     pitcherFacingPlate=true;
     pitcher.rotation.y=0;
-    pitcher.rotation.x=.24*leanIn*leanOut;
-    pitcher.position.y-=.10*momentum;
-    pitcher.position.z+=.82*momentum;
+    pitcher.rotation.x=.24*bodyDip;
+    pitcher.position.y-=.10*bodyDip;
+    pitcher.position.z+=.82*driveHold;
+
+    // Keep the stride leg extended through release, then retract it as the
+    // torso recovers. The support-leg IK releases smoothly back to neutral.
+    pitcherLegs.forEach(leg=>{
+      const calf=leg.children.find(child=>child.userData.personCalf);
+      if(leg.userData.personLeg===liftedSide){
+        leg.rotation.x=-.46*driveHold;
+        if(calf)calf.rotation.x=.16*driveHold;
+      }else{
+        leg.rotation.x=.10*driveHold;
+        if(calf)calf.rotation.x=0;
+      }
+    });
+    const strideLeg=pitcherLegs.find(leg=>leg.userData.personLeg===liftedSide);
+    const strideCalf=strideLeg?.children.find(child=>child.userData.personCalf);
+    const strideFoot=pitcherFeet.find(foot=>foot.userData.personFoot===liftedSide);
+    placePitcherFootAtCalfEnd(strideFoot,strideCalf);
+    keepPitcherSupportFootPlanted(plantedSide,0,recovery);
 
     if(throwingArm){
       const releasePhase=THREE.MathUtils.clamp(releaseElapsed/.24,0,1);
-      const recovery=THREE.MathUtils.smoothstep(releaseElapsed,.24,.78);
+      const armRecovery=THREE.MathUtils.smoothstep(releaseElapsed,.24,.78);
       throwingArm.rotation.x=releaseElapsed<.24
         ?THREE.MathUtils.lerp(1.75,-1.05,releasePhase)
-        :THREE.MathUtils.lerp(-1.05,throwingArm.userData.baseRotation.x,recovery);
+        :THREE.MathUtils.lerp(-1.05,throwingArm.userData.baseRotation.x,armRecovery);
       throwingArm.rotation.z=releaseElapsed<.24
         ?THREE.MathUtils.lerp(.15*throwingArmTurn,-.18*throwingArmTurn,releasePhase)
-        :THREE.MathUtils.lerp(-.18*throwingArmTurn,throwingArm.userData.baseRotation.z,recovery);
+        :THREE.MathUtils.lerp(-.18*throwingArmTurn,throwingArm.userData.baseRotation.z,armRecovery);
     }
     if(gloveArm){
       const tuck=1-THREE.MathUtils.smoothstep(releaseElapsed,.04,.34);
