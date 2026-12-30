@@ -1286,7 +1286,8 @@ function pitch(){
   pitchReadoutVelocity=displayedVelocity;
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
-  // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.\n  const windupDelay=(current==='chapman'?3100:570)+Math.random()*180;
+  // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
+  const windupDelay=(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?550:0;
