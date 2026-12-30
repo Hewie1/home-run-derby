@@ -1671,14 +1671,16 @@ function animate(now){
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
   const windDuration=1600;
+  // Keep Skenes' preparation timing in animate() scope because the glove
+  // animation below runs after the body-windup branch has completed.
+  const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
+  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-2020):0;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Before Skenes starts his windup, square his chest to home plate for
     // the complete glove routine, then rotate him back to his side-on set.
     // Skenes' prep pose is applied after the generic windup body rotation
     // below, ensuring his chest stays square until the glove routine is done.
-    const skenesPrepActive=current==='skenes'&&now<pitchWindupStartTime;
-    const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-2020):0;
     // Mirror the full body lean for left-handed pitchers, not just the lifted leg.
     const windupDirection=pitchers[current].hand==='L'?1:-1;
     // Lefties lift the leg opposite their left throwing arm; righties lift the leg opposite their right throwing arm.
