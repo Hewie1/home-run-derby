@@ -1744,7 +1744,7 @@ function animate(now){
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
-    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.12,2.12,drive);
+    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.01,.12,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
@@ -1805,7 +1805,7 @@ function animate(now){
     pitcher.position.z+=.9*forwardMomentum;
     const leanIn=THREE.MathUtils.smoothstep(followThroughTime,0,Math.min(.16,followThroughDuration*.35));
     const leanOut=1-THREE.MathUtils.smoothstep(followThroughTime,followThroughDuration*.45,followThroughDuration);
-    pitcher.rotation.x=.92*leanIn*leanOut;
+    pitcher.rotation.x=.06*leanIn*leanOut;
     pitcher.children.filter(child=>child.userData.personLeg).forEach(leg=>{
       if(leg.userData.basePosition)leg.position.copy(leg.userData.basePosition);
       leg.rotation.set(0,0,0);
@@ -1955,7 +1955,7 @@ function animate(now){
           foot.rotation.z+=leadLegKick*.48;
         }
       });
-      batter.rotation.x=-.48*THREE.MathUtils.smoothstep(swingProgress,.12,.72);
+      batter.rotation.x=-.12*THREE.MathUtils.smoothstep(swingProgress,.12,.72);
       batter.rotation.y=Math.PI/2+load*.12-Math.sin(stride*Math.PI)*.24+finish*.08;
       batter.rotation.z=-Math.sin(stride*Math.PI)*.05;
       batter.position.y=batter.userData.basePosition.y+(swingProgress<.3?Math.sin(swingProgress/.3*Math.PI)*-.09:0);
