@@ -1729,6 +1729,8 @@ function animate(now){
   if(isSkenesPrep&&gloveArm){
     const raiseEnd=650,holdEnd=1000,prepEnd=1500;
     const mouthRotation=new THREE.Euler(.29,0,.70);
+    const baseGloveQuaternion=new THREE.Quaternion().setFromEuler(gloveArm.userData.baseRotation);
+    const mouthGloveQuaternion=new THREE.Quaternion().setFromEuler(mouthRotation);
     const mouthTarget=new THREE.Vector3(0,3.65,.35);
     const handOffset=new THREE.Vector3(0,-1.65,0).applyEuler(mouthRotation);
     const mouthArmPosition=mouthTarget.sub(handOffset);
@@ -1736,7 +1738,7 @@ function animate(now){
       const progress=THREE.MathUtils.smoothstep(prepElapsed,0,raiseEnd);
       pitcher.rotation.y=THREE.MathUtils.lerp(sideFacingYaw,0,progress);
       gloveArm.position.lerpVectors(gloveArm.userData.basePosition,mouthArmPosition,progress);
-      gloveArm.rotation.copy(gloveArm.userData.baseRotation).slerp(mouthRotation,progress);
+      gloveArm.quaternion.copy(baseGloveQuaternion).slerp(mouthGloveQuaternion,progress);
     }else if(prepElapsed<holdEnd){
       pitcher.rotation.y=0;
       gloveArm.position.copy(mouthArmPosition);
@@ -1745,7 +1747,7 @@ function animate(now){
       const progress=THREE.MathUtils.smoothstep(prepElapsed-holdEnd,0,prepEnd-holdEnd);
       pitcher.rotation.y=THREE.MathUtils.lerp(0,sideFacingYaw,progress);
       gloveArm.position.lerpVectors(mouthArmPosition,gloveArm.userData.basePosition,progress);
-      gloveArm.rotation.copy(mouthRotation).slerp(gloveArm.userData.baseRotation,progress);
+      gloveArm.quaternion.copy(mouthGloveQuaternion).slerp(baseGloveQuaternion,progress);
     }
   }else if(inWindup){
     const progress=THREE.MathUtils.clamp((now-windupStart)/windDuration,0,1);
