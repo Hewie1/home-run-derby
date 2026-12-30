@@ -114,3 +114,8 @@
 /* Keep the pitcher cards explicitly interactive above the lobby backdrop. */
 #pitcherChoices{position:relative;z-index:2;pointer-events:auto}
 #pitcherChoices button{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation}
+
+/* Keep the lobby and pitcher cards as the topmost interactive layer. */
+#startScreen{z-index:10000!important;pointer-events:auto!important}
+#startScreen .start-card,#startScreen #pitcherChoices,#startScreen #pitcherChoices button{pointer-events:auto!important}
+#startScreen #pitcherChoices button{cursor:pointer!important;touch-action:manipulation;isolation:isolate}

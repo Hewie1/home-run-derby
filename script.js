@@ -1,4 +1,23 @@
 const viewport=document.getElementById('viewport');
+
+// Capture pitcher-card clicks at the document level so no scene overlay,
+// nested element, or later listener can swallow the lobby selection.
+document.addEventListener('click',event=>{
+  const button=event.target.closest?.('#pitcherChoices button[data-pitcher]');
+  if(!button || gameStarted || !pitchers[button.dataset.pitcher])return;
+  event.preventDefault();
+  current=button.dataset.pitcher;
+  document.querySelectorAll('#pitcherChoices button[data-pitcher]').forEach(choice=>{
+    const selected=choice===button;
+    choice.classList.toggle('selected',selected);
+    choice.setAttribute('aria-pressed',String(selected));
+  });
+  try{
+    applySelectedPitcher();
+  }catch(error){
+    console.error('Could not refresh selected pitcher preview:',error);
+  }
+},true);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x08111b);
 scene.fog=new THREE.FogExp2(0x08111b,.006);
@@ -2334,20 +2353,7 @@ function applySelectedPitcher(){
   applyPitcherAppearance();
 }
 
-const pitcherChoices=document.getElementById('pitcherChoices');
-pitcherChoices.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-pitcher]');
-  if(!button || !pitchers[button.dataset.pitcher] || gameStarted)return;
-  current=button.dataset.pitcher;
-  pitcherChoices.querySelectorAll('button[data-pitcher]').forEach(choice=>{
-    const selected=choice===button;
-    choice.classList.toggle('selected',selected);
-    choice.setAttribute('aria-pressed',String(selected));
-  });
-  // Update the lobby preview and pitcher details immediately, not only
-  // after START GAME is pressed.
-  applySelectedPitcher();
-});
+
 
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
