@@ -413,14 +413,16 @@ scene.add(catcherReturnBall);
 // Make the pitch itself ghosted only after a swing-and-miss, then restore it
 // for the next pitch. The seams fade with the ball so they do not look opaque.
 function setPitchBallGhost(enabled){
-  ball.material.transparent=enabled;
+  ball.userData.ghosted=enabled;
+  ball.material.transparent=true;
   ball.material.opacity=enabled?.38:1;
-  ball.material.depthWrite=!enabled;
+  ball.material.depthWrite=false;
   ball.material.needsUpdate=true;
   ball.children.forEach(seam=>{
     if(!seam.material)return;
-    seam.material.transparent=enabled;
+    seam.material.transparent=true;
     seam.material.opacity=enabled?.42:1;
+    seam.material.depthWrite=false;
     seam.material.needsUpdate=true;
   });
 }
@@ -2309,6 +2311,14 @@ function animate(now){
       THREE.MathUtils.lerp(handPosition.z,18.44,p)
     );
     ball.scale.setScalar(.7+p*1.9);
+    // Fade the incoming pitch as it crosses the plate, while preserving the
+    // slightly translucent swing-and-miss state when that state is active.
+    const plateFade=1-THREE.MathUtils.smoothstep(p,.88,1.12);
+    const ghosted=ball.userData.ghosted===true;
+    ball.material.opacity=(ghosted?.38:1)*plateFade;
+    ball.children.forEach(seam=>{
+      if(seam.material)seam.material.opacity=(ghosted?.42:1)*plateFade;
+    });
   }else if(active&&now<startTime){
     ball.visible=true;
     ball.position.copy(getPitcherThrowingHandPosition());
