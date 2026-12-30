@@ -1831,29 +1831,32 @@ function animate(now){
         const raise=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,raiseEnd);
         const lower=THREE.MathUtils.smoothstep(skenesPrepElapsed-holdEnd,0,lowerEnd-holdEnd);
         const armLift=raise*(1-lower);
-        gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.38,armLift);
         gloveArm.rotation.x=armBaseRotation?.x??0;
         if(forearm){
-          forearm.rotation.z=1.78*armLift;
-          forearm.rotation.x=-.10*armLift;
-          // Place the glove at the actual mouth position in pitcher-local
-          // space, converted into the moving forearm's local coordinates.
-          // This makes the glove cover the face instead of relying on an
-          // approximate sideways offset that can leave it beside the head.
+          // Two-link inverse kinematics moves the shoulder and elbow together
+          // so the glove reaches the mouth while remaining at the wrist.
           const glove=pitcher.getObjectByName('single-fielding-glove');
           if(glove){
-            // Keep the glove parented to the forearm at all times. The forearm
-            // is part of the arm hierarchy, which remains attached to Skenes.
-            // Convert the mouth target from pitcher-local space into forearm-
-            // local space so the glove reaches the face without detaching.
-            if(armLift>.04){
-              pitcher.updateMatrixWorld(true);
-              const mouthWorld=pitcher.localToWorld(new THREE.Vector3(0,3.48,.49));
-              forearm.updateMatrixWorld(true);
-              glove.position.copy(forearm.worldToLocal(mouthWorld));
-            }else{
-              glove.position.copy(glove.userData.basePosition);
-            }
+            const shoulderX=gloveArm.position.x;
+            const targetX=-shoulderX;
+            const targetY=3.48-gloveArm.position.y;
+            const upperLength=.9,lowerLength=.9;
+            const distance=Math.min(Math.hypot(targetX,targetY),upperLength+lowerLength-.001);
+            const targetAngle=Math.atan2(targetY,targetX);
+            const elbowAngle=Math.acos(THREE.MathUtils.clamp(
+              (distance*distance-upperLength*upperLength-lowerLength*lowerLength)/
+              (2*upperLength*lowerLength),-1,1));
+            const shoulderAngle=targetAngle-Math.atan2(
+              lowerLength*Math.sin(elbowAngle),
+              upperLength+lowerLength*Math.cos(elbowAngle)
+            );
+            const reachShoulder=shoulderAngle+Math.PI/2;
+            gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,reachShoulder,armLift);
+            forearm.rotation.z=elbowAngle*armLift;
+            forearm.rotation.x=-.10*armLift;
+            // The glove stays fixed at the end of the forearm, like a hand
+            // attached to the wrist. Only the connected arm joints move.
+            glove.position.copy(glove.userData.basePosition);
             glove.rotation.set(0,0,-.28);
           }
         }
