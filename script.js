@@ -1842,19 +1842,19 @@ function animate(now){
           // approximate sideways offset that can leave it beside the head.
           const glove=pitcher.getObjectByName('single-fielding-glove');
           if(glove){
+            // Keep the glove parented to the forearm at all times. The forearm
+            // is part of the arm hierarchy, which remains attached to Skenes.
+            // Convert the mouth target from pitcher-local space into forearm-
+            // local space so the glove reaches the face without detaching.
             if(armLift>.04){
-              // Keep the glove on the pitcher's root while covering his face.
-              // This removes forearm-local transform drift: the glove center
-              // is placed directly at the mouth in pitcher-local coordinates.
-              pitcher.attach(glove);
-              glove.position.set(0,3.48,.49);
-              glove.rotation.set(0,0,-.28);
+              pitcher.updateMatrixWorld(true);
+              const mouthWorld=pitcher.localToWorld(new THREE.Vector3(0,3.48,.49));
+              forearm.updateMatrixWorld(true);
+              glove.position.copy(forearm.worldToLocal(mouthWorld));
             }else{
-              // Return it to the glove hand after the face-covering motion.
-              forearm.attach(glove);
               glove.position.copy(glove.userData.basePosition);
-              glove.rotation.set(0,0,-.28);
             }
+            glove.rotation.set(0,0,-.28);
           }
         }
       }else if(!isReleased&&delivery>0){
