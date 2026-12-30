@@ -1688,12 +1688,12 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=current==='skenes'?.48:.40, holdEnd=current==='skenes'?.68:.57;
+    const liftEnd=current==='skenes'?.32:.40, holdEnd=current==='skenes'?.52:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
-    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,.52,drive);
+    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,.72,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
@@ -1810,7 +1810,7 @@ function animate(now){
         // turn side-on before the first frame of the actual windup.
         const skenesGlove=gloveArm.children.find(child=>child.name==='single-fielding-glove');
         const gloveBase=skenesGlove?.userData.basePosition;
-        const mouthTarget=new THREE.Vector3(0,2.72,.58);
+        const mouthTarget=new THREE.Vector3(0,3.48,.36);
         if(skenesPrepElapsed<650){
           const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,650);
           gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.72,raiseProgress);
