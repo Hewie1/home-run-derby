@@ -1693,7 +1693,7 @@ function animate(now){
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
     const footYaw=sideFootYaw*(1-drive);
-    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,1.12,drive);
+    // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.08,1.48,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
     pitcher.rotation.y=sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
@@ -1810,37 +1810,34 @@ function animate(now){
         // turn side-on before the first frame of the actual windup.
         const skenesGlove=gloveArm.children.find(child=>child.name==='single-fielding-glove');
         const armBase=gloveArm.userData.basePosition;
+        const armBaseRotation=gloveArm.userData.baseRotation;
         const mouthTarget=new THREE.Vector3(0,3.58,.62);
-        const moveWholeArmToMouth=()=>{
-          if(!skenesGlove||!armBase)return;
-          // Keep the glove fixed to the hand: move the complete arm so the
-          // glove reaches the mouth instead of sliding the glove mesh alone.
+        const getArmPositionAtMouth=()=>{
+          if(!skenesGlove||!armBase)return armBase;
+          // Solve the arm's parent-space position from the glove's world
+          // position. The glove remains a child of the arm throughout.
           gloveArm.position.copy(armBase);
           pitcher.updateMatrixWorld(true);
-          const currentGloveWorld=skenesGlove.getWorldPosition(new THREE.Vector3());
-          const targetWorld=pitcher.localToWorld(mouthTarget.clone());
-          const currentLocal=pitcher.worldToLocal(currentGloveWorld);
-          const targetLocal=pitcher.worldToLocal(targetWorld);
-          gloveArm.position.add(targetLocal.sub(currentLocal));
+          const gloveInPitcherSpace=pitcher.worldToLocal(skenesGlove.getWorldPosition(new THREE.Vector3()));
+          return armBase.clone().add(mouthTarget.clone().sub(gloveInPitcherSpace));
         };
+        const armAtMouth=getArmPositionAtMouth();
         if(skenesPrepElapsed<650){
           const raiseProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,650);
           gloveArm.rotation.z=THREE.MathUtils.lerp(baseZ,1.72,raiseProgress);
-          moveWholeArmToMouth();
-          if(armBase)gloveArm.position.lerpVectors(armBase,gloveArm.position,raiseProgress);
+          gloveArm.position.lerpVectors(armBase,armAtMouth,raiseProgress);
         }else if(skenesPrepElapsed<1000){
           gloveArm.rotation.z=1.72;
-          moveWholeArmToMouth();
+          gloveArm.position.copy(armAtMouth);
         }else if(skenesPrepElapsed<1500){
           const lowerProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-1000,0,500);
           gloveArm.rotation.z=THREE.MathUtils.lerp(1.72,baseZ,lowerProgress);
-          moveWholeArmToMouth();
-          if(armBase)gloveArm.position.lerpVectors(gloveArm.position,armBase,lowerProgress);
+          gloveArm.position.lerpVectors(armAtMouth,armBase,lowerProgress);
         }else{
-          gloveArm.rotation.z=baseZ;
+          gloveArm.rotation.z=armBaseRotation?.z??baseZ;
           if(armBase)gloveArm.position.copy(armBase);
         }
-        gloveArm.rotation.x=0;
+        gloveArm.rotation.x=armBaseRotation?.x??0;
       }else if(!isReleased&&delivery>0){
         // All pitchers point the glove toward home plate during the slow leg
         // drop, hold it briefly, then return it smoothly as the stride lands.
