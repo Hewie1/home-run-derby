@@ -1720,7 +1720,7 @@ function animate(now){
   requestAnimationFrame(animate);
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
-  const windDuration=current==='skenes'?2200:1600;
+  const windDuration=current==='skenes'?2200:current==='chapman'?2600:1600;
   // Keep Skenes' preparation timing in animate() scope because the glove
   // animation below runs after the body-windup branch has completed.
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
