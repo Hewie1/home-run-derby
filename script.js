@@ -729,31 +729,42 @@ function startOrgan(){
   if(!audio || organStarted || !gameStarted)return;
   organStarted=true;
   organGain=audio.createGain();
-  organGain.gain.value=.18;
+  // A louder, fuller original ballpark-organ sound. The progression and tune
+  // are newly arranged, rather than copying a Dodgers broadcast recording.
+  organGain.gain.value=.30;
   organGain.connect(masterGain);
-  const chords=[[196,233.08,293.66,392],[174.61,207.65,261.63,349.23],[146.83,185,246.94,329.63],[174.61,220,261.63,349.23]];
+  const chords=[
+    [174.61,220,261.63,349.23,440],
+    [196,246.94,293.66,392,493.88],
+    [220,261.63,329.63,440,523.25],
+    [196,246.94,293.66,392,493.88],
+    [174.61,220,261.63,349.23,440],
+    [146.83,185,220,293.66,369.99],
+    [164.81,207.65,246.94,329.63,415.30],
+    [174.61,220,261.63,349.23,440]
+  ];
   let chordIndex=0;
   const playChord=()=>{
     if(soundMuted || gameOver || audio.state!=='running')return;
     const now=audio.currentTime;
     const closeCount=(ballsCount>=3||strikesCount>=2);
-    organGain.gain.setTargetAtTime(closeCount?.75:.32,audio.currentTime,.04);
+    organGain.gain.setTargetAtTime(closeCount?.92:.52,audio.currentTime,.04);
     chords[chordIndex%chords.length].forEach((frequency,i)=>{
       const oscillator=audio.createOscillator();
       const gain=audio.createGain();
-      oscillator.type=i===3?'square':'sawtooth';
+      oscillator.type=i>=3?'square':'sawtooth';
       oscillator.frequency.value=frequency;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(closeCount?.065/(i+1):.042/(i+1),now+.018);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+.38);
+      gain.gain.exponentialRampToValueAtTime(closeCount?.082/(1+i*.48):.065/(1+i*.48),now+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
       oscillator.connect(gain).connect(organGain);
       oscillator.start(now);
-      oscillator.stop(now+.42);
+      oscillator.stop(now+.51);
     });
     chordIndex++;
   };
   playChord();
-  organTimer=setInterval(playChord,390);
+  organTimer=setInterval(playChord,520);
 }
 
 async function loadAudioSample(url){
@@ -927,7 +938,7 @@ function umpireSay(call){
   const key=aliases[call]||call;
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
-  const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!'};
+  const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!',foul:'Foul ball!'};
   // Prefer the original recorded umpire calls. The strike-three recording
   // contains the classic strike/you're-out call and is also the strikeout cue.
   const recordedKey=key==='strikeout'?'strike3':key;
@@ -943,7 +954,7 @@ function umpireSay(call){
     }
     // Strike calls must remain the original human recordings. Never replace
     // a missing recording with speech synthesis.
-    if(key!=='strike'&&key!=='strike3'&&key!=='strikeout'&&fallbackCalls[key])speakCall(fallbackCalls[key]);
+    if(fallbackCalls[key])speakCall(fallbackCalls[key],.82,.62);
     return;
   }
   if(key==='strike'||key==='strike3'||key==='strikeout'){
@@ -1607,7 +1618,7 @@ function announceResult(text){
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
   if(isFoulCall)hitBall.userData.foulAnnounced=true;
   message(isFoulCall?'FOUL!':text.toUpperCase());
-  if(isFoulCall)speakCall('Foul ball!');
+  if(isFoulCall)umpireSay('Foul');
   if(text==='Walk')umpireSay('Walk');
   if(pendingScore){
     batterScore+=pendingScore.batterPoints;
