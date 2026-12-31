@@ -1,5 +1,15 @@
 const viewport=document.getElementById('viewport');
 
+// Handle the welcome button before other scene or overlay listeners can intercept it.
+document.addEventListener('click',event=>{
+  const button=event.target.closest?.('#enterBallparkButton');
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  showModeScreen();
+},true);
+
+
 // Capture pitcher-card clicks at the document level so no scene overlay,
 // nested element, or later listener can swallow the lobby selection.
 document.addEventListener('click',event=>{
@@ -633,7 +643,7 @@ function showPitcherScreen(){hideAllStartScreens();pitcherScreen.classList.remov
 function showDerbySetup(){hideAllStartScreens();derbySetupScreen.classList.remove('hidden');startPitcherMenuMusic();}
 welcomeScreen.classList.remove('hidden');startScreen.classList.add('hidden');pitcherScreen.classList.add('hidden');derbySetupScreen.classList.add('hidden');
 gameElement.classList.remove('game-active');
-document.getElementById('enterBallparkButton').addEventListener('click',showModeScreen);
+// Welcome button is handled by the early capture-phase listener below.
 document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>button.addEventListener('click',()=>{
   if(gameStarted)return;
   gameMode=button.dataset.mode;
