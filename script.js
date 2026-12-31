@@ -651,8 +651,9 @@ window.__diamondRunLaunch=(mode)=>{
   if(gameStarted)return;
   if(mode!=='live'&&mode!=='derby')return;
   gameMode=mode;
-  window.dispatchEvent(new Event('diamond-game-starting'));
   try{
+    // Menu audio shutdown must never be allowed to cancel the game launch.
+    try{window.dispatchEvent(new Event('diamond-game-starting'));}catch(audioError){console.warn('Menu audio shutdown failed; continuing game launch:',audioError);}
     launchSelectedGame();
     window.__diamondPendingLaunch=null;
   }catch(error){
