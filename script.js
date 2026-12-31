@@ -2544,8 +2544,12 @@ function animate(now){
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
         if(gameMode==='derby'){
-          // Award the Derby point when the ball actually clears the wall.
+          // Award the Derby point as soon as the ball clears the fence.
           // No play-by-play or result banner for fair contact in Derby.
+          if(derbyPhase==='player'){batterScore++;derbyPlayerScore=batterScore;}
+          else if(derbyPhase==='cpu'){pitcherScore++;derbyCpuScore=pitcherScore;}
+          updateDuelScore();
+          playCrowdCheer(1);
           pendingOutcomeCall=null;
           pendingHitResult=null;
         }else{
@@ -2604,13 +2608,7 @@ function animate(now){
     if(hitBall.position.y<=.12){
       hitBall.position.y=.12;
       if(hitBall.userData.homeRunCalled){
-        if(gameMode==='derby'){
-          if(derbyPhase==='player'){batterScore++;derbyPlayerScore=batterScore;}
-          else if(derbyPhase==='cpu'){pitcherScore++;derbyCpuScore=pitcherScore;}
-          updateDuelScore();
-          playCrowdCheer(1);
-          scheduleNextPitch(500);
-        }
+        if(gameMode==='derby')scheduleNextPitch(500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
