@@ -1335,6 +1335,8 @@ function pitch(){
   const skenesGloveHold=current==='skenes'?180:0;
   const skenesGloveLower=current==='skenes'?300:0;
   const skenesTurnToSet=current==='skenes'?300:0;
+  // The windup clock starts only after the glove has reached the face, held,
+  // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
   const windDuration=current==='skenes'?1900:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
@@ -1398,7 +1400,7 @@ function pitch(){
     }finally{
       active=false;ball.visible=false;
     }
-  },releaseDelay+duration*1.13);
+  },releaseDelay+duration*1.18);
 }
 
 function message(text){
@@ -1409,7 +1411,7 @@ function resolveSwingMiss(){
   // Keep the live pitch moving through the plate after the batter misses.
   // Resolve the strike at the same moment the pitch normally reaches the catcher.
   const now=performance.now();
-  const pitchEndTime=startTime+duration*1.13;
+  const pitchEndTime=startTime+duration*1.18;
   const remaining=Math.max(0,pitchEndTime-now);
   clearTimeout(pitchTimeout);
   pitchResultLocked=true;
@@ -1764,8 +1766,9 @@ function animate(now){
   const windDuration=current==='skenes'?1900:current==='chapman'?2600:1600;
   // Keep Skenes' preparation timing in animate() scope because the glove
   // animation below runs after the body-windup branch has completed.
+  const skenesPrepDuration=1100;
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
-  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-1100):0;
+  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-skenesPrepDuration):0;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Before Skenes starts his windup, square his chest to home plate for
@@ -2337,7 +2340,7 @@ function animate(now){
   }
   if(active&&now>=startTime){
     // Let the ball travel just beyond the plate so late swings have a real timing window.
-    const p=Math.min(1.13,(now-startTime)/duration);
+    const p=Math.min(1.18,(now-startTime)/duration);
     const motion=getPitchMotion(pitchKind,p);
     const handPosition=getPitcherThrowingHandPosition();
     ball.visible=true;
@@ -2353,7 +2356,7 @@ function animate(now){
     // Fade the incoming pitch as it crosses the plate, while preserving the
     // slightly translucent swing-and-miss state when that state is active.
     // The ball and seams stay fully visible through the swing and fade only at the plate.
-    const plateFade=1-THREE.MathUtils.smoothstep(p,1,1.13);
+    const plateFade=1-THREE.MathUtils.smoothstep(p,1,1.18);
     ball.material.opacity=plateFade;
     ball.children.forEach(seam=>{
       if(seam.material)seam.material.opacity=plateFade;
