@@ -1168,7 +1168,8 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1.35,1.35)*64;
   const rawSpray=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*4;
   // Keep ordinary fair contact inside the foul lines while still using the full field.
-  const sprayDeg=THREE.MathUtils.clamp(rawSpray,-43,43);
+  const sprayLimit=gameMode==='derby'?36:43;
+  const sprayDeg=THREE.MathUtils.clamp(rawSpray,-sprayLimit,sprayLimit);
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
   const speed=exitVelocityMps*(gameMode==='derby'?1.18:1.05)*(.88+quality*.18)*(.92+timingQuality*.08);
@@ -1754,7 +1755,7 @@ function announceResult(text,commentaryDetail){
   // A foul result can be reached by more than one landing/update path; call it once per ball.
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
   if(isFoulCall)hitBall.userData.foulAnnounced=true;
-  message(isFoulCall?'FOUL!':text.toUpperCase());
+  message(isFoulCall?'FOUL!':text.toUpperCase(),isFoulCall&&gameMode==='derby');
   if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
   if(text==='Walk')umpireSay('Walk');
   if(!isFoulCall&&gameMode!=='derby')announcePlayByPlay(text,commentaryDetail);
@@ -1881,6 +1882,16 @@ function swingHomeRunDerby(now){
     playMissSound();
     active=false;ball.visible=false;
     scheduleNextPitch(420);
+    return;
+  }
+  // Very early/late or glancing contact can produce a foul instead of a fair ball.
+  if((timingError>.075||pciError>.78)&&Math.random()<.32){
+    playHitSound(.48);
+    active=false;
+    hitBall.userData.foul=true;
+    pendingOutcomeCall='Foul';
+    pendingHitResult={outcome:'Foul',batterPoints:0,pitcherPoints:0};
+    launchFoulBall(pciOffsetX,(pitchProgress-.94)/.13);
     return;
   }
   const timingQuality=1-THREE.MathUtils.clamp(timingError/.13,0,1);
@@ -2536,10 +2547,17 @@ function animate(now){
       const isFairAtWall=Math.abs(crossingX)<=fairBoundary;
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
-        finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
-        announceResult('Home Run');
-        pendingOutcomeCall=null;
-        pendingHitResult=null;
+        if(gameMode==='derby'){
+          // Award the Derby point when the ball actually clears the wall.
+          // No play-by-play or result banner for fair contact in Derby.
+          pendingOutcomeCall=null;
+          pendingHitResult=null;
+        }else{
+          finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
+          announceResult('Home Run');
+          pendingOutcomeCall=null;
+          pendingHitResult=null;
+        }
       }
     }
     hitPhysics.previousPosition.copy(hitBall.position);
