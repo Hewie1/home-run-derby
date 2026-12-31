@@ -611,6 +611,14 @@ let pendingScore=null;
 let pendingHitResult=null;
 let gameStarted=false;
 let gameOver=false;
+let gameMode='live';
+let derbyPhase=null;
+let derbyOrder=[];
+let derbyPhaseEnd=0;
+let derbyClockInterval=null;
+let derbyCpuInterval=null;
+let derbyPlayerScore=0;
+let derbyCpuScore=0;
 
 // Register the lobby action as soon as core game state exists, rather than
 // waiting until the very end of the large scene/audio initialization file.
@@ -628,6 +636,24 @@ document.getElementById('enterBallparkButton').addEventListener('click',()=>{
   startPitcherMenuMusic();
 });
 
+document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    if(gameStarted)return;
+    gameMode=button.dataset.mode;
+    document.querySelectorAll('#modeChoices button[data-mode]').forEach(option=>{
+      const selected=option===button;
+      option.classList.toggle('selected',selected);
+      option.setAttribute('aria-pressed',String(selected));
+    });
+    const derby=gameMode==='derby';
+    document.getElementById('pitcherChoices').classList.toggle('hidden',derby);
+    document.getElementById('modeSubtitle').textContent=derby
+      ?'A pitching machine sends easy 45 MPH pitches right down the middle. Can you out-homer the CPU?'
+      :'Pick your pitcher. Then take your swings.';
+    document.querySelector('.start-card h1').textContent=derby?'60 SECONDS. SWING FOR THE FENCES.':"WHO'S ON THE MOUND?";
+    startButton.innerHTML=derby?'START HOME RUN DERBY <span>➜</span>':'PLAY BALL <span>➜</span>';
+  });
+});
 startButton.addEventListener('click',()=>{
   if(gameStarted)return;
   try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
@@ -637,6 +663,10 @@ startButton.addEventListener('click',()=>{
   stopLobbyMusic();
   try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
   startScreen.classList.add('hidden');
+  if(gameMode==='derby'){
+    startHomeRunDerby();
+    return;
+  }
   updateDuelScore();
   message('PLAY BALL!');
   speakCall('Play ball!',.82,.75);
@@ -1327,6 +1357,7 @@ document.addEventListener('keydown',e=>{
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
+  if(gameMode==='derby'&&derbyPhase!=='player')return;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   if(hitPhysics){
     hitBall.visible=false;
@@ -1348,11 +1379,11 @@ function pitch(){
   active=true;
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
-  duration=(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
-  pitchKind=p.pitches[Math.floor(Math.random()*p.pitches.length)];
+  duration=gameMode==='derby'?2050:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
+  pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
   const releaseHeight=getPitcherThrowingHandPosition().y;
-  let targetX=(Math.random()*2-1)*.48;
-  let targetY=1.12+Math.random()*.92;
+  let targetX=gameMode==='derby'?0:(Math.random()*2-1)*.48;
+  let targetY=gameMode==='derby'?1.78:1.12+Math.random()*.92;
   if(ballsCount>=3){
     // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
     // Compensate for movement so sliders, splitters, and changeups also finish in the zone.
@@ -1369,12 +1400,12 @@ function pitch(){
   targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
   const pitchBaseVelocity=p.pitchVelos?.[pitchKind]??p.velo;
-  const displayedVelocity=pitchBaseVelocity+Math.round(Math.random()*2-1);
+  const displayedVelocity=gameMode==='derby'?45:pitchBaseVelocity+Math.round(Math.random()*2-1);
   pitchReadoutVelocity=displayedVelocity;
   // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
   duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
-  const windupDelay=(current==='chapman'?3100:570)+Math.random()*180;
+  const windupDelay=gameMode==='derby'?520:(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?320:0;
@@ -1400,6 +1431,13 @@ function pitch(){
     if(!active || pitchResultLocked || gameOver)return;
     pitchResultLocked=true;
     try{
+      if(gameMode==='derby'&&derbyPhase==='player'){
+        active=false;
+        ball.visible=false;
+        message('NEXT PITCH!');
+        scheduleNextPitch(350);
+        return;
+      }
       const inZone=isPitchInZone();
       // The visual pitch reaches the plate at this exact timer boundary.
       // Show a small broadcast-style dot at the exact pitch location, then fade it quickly.
@@ -1506,6 +1544,10 @@ function swing(){
   if(!active)return;
   const now=performance.now();if(now<startTime)return;
   if(pitchResultLocked)return;
+  if(gameMode==='derby'&&derbyPhase==='player'){
+    swingHomeRunDerby(now);
+    return;
+  }
   const p=(now-startTime)/duration;
   pitchResultLocked=true;
   clearTimeout(pitchTimeout);swingUntil=now+1050;
@@ -1715,6 +1757,119 @@ function announceResult(text,commentaryDetail){
   }
 }
 
+function updateDerbyClock(){
+  const remaining=Math.max(0,Math.ceil((derbyPhaseEnd-Date.now())/1000));
+  const clock=document.getElementById('derbyClock');
+  if(clock)clock.textContent='0:'+String(remaining).padStart(2,'0');
+}
+function startHomeRunDerby(){
+  gameMode='derby';
+  derbyPlayerScore=0;derbyCpuScore=0;
+  batterScore=0;pitcherScore=0;
+  ballsCount=0;strikesCount=0;atBatNumber=1;
+  document.getElementById('derbyHud').classList.remove('hidden');
+  document.getElementById('batterScoreLabel').textContent='YOU';
+  document.getElementById('pitcherScoreLabel').textContent='CPU';
+  document.getElementById('pitcherName').textContent='PITCHING MACHINE';
+  document.getElementById('cardName').textContent='PITCHING MACHINE';
+  document.getElementById('pitchRepertoire').textContent='45 MPH · DOWN THE MIDDLE';
+  $('veloRating').textContent='45';
+  $('controlRating').textContent='99';
+  $('breakRating').textContent='0';
+  updateDuelScore();
+  derbyOrder=Math.random()<.5?['player','cpu']:['cpu','player'];
+  message(derbyOrder[0]==='player'?'YOU BAT FIRST!':'CPU BATS FIRST!');
+  speakCall(derbyOrder[0]==='player'?'You are up first!':'The CPU will bat first!',.9,.9);
+  beginDerbyPhase(derbyOrder[0]);
+}
+function beginDerbyPhase(phase){
+  if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
+  if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  nextPitchToken++;
+  active=false;ball.visible=false;
+  derbyPhase=phase;
+  derbyPhaseEnd=Date.now()+60000;
+  const round=document.getElementById('derbyRound');
+  const note=document.getElementById('derbyHudNote');
+  if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
+  if(note)note.textContent=phase==='player'?'SWING AT THE SLOW PITCHES · 1 POINT PER HOMER':'THE CPU IS TAKING ITS ROUND';
+  updateDerbyClock();
+  derbyClockInterval=setInterval(()=>{
+    updateDerbyClock();
+    if(Date.now()>=derbyPhaseEnd){
+      clearInterval(derbyClockInterval);derbyClockInterval=null;
+      endDerbyPhase();
+    }
+  },100);
+  if(phase==='player'){
+    message('GET READY! EVERY HOME RUN IS A POINT!');
+    scheduleNextPitch(850);
+  }else{
+    message('CPU IS UP! WATCH THE SCORE!');
+    derbyCpuInterval=setInterval(()=>{
+      if(gameOver||derbyPhase!=='cpu')return;
+      if(Math.random()<.36){
+        derbyCpuScore++;
+        pitcherScore=derbyCpuScore;
+        updateDuelScore();
+        message('CPU HOME RUN! +1');
+        playCrowdCheer(.72);
+        announcePlayByPlay('Home Run');
+      }
+    },3000);
+  }
+}
+function endDerbyPhase(){
+  if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  nextPitchToken++;
+  active=false;ball.visible=false;
+  if(derbyPhase==='player'){
+    derbyPlayerScore=batterScore;
+  }else{
+    derbyCpuScore=pitcherScore;
+  }
+  const next=derbyOrder[0]==='player'?'cpu':'player';
+  if(derbyPhase!==next){
+    beginDerbyPhase(next);
+    return;
+  }
+  finishHomeRunDerby();
+}
+function finishHomeRunDerby(){
+  gameOver=true;active=false;
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
+  if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
+  if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
+  const won=derbyPlayerScore>derbyCpuScore;
+  $('gameOverTitle').textContent=won?'YOU WIN!':derbyPlayerScore===derbyCpuScore?'IT’S A TIE!':'YOU LOSE!';
+  $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - CPU ${derbyCpuScore}`;
+  $('gameOverScreen').classList.remove('hidden');
+  $('game').classList.remove('game-active');
+  playEndMusic(won);
+}
+function swingHomeRunDerby(now){
+  pitchResultLocked=true;
+  clearTimeout(pitchTimeout);clearTimeout(pitchSfxTimeout);
+  swingUntil=now+1050;
+  batter.userData.swingStart=now;
+  batter.userData.swingRecoverStart=0;
+  const origin=ball.position.clone();
+  const pciTarget=getPCIWorldTarget();
+  batter.userData.swingTarget=pciTarget?pciTarget.clone():origin.clone();
+  playHitSound(1);
+  launchHit(1,'Home Run',0,1.25,0,origin);
+  active=false;ball.visible=false;
+  batterScore++;derbyPlayerScore=batterScore;
+  updateDuelScore();
+  message('HOME RUN! +1 POINT!');
+  playCrowdCheer(1);
+  announcePlayByPlay('Home Run');
+  scheduleNextPitch(1250);
+}
+
 function updateDuelScore(){
   if(document.getElementById('batterScore'))$('batterScore').textContent=batterScore;
   if(document.getElementById('pitcherScore'))$('pitcherScore').textContent=pitcherScore;
@@ -1744,7 +1899,7 @@ function playEndMusic(won){
 }
 
 function checkGameOver(){
-  if(gameOver||(batterScore<10&&pitcherScore<10))return;
+  if(gameMode==='derby'||gameOver||(batterScore<10&&pitcherScore<10))return;
   gameOver=true;
   active=false;
   nextPitchToken++;
@@ -1810,7 +1965,10 @@ soundToggle.addEventListener('click',()=>{
   soundToggle.setAttribute('aria-pressed',String(soundMuted));
   soundToggle.setAttribute('aria-label',soundMuted?'Unmute sound':'Mute sound');
   soundToggle.textContent=soundMuted?'SOUND OFF':'SOUND ON';
-  if(!soundMuted&&!gameStarted)startScreenMusic();
+  if(!soundMuted&&!gameStarted){
+    if(startScreen&&!startScreen.classList.contains('hidden'))startPitcherMenuMusic();
+    else startScreenMusic();
+  }
 });
 // Default PCI to the center of the raised strike zone.
 pciX=innerWidth*.5;
