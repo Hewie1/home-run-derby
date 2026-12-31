@@ -612,7 +612,11 @@ let pendingHitResult=null;
 let gameStarted=false;
 let gameOver=false;
 let lastBallSpinNow=0;
-applyPitcherAppearance();
+try{
+  applyPitcherAppearance();
+}catch(error){
+  console.error('Initial pitcher appearance failed; keeping the game available:',error);
+}
 
 let audioContext=null;
 let masterGain=null;
@@ -1307,12 +1311,12 @@ function pitch(){
   const windupDelay=(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
-  const skenesGlovePrep=current==='skenes'?550:0;
-  const skenesGloveHold=current==='skenes'?350:0;
-  const skenesGloveLower=current==='skenes'?500:0;
-  const skenesTurnToSet=current==='skenes'?520:0;
+  const skenesGlovePrep=current==='skenes'?320:0;
+  const skenesGloveHold=current==='skenes'?180:0;
+  const skenesGloveLower=current==='skenes'?300:0;
+  const skenesTurnToSet=current==='skenes'?300:0;
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=current==='skenes'?2200:current==='chapman'?2600:1600;
+  const windDuration=current==='skenes'?1500:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1741,7 +1745,7 @@ function animate(now){
   // Keep Skenes' preparation timing in animate() scope because the glove
   // animation below runs after the body-windup branch has completed.
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
-  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-1920):0;
+  const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-1100):0;
   if(active&&now<startTime){
     const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
     // Before Skenes starts his windup, square his chest to home plate for
@@ -1754,7 +1758,7 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=current==='skenes'?.16:current==='chapman'?.22:.40, holdEnd=current==='skenes'?.28:current==='chapman'?.38:.57;
+    const liftEnd=current==='skenes'?.13:current==='chapman'?.22:.40, holdEnd=current==='skenes'?.20:current==='chapman'?.38:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
@@ -1767,7 +1771,7 @@ function animate(now){
     // Carry the pitcher's center of mass toward the plate as the stride foot drives down.
     pitcher.position.z=pitcherWindup.basePosition.z+.9*drive;
     if(skenesPrepActive){
-      const turnProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-1500,0,520);
+      const turnProgress=THREE.MathUtils.smoothstep(skenesPrepElapsed-800,0,300);
       pitcher.rotation.y=THREE.MathUtils.lerp(0,-Math.PI/2,turnProgress);
       pitcher.rotation.x=0;
       pitcher.rotation.z=0;
@@ -1879,7 +1883,7 @@ function animate(now){
         const forearm=gloveArm.userData.forearm;
         // Lift from the shoulder, then flex the elbow so the glove reaches
         // the lower face instead of keeping the whole arm rigid and straight.
-        const raiseEnd=550,holdEnd=900,lowerEnd=1400;
+        const raiseEnd=320,holdEnd=500,lowerEnd=800;
         const raise=THREE.MathUtils.smoothstep(skenesPrepElapsed,0,raiseEnd);
         const lower=THREE.MathUtils.smoothstep(skenesPrepElapsed-holdEnd,0,lowerEnd-holdEnd);
         const armLift=raise*(1-lower);
@@ -2389,13 +2393,14 @@ const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
 startButton.addEventListener('click',()=>{
   if(gameStarted)return;
-  ensureAudio();
-  applySelectedPitcher();
+  // Starting the game must not depend on optional audio or cosmetic setup.
+  try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
+  try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}
   gameStarted=true;
   document.getElementById('game').classList.add('game-active');
   if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
   startMusicStarted=false;
-  startOrgan();
+  try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
   startScreen.classList.add('hidden');
   updateDuelScore();
   message('PLAY BALL!');
