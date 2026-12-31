@@ -151,3 +151,46 @@
 #enterBallparkButton span{margin-left:10px}
 .welcome-footer{margin-top:23px;font:800 10px "Barlow Condensed";letter-spacing:.16em;color:#718395}
 @media(max-width:600px){.welcome-content{padding:30px 18px 23px;margin-top:-8vh}.welcome-ball{width:52px;height:52px;right:6%;top:8%}.welcome-kicker{font-size:10px}.welcome-content p{font-size:12px}.welcome-footer{font-size:8px}.welcome-stadium{height:35%}}
+
+
+/* Playful motion on the welcome screen. */
+@keyframes cloud-drift-one {
+  0%,100% { transform: translate3d(-10px,0,0) scale(.85); }
+  50% { transform: translate3d(42px,9px,0) scale(.9); }
+}
+@keyframes cloud-drift-two {
+  0%,100% { transform: translate3d(12px,0,0) scale(1.15); }
+  50% { transform: translate3d(-48px,-8px,0) scale(1.08); }
+}
+@keyframes welcome-ball-bounce {
+  0%,100% { transform: translateY(0) rotate(-24deg); }
+  50% { transform: translateY(-17px) rotate(155deg); }
+}
+@keyframes welcome-card-float {
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+@keyframes diamond-glow {
+  0%,100% { box-shadow: 0 0 0 5px #338b53; }
+  50% { box-shadow: 0 0 0 5px #338b53, 0 0 24px 8px rgba(255,244,190,.75); }
+}
+@keyframes stadium-light-flash {
+  0%,100% { opacity: .72; filter: drop-shadow(0 0 5px white); }
+  50% { opacity: 1; filter: drop-shadow(0 0 13px white); }
+}
+@keyframes play-button-pop {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.035); }
+}
+.cloud-one { animation: cloud-drift-one 9s ease-in-out infinite; }
+.cloud-two { animation: cloud-drift-two 12s ease-in-out infinite; }
+.welcome-ball { animation: welcome-ball-bounce 2.8s ease-in-out infinite; }
+.welcome-content { animation: welcome-card-float 4s ease-in-out infinite; }
+.field-diamond { animation: diamond-glow 3.2s ease-in-out infinite; }
+.stadium-lights { animation: stadium-light-flash 2.4s ease-in-out infinite; }
+#enterBallparkButton { animation: play-button-pop 2.2s ease-in-out infinite; }
+#enterBallparkButton:hover, #enterBallparkButton:active { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cloud-one,.cloud-two,.welcome-ball,.welcome-content,.field-diamond,
+  .stadium-lights,#enterBallparkButton,.welcome-star { animation: none!important; }
+}
