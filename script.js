@@ -1388,7 +1388,9 @@ function pitch(){
   // Preserve live-mode velocity adjustment; Derby has its own 70–80 MPH timing.
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
-  const windupDelay=gameMode==='derby'?520:(current==='chapman'?3100:570)+Math.random()*180;
+  // Give Derby pitches a complete, clearly visible pitcher delivery before release.
+  // The ball remains a straight 70–80 MPH fastball aimed at the middle of the plate.
+  const windupDelay=gameMode==='derby'?1250:(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?320:0;
@@ -1398,7 +1400,7 @@ function pitch(){
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=gameMode==='derby'?500:current==='skenes'?1900:current==='chapman'?2600:1600;
+  const windDuration=gameMode==='derby'?1200:current==='skenes'?1900:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
