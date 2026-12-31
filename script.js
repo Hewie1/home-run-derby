@@ -1550,6 +1550,7 @@ function swing(){
   if(!active)return;
   const now=performance.now();if(now<startTime)return;
   if(pitchResultLocked)return;
+  if(gameMode==='derby'&&derbyPhase==='cpu')return;
   if(gameMode==='derby'&&derbyPhase==='player'){
     swingHomeRunDerby(now);
     return;
