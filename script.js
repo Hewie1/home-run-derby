@@ -502,7 +502,7 @@ function applyPitcherAppearance(){
   const hairColors={randy:0x33251d,skenes:0xc9a36a,chapman:0x241a16,clemens:0x8a3d24};
   const capColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
   const gloveColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
-  const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
+  const skinColors={randy:0xf0c6a5,skenes:0xf3d0b2,chapman:0x75452f,clemens:0xf0c29d};
   jerseyMeshes.forEach(mesh=>mesh.material.color.setHex(jerseyColors[current]));
   if(head)head.material.color.setHex(skinColors[current]);
   pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.traverse(part=>{if(part.isMesh)part.material.color.setHex(skinColors[current]);}));
@@ -1336,7 +1336,7 @@ function pitch(){
   const skenesGloveLower=current==='skenes'?300:0;
   const skenesTurnToSet=current==='skenes'?300:0;
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=current==='skenes'?1500:current==='chapman'?2600:1600;
+  const windDuration=current==='skenes'?1900:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1761,7 +1761,7 @@ function animate(now){
   requestAnimationFrame(animate);
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
-  const windDuration=current==='skenes'?2200:current==='chapman'?2600:1600;
+  const windDuration=current==='skenes'?1900:current==='chapman'?2600:1600;
   // Keep Skenes' preparation timing in animate() scope because the glove
   // animation below runs after the body-windup branch has completed.
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
@@ -1778,7 +1778,7 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=current==='skenes'?.13:current==='chapman'?.22:.40, holdEnd=current==='skenes'?.20:current==='chapman'?.38:.57;
+    const liftEnd=current==='skenes'?.16:current==='chapman'?.22:.40, holdEnd=current==='skenes'?.28:current==='chapman'?.38:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
