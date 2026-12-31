@@ -1857,9 +1857,12 @@ function beginDerbyPhase(phase){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
   nextPitchToken++;
-  active=false;ball.visible=false;
+  active=false;ball.visible=false;pitchResultLocked=false;
   if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
+  pendingHitResult=null;pendingOutcomeCall=null;
   derbyPhase=phase;
   if(phase==='player'){
     // Return the player's PCI to the center after the CPU has used its own aim point.
@@ -1889,20 +1892,26 @@ function beginDerbyPhase(phase){
       clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;return;
     }
     if(Date.now()>=derbyPhaseEnd)return;
-    if(active&&Date.now()-derbyPitchStartedAt>12000){
-      // Recover a pitch whose flight or resolution callback never completed.
+    const pitchAge=Date.now()-derbyPitchStartedAt;
+    if(active&&pitchAge>12000){
+      // Recover only a genuinely stalled incoming pitch. A completed swing's
+      // batted-ball flight is a separate state and must be allowed to finish.
       active=false;ball.visible=false;pitchResultLocked=false;
       if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
       if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
       if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
       pendingOutcomeCall=null;pendingHitResult=null;
     }
-    if(!active&&!nextPitchTimeout){
-       // Recover orphaned result state as well as stalled pitch flights.
-       if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
-       pendingHitResult=null;pendingOutcomeCall=null;pitchResultLocked=false;
-       scheduleNextPitch(250);
-     }
+    // A fair or foul batted ball owns the game until its landing callback
+    // resolves it and schedules the next pitch. Never erase it just because
+    // the pitcher is temporarily inactive.
+    if(!active&&(hitPhysics||pendingHitResult||pendingOutcomeCall)&&pitchAge>20000){
+      hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;
+      pendingHitResult=null;pendingOutcomeCall=null;pitchResultLocked=false;
+    }
+    if(!active&&!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!nextPitchTimeout){
+      scheduleNextPitch(250);
+    }
   },1000);
   // The CPU actively takes swings during its round, with a much stronger scoring rate.
   if(phase==='cpu'){
