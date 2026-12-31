@@ -617,6 +617,11 @@ let gameOver=false;
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
 const welcomeScreen=document.getElementById('welcomeScreen');
+// Always boot into the welcome screen. Never resume an at-bat from page load.
+welcomeScreen.classList.remove('hidden');
+startScreen.classList.add('hidden');
+document.getElementById('game').classList.remove('game-active');
+
 document.getElementById('enterBallparkButton').addEventListener('click',()=>{
   welcomeScreen.classList.add('hidden');
   startScreen.classList.remove('hidden');
