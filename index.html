@@ -182,7 +182,11 @@
       }
       if(button.id==='startButton'||button.id==='startDerbyButton'){
         event.preventDefault();event.stopImmediatePropagation();stopMusic();
-        window.dispatchEvent(new CustomEvent('diamond-launch-game',{detail:{mode:button.id==='startDerbyButton'?'derby':'live'}}));
+        const mode=button.id==='startDerbyButton'?'derby':'live';
+        // Call the game launch bridge directly so these controls do not depend
+        // on a second document/window event listener being available.
+        if(typeof window.diamondLaunchGame==='function')window.diamondLaunchGame(mode);
+        else window.dispatchEvent(new CustomEvent('diamond-launch-game',{detail:{mode}}));
       }
     },true);
     window.addEventListener('diamond-game-starting',stopMusic);
