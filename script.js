@@ -1,3 +1,11 @@
+// Register the launch bridge before expensive 3D scene construction.
+// Button clicks are queued until the game initialization reaches its launch code.
+window.__diamondPendingLaunch=window.__diamondPendingLaunch||null;
+window.diamondLaunchGame=(mode)=>{
+  if(mode!=='live'&&mode!=='derby')return;
+  window.__diamondPendingLaunch=mode;
+  if(typeof window.__diamondRunLaunch==='function')window.__diamondRunLaunch(mode);
+};
 const viewport=document.getElementById('viewport');
 
 // Welcome screen transition is handled directly in index.html so it still works if game initialization fails.
@@ -638,16 +646,27 @@ window.addEventListener('diamond-pitcher-selected',event=>{
   current=name;
   try{applySelectedPitcher();}catch(error){console.error('Could not update selected pitcher:',error);}
 });
-// Expose one direct launch bridge for the two setup-screen buttons.
-window.diamondLaunchGame=(mode)=>{
+// Once the game state and launch functions exist, service any queued button click.
+window.__diamondRunLaunch=(mode)=>{
   if(gameStarted)return;
-  if(mode==='live'||mode==='derby')gameMode=mode;
+  if(mode!=='live'&&mode!=='derby')return;
+  gameMode=mode;
+  window.__diamondPendingLaunch=null;
   window.dispatchEvent(new Event('diamond-game-starting'));
-  launchSelectedGame();
+  try{
+    launchSelectedGame();
+  }catch(error){
+    console.error('Game launch failed:',error);
+    gameStarted=false;
+    gameElement.classList.remove('game-active','derby-active');
+    [welcomeScreen,startScreen,pitcherScreen,derbySetupScreen].forEach(screen=>screen.classList.add('hidden'));
+    (mode==='derby'?derbySetupScreen:pitcherScreen).classList.remove('hidden');
+  }
 };
 window.addEventListener('diamond-launch-game',event=>{
   window.diamondLaunchGame(event.detail?.mode);
 });
+if(window.__diamondPendingLaunch)window.__diamondRunLaunch(window.__diamondPendingLaunch);
 let lastBallSpinNow=0;
 try{
   applyPitcherAppearance();

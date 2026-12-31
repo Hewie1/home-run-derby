@@ -181,12 +181,15 @@
         window.dispatchEvent(new CustomEvent('diamond-pitcher-selected',{detail:{pitcher:button.dataset.pitcher}}));return;
       }
       if(button.id==='startButton'||button.id==='startDerbyButton'){
-        event.preventDefault();event.stopImmediatePropagation();stopMusic();
+        event.preventDefault();event.stopImmediatePropagation();
         const mode=button.id==='startDerbyButton'?'derby':'live';
-        // Call the game launch bridge directly so these controls do not depend
-        // on a second document/window event listener being available.
+        try{stopMusic();}catch(error){console.warn('Menu audio could not stop cleanly:',error);}
+        // Queue the selected mode if the 3D game script has not finished booting.
         if(typeof window.diamondLaunchGame==='function')window.diamondLaunchGame(mode);
-        else window.dispatchEvent(new CustomEvent('diamond-launch-game',{detail:{mode}}));
+        else{
+          window.__diamondPendingLaunch=mode;
+          window.dispatchEvent(new CustomEvent('diamond-launch-game',{detail:{mode}}));
+        }
       }
     },true);
     window.addEventListener('diamond-game-starting',stopMusic);
@@ -196,6 +199,6 @@
   })();
   </script>
   <script src="./node_modules/three/build/three.js"></script>
-  <script src="script.js?v=20261231-menu-audio-v3"></script>
+  <script src="script.js?v=20261231-launch-queue-v4"></script>
 </body>
 </html>
