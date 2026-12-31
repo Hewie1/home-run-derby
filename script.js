@@ -1520,10 +1520,11 @@ function swing(){
   pci.dataset.contact=pciGrade;
   if(pci.contactGradeTimer)clearTimeout(pci.contactGradeTimer);
   pci.contactGradeTimer=setTimeout(()=>{pci.dataset.contact='';},850);
-  // Edge contact in any direction has a stronger chance to go foul.
+  // Near-miss swings around the edge of the PCI are more likely to nick
+  // the ball foul, including slightly early or late contact.
   const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
-  if(timingError<=.045 && edgeContact>.34){
-    const foulChance=THREE.MathUtils.clamp(.04+(edgeContact-.28)*.22,.04,.18);
+  if(timingError<=.075 && pciError>.22 && edgeContact>.20){
+    const foulChance=THREE.MathUtils.clamp(.16+(edgeContact-.20)*.42+(0.075-timingError)*.9,.16,.58);
     if(Math.random()<foulChance){
       // Cut off any strike recording that may already have started as the swing reaches contact.
       if(activeUmpireStrikeSource){
