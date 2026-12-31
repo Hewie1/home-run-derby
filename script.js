@@ -2,24 +2,7 @@ const viewport=document.getElementById('viewport');
 
 // Welcome screen transition is handled directly in index.html so it still works if game initialization fails.
 
-// Capture pitcher-card clicks at the document level so no scene overlay,
-// nested element, or later listener can swallow the lobby selection.
-document.addEventListener('click',event=>{
-  const button=event.target.closest?.('#pitcherChoices button[data-pitcher]');
-  if(!button || gameStarted || !pitchers[button.dataset.pitcher])return;
-  event.preventDefault();
-  current=button.dataset.pitcher;
-  document.querySelectorAll('#pitcherChoices button[data-pitcher]').forEach(choice=>{
-    const selected=choice===button;
-    choice.classList.toggle('selected',selected);
-    choice.setAttribute('aria-pressed',String(selected));
-  });
-  try{
-    applySelectedPitcher();
-  }catch(error){
-    console.error('Could not refresh selected pitcher preview:',error);
-  }
-},true);
+// Pitcher selection is delegated by the independent start-screen controller.
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x08111b);
 scene.fog=new THREE.FogExp2(0x08111b,.006);
@@ -649,13 +632,18 @@ function launchSelectedGame(){
   if(gameMode==='derby'){startHomeRunDerby();return;}
   updateDuelScore();message('PLAY BALL!');speakCall('Play ball!',.82,.75);scheduleNextPitch(2800);
 }
-document.addEventListener('click',event=>{
-  const button=event.target.closest?.('#startButton,#startDerbyButton');
-  if(!button)return;
-  event.preventDefault();
-  event.stopPropagation();
+window.addEventListener('diamond-pitcher-selected',event=>{
+  const name=event.detail?.pitcher;
+  if(gameStarted||!pitchers[name])return;
+  current=name;
+  try{applySelectedPitcher();}catch(error){console.error('Could not update selected pitcher:',error);}
+});
+window.addEventListener('diamond-launch-game',event=>{
+  if(gameStarted)return;
+  if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
+  window.dispatchEvent(new Event('diamond-game-starting'));
   launchSelectedGame();
-},true);
+});
 let lastBallSpinNow=0;
 try{
   applyPitcherAppearance();
@@ -2732,31 +2720,4 @@ function applySelectedPitcher(){
 
 $('playAgainButton').addEventListener('click',()=>location.reload());
 
-window.addEventListener('diamond-menu-change',()=>{
-  stopLobbyMusic();
-  startPitcherMenuMusic();
-});
-
-// Try lobby music as soon as the page loads. Browsers that permit audible
-// autoplay will start it immediately; browsers that block it are retried when
-// the page becomes active or the visitor makes their first interaction.
-startScreenMusic();
-const retryLobbyMusic=()=>{
-  if(gameStarted||soundMuted||startMusicTimer)return;
-  if(welcomeScreen&&!welcomeScreen.classList.contains('hidden'))startScreenMusic();
-  else if(isLobbyMenuVisible())startPitcherMenuMusic();
-};
-const unlockStartMusic=()=>{
-  const audio=ensureAudio();
-  if(audio&&audio.state!=='running')audio.resume().then(retryLobbyMusic).catch(()=>{});
-  retryLobbyMusic();
-};
-window.addEventListener('pointerdown',unlockStartMusic);
-window.addEventListener('keydown',unlockStartMusic);
-window.addEventListener('focus',retryLobbyMusic);
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden)retryLobbyMusic();
-});
-if(audioContext){
-  audioContext.addEventListener('statechange',retryLobbyMusic);
-}
+// Start-screen music and navigation are owned by the independent controller in index.html.
