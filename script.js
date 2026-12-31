@@ -635,14 +635,10 @@ function showPitcherScreen(){hideAllStartScreens();pitcherScreen.classList.remov
 function showDerbySetup(){hideAllStartScreens();derbySetupScreen.classList.remove('hidden');startPitcherMenuMusic();}
 welcomeScreen.classList.remove('hidden');startScreen.classList.add('hidden');pitcherScreen.classList.add('hidden');derbySetupScreen.classList.add('hidden');
 gameElement.classList.remove('game-active');
-// Welcome button is handled by the early capture-phase listener below.
-document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>button.addEventListener('click',()=>{
-  if(gameStarted)return;
-  gameMode=button.dataset.mode;
-  if(gameMode==='live')showPitcherScreen();else showDerbySetup();
-}));
-document.getElementById('backToModesFromPitcher').addEventListener('click',showModeScreen);
-document.getElementById('backToModesFromDerby').addEventListener('click',showModeScreen);
+// Mode screens are transitioned by the early, 3D-independent menu controller in index.html.
+window.addEventListener('diamond-mode-selected',event=>{
+  if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
+});
 function launchSelectedGame(){
   if(gameStarted)return;
   try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
