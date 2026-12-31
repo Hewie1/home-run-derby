@@ -500,6 +500,8 @@ function applyPitcherAppearance(){
   const head=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
   const jerseyColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
   const hairColors={randy:0x33251d,skenes:0xc9a36a,chapman:0x241a16,clemens:0x8a3d24};
+  const capColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
+  const gloveColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
   const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
   jerseyMeshes.forEach(mesh=>mesh.material.color.setHex(jerseyColors[current]));
   if(head)head.material.color.setHex(skinColors[current]);
@@ -525,7 +527,7 @@ function applyPitcherAppearance(){
   });
   const gloveArm=pitcherArmsForAppearance.find(arm=>arm.userData.personArm!==throwingSide);
   if(gloveArm){
-    const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0x24282d,.72));
+    const glove=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(gloveColors[current],.72));
     glove.name='single-fielding-glove';
     glove.scale.set(1.12,.82,.62);
     // Angle the glove slightly back across the face so its palm can cover the mouth.
@@ -548,7 +550,7 @@ function applyPitcherAppearance(){
       wrist.position.set(0,-.27,.10);
       wrist.userData.pitcherAppearance=true;
       lowerArm.add(wrist);
-      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(0x171b20,.78));
+      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.24,12),mat(gloveColors[current],.78));
       cuff.name='fielding-glove-cuff';
       cuff.position.set(0,-.16,.10);
       cuff.userData.pitcherAppearance=true;
@@ -556,6 +558,19 @@ function applyPitcherAppearance(){
     }
   }
 
+  // Match each pitcher's cap to the same team color as the jersey and glove.
+  const capColor=capColors[current];
+  const capCrown=addAccent(
+    new THREE.SphereGeometry(.405,24,14,0,Math.PI*2,0,Math.PI/2),
+    mat(capColor,.68),0,3.98,0
+  );
+  capCrown.name='pitcher-baseball-cap-crown';
+  const capBrim=addAccent(
+    new THREE.SphereGeometry(.43,24,10),
+    mat(capColor,.62),0,3.99,.28
+  );
+  capBrim.name='pitcher-baseball-cap-brim';
+  capBrim.scale.set(1.08,.09,.72);
   const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
   pitcher.scale.set(scales[current],scales[current],scales[current]);
   const addAccent=(geometry,material,x,y,z)=>{
