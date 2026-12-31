@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diamond Live</title>
-  <link rel="stylesheet" href="styles.css?v=20261231-derby-70-80" />
+  <link rel="stylesheet" href="styles.css?v=20261231-startscreens-v2" />
 </head>
 <body>
   <main id="game">
@@ -24,32 +24,53 @@
         <div class="welcome-footer">PICK YOUR PITCHER • SWING FOR THE FENCES</div>
       </div>
     </section>
-    <section id="startScreen" class="start-screen hidden" aria-label="Choose your pitcher">
-      <div class="start-card">
-        <div class="lobby-topline"><span>★ THE BIG LEAGUE SHOWDOWN ★</span><span class="lobby-live"><i></i> LIVE FROM THE BALLPARK</span></div>
-        <div class="start-brand"><b>DIAMOND</b><span>LIVE</span></div>
-        <p>CHOOSE YOUR GAME</p>
-        <h1>HOW DO YOU WANT TO PLAY?</h1>
+    <section id="startScreen" class="start-screen hidden" aria-label="Choose game mode">
+      <div class="menu-sparks" aria-hidden="true"><i>✦</i><i>⚾</i><i>✦</i><i>★</i></div>
+      <div class="start-card mode-card">
+        <div class="lobby-topline"><span>★ DIAMOND LIVE ★</span><span class="lobby-live"><i></i> GAME SELECT</span></div>
+        <div class="start-brand"><b>CHOOSE YOUR</b><span>GAME!</span></div>
+        <p>ONE BALLPARK. TWO WAYS TO PLAY.</p>
         <div class="mode-choices" id="modeChoices">
-          <button class="selected" type="button" data-mode="live" aria-pressed="true"><b>⚾</b><span>LIVE AT-BATS</span><small>Face the legends. Play the full pitcher-versus-batter challenge.</small></button>
-          <button type="button" data-mode="derby" aria-pressed="false"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Slow pitches down the middle. Every homer counts.</small></button>
+          <button type="button" data-mode="live" aria-label="Choose Live At-Bats"><b>⚾</b><span>LIVE AT-BATS</span><small>Pick a legendary pitcher. Play the full baseball showdown.</small><em>CHOOSE LIVE AT-BATS ➜</em></button>
+          <button type="button" data-mode="derby" aria-label="Choose Home Run Derby"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Hit bombs. Beat the CPU.</small><em>CHOOSE HOME RUN DERBY ➜</em></button>
         </div>
-        <div class="lobby-subtitle" id="modeSubtitle">Pick your pitcher. Then take your swings.</div>
+        <div class="lobby-bottom"><span>YOUR GAME. YOUR MOMENT.</span><span>LET'S PLAY!</span></div>
+      </div>
+    </section>
+    <section id="pitcherScreen" class="start-screen setup-screen hidden" aria-label="Choose your pitcher">
+      <div class="menu-sparks" aria-hidden="true"><i>⚾</i><i>✦</i><i>★</i></div>
+      <div class="start-card pitcher-menu-card">
+        <div class="lobby-topline"><span>LIVE AT-BATS</span><span class="lobby-live"><i></i> PICK YOUR MATCHUP</span></div>
+        <div class="start-brand"><b>WHO'S ON THE</b><span>MOUND?</span></div>
+        <p>CHOOSE YOUR OPPONENT</p>
         <div class="pitcher-choices" id="pitcherChoices">
           <button class="selected pitcher-choice-randy" type="button" data-pitcher="randy" aria-pressed="true"><b>51</b><span>Randy Johnson</span><small>LEFT-HANDER · 97 MPH</small><em>THE BIG UNIT</em></button>
           <button class="pitcher-choice-skenes" type="button" data-pitcher="skenes" aria-pressed="false"><b>30</b><span>Paul Skenes</span><small>RIGHT-HANDER · 100 MPH</small><em>POWER ARM</em></button>
           <button class="pitcher-choice-chapman" type="button" data-pitcher="chapman" aria-pressed="false"><b>54</b><span>Aroldis Chapman</span><small>LEFT-HANDER · 103 MPH</small><em>TRIPLE-DIGIT HEAT</em></button>
           <button class="pitcher-choice-clemens" type="button" data-pitcher="clemens" aria-pressed="false"><b>21</b><span>Roger Clemens</span><small>RIGHT-HANDER · 98 MPH</small><em>THE ROCKET</em></button>
         </div>
-        <div class="lobby-bottom"><span>FOUR LEGENDS. ONE BATTER.</span><span>CHOOSE YOUR CHALLENGE</span></div>
-        <button id="startButton" type="button">PLAY BALL <span>➜</span></button>
+        <div class="setup-actions"><button class="back-menu-button" id="backToModesFromPitcher" type="button">‹ GAME MODES</button><button id="startButton" type="button">PLAY BALL <span>➜</span></button></div>
+      </div>
+    </section>
+    <section id="derbySetupScreen" class="start-screen setup-screen hidden" aria-label="Home Run Derby setup">
+      <div class="menu-sparks derby-sparks" aria-hidden="true"><i>💥</i><i>⚾</i><i>✦</i><i>★</i></div>
+      <div class="start-card derby-menu-card">
+        <div class="lobby-topline"><span>HOME RUN DERBY</span><span class="lobby-live"><i></i> DERBY TIME</span></div>
+        <div class="derby-hero-ball" aria-hidden="true">⚾</div>
+        <div class="start-brand"><b>SWING FOR THE</b><span>FENCES!</span></div>
+        <p>60 SECONDS. HOW MANY CAN YOU HIT?</p>
+        <div class="derby-rules">
+          <div><b>⏱</b><span>60 SECONDS</span><small>One timed round each</small></div>
+          <div><b>🔥</b><span>70–80 MPH</span><small>Fastballs down the middle</small></div>
+          <div><b>🏆</b><span>PERFECT CONTACT</span><small>Center the PCI. Nail the timing.</small></div>
+        </div>
+        <div class="setup-actions"><button class="back-menu-button" id="backToModesFromDerby" type="button">‹ GAME MODES</button><button id="startDerbyButton" type="button">START DERBY! <span>➜</span></button></div>
       </div>
     </section>
     <div id="viewport"></div>
     <header class="top-hud">
       <div class="brand"><b>DIAMOND</b><span>LIVE</span></div>
       <div class="matchup"><span>CHALLENGE MATCHUP</span><strong id="pitcherName">R. Johnson</strong></div>
-      <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Mute sound">SOUND ON</button>
     </header>
     <section id="derbyHud" class="derby-hud hidden" aria-label="Home run derby score and timer">
       <div class="derby-round" id="derbyRound">PLAYER DERBY</div>
@@ -84,6 +105,6 @@
     </div>
   </main>
   <script src="./node_modules/three/build/three.js"></script>
-  <script src="script.js?v=20261231-derby-70-80"></script>
+  <script src="script.js?v=20261231-startscreens-v2"></script>
 </body>
 </html>
