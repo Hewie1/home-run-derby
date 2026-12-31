@@ -925,15 +925,21 @@ function speakCall(text,rate=.9,pitch=.85){
   if(soundMuted||!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
+  const voices=window.speechSynthesis.getVoices();
+  const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
+  const projectedVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
+  if(projectedVoice)utterance.voice=projectedVoice;
   utterance.rate=rate;
   utterance.pitch=pitch;
+  utterance.volume=1;
   window.speechSynthesis.speak(utterance);
 }
 
 function umpireSay(call){
   const aliases={
     'Strike!':'strike','Strike':'strike','Strike 3!':'strike3','Strike 3':'strike3',
-    'Strikeout!':'strikeout','Strikeout':'strikeout','Ball!':'ball','Ball':'ball','Walk':'walk'
+    'Strikeout!':'strikeout','Strikeout':'strikeout','Ball!':'ball','Ball':'ball','Walk':'walk',
+    'Foul':'foul','Foul ball!':'foul'
   };
   const key=aliases[call]||call;
   // Never play an umpire strike call while a foul ball is being announced/resolved.
