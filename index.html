@@ -109,35 +109,6 @@
   <script>
   // One early, delegated controller owns every start-screen control.
   (() => {
-    let launchRequestAt=0;
-    let launchWatchdog=null;
-    let lastStartupError='';
-    function showLaunchFailure(message){
-      let panel=document.getElementById('diamondLaunchFailure');
-      if(!panel){
-        panel=document.createElement('div');
-        panel.id='diamondLaunchFailure';
-        panel.style.cssText='position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,8,16,.94);color:#fff;font:600 16px/1.5 system-ui,sans-serif;text-align:center';
-        const card=document.createElement('div');
-        card.style.cssText='max-width:560px;padding:28px;border:1px solid #e2b84b;border-radius:16px;background:#111c2b;box-shadow:0 20px 80px #0009';
-        const heading=document.createElement('h2');heading.textContent='GAME STARTUP FAILED';heading.style.cssText='margin:0 0 12px;color:#ffd45c';
-        const detail=document.createElement('p');detail.id='diamondLaunchFailureDetail';detail.style.cssText='font-weight:400;overflow-wrap:anywhere';
-        const retry=document.createElement('button');retry.type='button';retry.textContent='RELOAD GAME';retry.style.cssText='margin-top:14px;padding:13px 24px;border:0;border-radius:9px;background:#e7b943;color:#172033;font-weight:800;cursor:pointer';retry.addEventListener('click',()=>location.reload());
-        card.append(heading,detail,retry);panel.append(card);document.body.append(panel);
-      }
-      document.getElementById('diamondLaunchFailureDetail').textContent=message;
-      panel.style.display='flex';
-    }
-    window.addEventListener('error',event=>{
-      lastStartupError=(event.message||'Unknown JavaScript error')+(event.filename?' ('+event.filename.split('/').pop()+':'+event.lineno+')':'');
-      if(launchRequestAt)showLaunchFailure(lastStartupError);
-    });
-    window.addEventListener('unhandledrejection',event=>{
-      const reason=event.reason;
-      lastStartupError='Unhandled startup error: '+(reason?.message||String(reason||'Unknown promise rejection'));
-      if(launchRequestAt)showLaunchFailure(lastStartupError);
-    });
-    window.addEventListener('diamond-game-ready',()=>{lastStartupError='';});
     let menuAudio=null,menuGain=null,menuTimer=null,menuStep=0,activeMenu='';
     const tracks={
       welcome:{melody:[392,493.88,587.33,659.25,587.33,493.88,440,523.25,587.33,659.25,783.99,659.25,587.33,523.25,493.88,392],bass:[98,123.47,146.83,110],wave:'triangle',tempo:235},
@@ -212,20 +183,12 @@
       if(button.id==='startButton'||button.id==='startDerbyButton'){
         event.preventDefault();event.stopImmediatePropagation();
         const mode=button.id==='startDerbyButton'?'derby':'live';
-        launchRequestAt=Date.now();
-        if(launchWatchdog)clearTimeout(launchWatchdog);
-        launchWatchdog=setTimeout(()=>{
-          if(!document.getElementById('game')?.classList.contains('game-active')){
-            showLaunchFailure(lastStartupError||'The game engine did not finish initializing, so the launch command could not run.');
-          }
-        },8000);
         try{stopMusic();}catch(error){console.warn('Menu audio could not stop cleanly:',error);}
-        // Queue the selected mode if the 3D game script has not finished booting.
-        if(typeof window.diamondLaunchGame==='function')window.diamondLaunchGame(mode);
-        else{
-          window.__diamondPendingLaunch=mode;
-          window.dispatchEvent(new CustomEvent('diamond-launch-game',{detail:{mode}}));
-        }
+        // The game script consumes this queued mode as soon as its launch code is ready.
+        window.__diamondPendingLaunch=mode;
+        if(typeof window.__diamondRunLaunch==='function')window.__diamondRunLaunch(mode);
+        else if(typeof window.diamondLaunchGame==='function')window.diamondLaunchGame(mode);
+        else window.dispatchEvent(new CustomEvent('diamond-launch-game',{detail:{mode}}));
       }
     },true);
     window.addEventListener('diamond-game-starting',stopMusic);
@@ -234,53 +197,7 @@
     playMusic('welcome');
   })();
   </script>
-  <script>
-  // Independent target-level fallback for the two final launch buttons.
-  // This still binds if the larger menu-controller script above has a parse error.
-  (() => {
-    function bindLaunchButton(id, mode) {
-      const button = document.getElementById(id);
-      if (!button) return;
-      button.addEventListener('click', () => {
-        if (typeof window.__diamondRunLaunch === 'function') {
-          window.__diamondRunLaunch(mode);
-          return;
-        }
-        window.__diamondPendingLaunch = mode;
-        if (typeof window.diamondLaunchGame === 'function') {
-          window.diamondLaunchGame(mode);
-        }
-        window.setTimeout(() => {
-          if (document.getElementById('game')?.classList.contains('game-active')) return;
-          let panel = document.getElementById('diamondDirectLaunchFailure');
-          if (!panel) {
-            panel = document.createElement('div');
-            panel.id = 'diamondDirectLaunchFailure';
-            panel.style.cssText = 'position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,8,16,.96);color:white;font:600 16px/1.5 system-ui,sans-serif;text-align:center';
-            const card = document.createElement('div');
-            card.style.cssText = 'max-width:560px;padding:28px;border:1px solid #e2b84b;border-radius:16px;background:#111c2b';
-            const heading = document.createElement('h2');
-            heading.textContent = 'GAME ENGINE DID NOT START';
-            heading.style.color = '#ffd45c';
-            const detail = document.createElement('p');
-            detail.textContent = 'The launch button received your click, but the game engine did not finish initializing. Reload the page and try again.';
-            const retry = document.createElement('button');
-            retry.type = 'button';
-            retry.textContent = 'RELOAD GAME';
-            retry.style.cssText = 'margin-top:14px;padding:13px 24px;border:0;border-radius:9px;background:#e7b943;color:#172033;font-weight:800;cursor:pointer';
-            retry.addEventListener('click', () => location.reload());
-            card.append(heading, detail, retry);
-            panel.append(card);
-            document.body.append(panel);
-          }
-        }, 8000);
-      });
-    }
-    bindLaunchButton('startButton', 'live');
-    bindLaunchButton('startDerbyButton', 'derby');
-  })();
-  </script>
   <script src="./node_modules/three/build/three.js"></script>
-  <script src="script.js?v=20261231-launch-reliable-v6"></script>
+  <script src="script.js?v=20261231-launch-reliable-v7"></script>
 </body>
 </html>
