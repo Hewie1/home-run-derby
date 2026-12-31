@@ -632,13 +632,35 @@ window.addEventListener('diamond-mode-selected',event=>{
 });
 function launchSelectedGame(){
   if(gameStarted)return;
-  try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
-  if(gameMode==='live'){try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}}
-  gameStarted=true;gameElement.classList.add('game-active');stopLobbyMusic();
-  try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
+  // Audio and presentation effects are optional: none may prevent the game itself from opening.
+  try{ensureAudio();}catch(error){console.warn('Audio setup failed; launching without audio:',error);}
+  if(gameMode==='live'){
+    try{applySelectedPitcher();}catch(error){console.warn('Pitcher appearance setup failed:',error);}
+  }
+  gameStarted=true;
+  gameElement.classList.add('game-active');
+  try{stopLobbyMusic();}catch(error){console.warn('Lobby music could not stop:',error);}
+  try{startOrgan();}catch(error){console.warn('Stadium organ setup failed:',error);}
   hideAllStartScreens();
-  if(gameMode==='derby'){startHomeRunDerby();return;}
-  updateDuelScore();message('PLAY BALL!');speakCall('Play ball!',.82,.75);scheduleNextPitch(2800);
+  if(gameMode==='derby'){
+    try{
+      startHomeRunDerby();
+    }catch(error){
+      console.error('Derby setup failed; opening a playable player round:',error);
+      // Keep the launch from snapping back to the menu if a nonessential Derby HUD step fails.
+      gameMode='derby';derbyPlayerScore=0;derbyCpuScore=0;batterScore=0;pitcherScore=0;
+      try{document.getElementById('derbyHud').classList.remove('hidden');}catch(_){}
+      try{document.getElementById('game').classList.add('derby-active');}catch(_){}
+      try{updateDuelScore();}catch(_){}
+      try{beginDerbyPhase('player');}catch(roundError){console.error('Derby round could not initialize:',roundError);}
+    }
+    return;
+  }
+  // Keep the live game visible even if score, announcer, or audio UI code fails.
+  try{updateDuelScore();}catch(error){console.warn('Score display setup failed:',error);}
+  try{message('PLAY BALL!');}catch(error){console.warn('Play-ball message failed:',error);}
+  try{speakCall('Play ball!',.82,.75);}catch(error){console.warn('Play-ball announcement failed:',error);}
+  try{scheduleNextPitch(2800);}catch(error){console.error('Opening pitch could not be scheduled:',error);}
 }
 window.addEventListener('diamond-pitcher-selected',event=>{
   const name=event.detail?.pitcher;
