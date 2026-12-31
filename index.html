@@ -234,6 +234,52 @@
     playMusic('welcome');
   })();
   </script>
+  <script>
+  // Independent target-level fallback for the two final launch buttons.
+  // This still binds if the larger menu-controller script above has a parse error.
+  (() => {
+    function bindLaunchButton(id, mode) {
+      const button = document.getElementById(id);
+      if (!button) return;
+      button.addEventListener('click', () => {
+        if (typeof window.__diamondRunLaunch === 'function') {
+          window.__diamondRunLaunch(mode);
+          return;
+        }
+        window.__diamondPendingLaunch = mode;
+        if (typeof window.diamondLaunchGame === 'function') {
+          window.diamondLaunchGame(mode);
+        }
+        window.setTimeout(() => {
+          if (document.getElementById('game')?.classList.contains('game-active')) return;
+          let panel = document.getElementById('diamondDirectLaunchFailure');
+          if (!panel) {
+            panel = document.createElement('div');
+            panel.id = 'diamondDirectLaunchFailure';
+            panel.style.cssText = 'position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,8,16,.96);color:white;font:600 16px/1.5 system-ui,sans-serif;text-align:center';
+            const card = document.createElement('div');
+            card.style.cssText = 'max-width:560px;padding:28px;border:1px solid #e2b84b;border-radius:16px;background:#111c2b';
+            const heading = document.createElement('h2');
+            heading.textContent = 'GAME ENGINE DID NOT START';
+            heading.style.color = '#ffd45c';
+            const detail = document.createElement('p');
+            detail.textContent = 'The launch button received your click, but the game engine did not finish initializing. Reload the page and try again.';
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.textContent = 'RELOAD GAME';
+            retry.style.cssText = 'margin-top:14px;padding:13px 24px;border:0;border-radius:9px;background:#e7b943;color:#172033;font-weight:800;cursor:pointer';
+            retry.addEventListener('click', () => location.reload());
+            card.append(heading, detail, retry);
+            panel.append(card);
+            document.body.append(panel);
+          }
+        }, 8000);
+      });
+    }
+    bindLaunchButton('startButton', 'live');
+    bindLaunchButton('startDerbyButton', 'derby');
+  })();
+  </script>
   <script src="./node_modules/three/build/three.js"></script>
   <script src="script.js?v=20261231-launch-reliable-v6"></script>
 </body>
