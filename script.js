@@ -651,10 +651,10 @@ window.__diamondRunLaunch=(mode)=>{
   if(gameStarted)return;
   if(mode!=='live'&&mode!=='derby')return;
   gameMode=mode;
-  window.__diamondPendingLaunch=null;
   window.dispatchEvent(new Event('diamond-game-starting'));
   try{
     launchSelectedGame();
+    window.__diamondPendingLaunch=null;
   }catch(error){
     console.error('Game launch failed:',error);
     gameStarted=false;
@@ -666,7 +666,6 @@ window.__diamondRunLaunch=(mode)=>{
 window.addEventListener('diamond-launch-game',event=>{
   window.diamondLaunchGame(event.detail?.mode);
 });
-if(window.__diamondPendingLaunch)window.__diamondRunLaunch(window.__diamondPendingLaunch);
 let lastBallSpinNow=0;
 try{
   applyPitcherAppearance();
@@ -2744,3 +2743,6 @@ function applySelectedPitcher(){
 $('playAgainButton').addEventListener('click',()=>location.reload());
 
 // Start-screen music and navigation are owned by the independent controller in index.html.
+
+// Service any click queued during startup only after every game/audio variable is initialized.
+if(window.__diamondPendingLaunch)window.__diamondRunLaunch(window.__diamondPendingLaunch);
