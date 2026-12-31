@@ -1473,7 +1473,7 @@ function pitch(){
         const pitchAtPlate=ball.position.clone();
         active=false;
         ball.visible=false;
-Derby plate callback
+// Derby plate callback: resolve the pitch at the plate.
         return;
       }
       const inZone=isPitchInZone();
