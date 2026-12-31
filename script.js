@@ -1104,9 +1104,10 @@ function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
   const lateral=Math.abs(position.x);
   const fairWidth=Math.max(1,35*depth/48);
   const lane=lateral/fairWidth;
-  // A steep ball landing in the shallow infield is treated as a caught pop-up.
+  // High balls caught in the infield are pop-ups; other short/high flies are flyouts.
   if(launchAngleDeg>=49&&depth<31)return 'Pop Up';
-  // Balls that die in front of the infield or directly at a defender are outs.
+  if(launchAngleDeg>=20&&depth<42)return 'Fly Out';
+  // Balls that die in front of the infield or directly at a defender are groundouts.
   if(depth<18)return 'Ground Out';
   // Gaps and firm grounders create more base hits without awarding cheap doubles.
   if(depth<27)return lane>.48?'Single':'Ground Out';
@@ -1617,8 +1618,63 @@ function scheduleNextPitch(delay){
   },delay);
 }
 
+const playByPlayLines={
+  'Home Run':[
+    'That one is crushed! Way back, and it is GONE! A home run!',
+    'He got all of that one! High and deep, and out of here!',
+    'A towering drive! Watch it fly! That is a home run!'
+  ],
+  'Triple':[
+    'Ripped into the gap! He is flying around second, heading for third! A triple!',
+    'That ball rolls all the way to the wall! He slides into third with a triple!'
+  ],
+  'Double':[
+    'Driven into the gap! He is digging for second, and he is in safely with a double!',
+    'A hard-hit ball into the corner! He pulls into second with a stand-up double!'
+  ],
+  'Single':[
+    'A sharp base hit into the outfield! The runner reaches first!',
+    'Grounded through the hole, and that is a base hit! A single!'
+  ],
+  'Ground Out':[
+    'Chopped on the ground to the infield. The throw to first, in time! He is out!',
+    'A routine ground ball, fielded cleanly and thrown across the diamond. One away!'
+  ],
+  'Pop Up':[
+    'Popped high in the air. The infielder settles underneath it, makes the catch! Out!',
+    'A towering pop-up in the infield. Calling for it, and the catch is made!'
+  ],
+  'Fly Out':[
+    'Lifted into the outfield. The fielder is there, makes the catch! He is retired!',
+    'A fly ball to the outfield, drifting over. Settles under it, and makes the grab!'
+  ],
+  'Strikeout':[
+    'Swing and a miss! He goes down on strikes!',
+    'Got him looking! Strike three, and that is the inning-ending punchout!'
+  ],
+  'Walk':[
+    'That one misses outside, and he will take his base. Ball four!',
+    'A patient plate appearance. He draws the walk!'
+  ]
+};
+function announcePlayByPlay(result){
+  const lines=playByPlayLines[result];
+  if(!lines||soundMuted||!('speechSynthesis' in window))return;
+  const line=lines[Math.floor(Math.random()*lines.length)];
+  window.speechSynthesis.cancel();
+  const call=new SpeechSynthesisUtterance(line);
+  const voices=window.speechSynthesis.getVoices();
+  const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
+  const broadcastVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
+  if(broadcastVoice)call.voice=broadcastVoice;
+  call.rate=result==='Home Run'?1.04:1;
+  call.pitch=1;
+  call.volume=1;
+  window.speechSynthesis.speak(call);
+}
+
 function announceResult(text){
-  if(text==='Strikeout'||text==='Walk')playCrowdCheer(.9);
+  if(text==='Strikeout'||text==='Walk'||text==='Home Run'||text==='Triple'||text==='Double')playCrowdCheer(.9);
   const isFoulCall=text.toLowerCase().startsWith('foul');
   // A foul result can be reached by more than one landing/update path; call it once per ball.
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
@@ -1626,6 +1682,7 @@ function announceResult(text){
   message(isFoulCall?'FOUL!':text.toUpperCase());
   if(isFoulCall)umpireSay('Foul');
   if(text==='Walk')umpireSay('Walk');
+  if(!isFoulCall)announcePlayByPlay(text);
   if(pendingScore){
     batterScore+=pendingScore.batterPoints;
     pitcherScore+=pendingScore.pitcherPoints;
@@ -2319,6 +2376,7 @@ function animate(now){
           const result=hitLocation;
           const points=result==='Home Run'?4:result==='Triple'?3:result==='Double'?2:result==='Single'?1:0;
           const pitcherPoints=points>0?0:1;
+          if(result==='Ground Out'||result==='Pop Up'||result==='Fly Out')outsCount++;
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
           announceResult(result);
         }
