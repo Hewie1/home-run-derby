@@ -342,3 +342,9 @@
 }
 #pitcherScreen #startButton:hover,
 #derbySetupScreen #startDerbyButton:hover{filter:brightness(1.08)!important;}
+
+/* Pitcher Quest: a visible four-stage path through increasingly difficult opponents. */
+.journey-hud{position:absolute;z-index:18;top:132px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:15px;padding:9px 17px;border:1px solid rgba(255,211,125,.7);border-radius:10px;background:rgba(5,13,22,.9);box-shadow:0 7px 22px rgba(0,0,0,.35);pointer-events:none}
+.journey-hud>div:first-child{font:900 10px "Barlow Condensed";letter-spacing:.14em;color:#ffda8a;white-space:nowrap}
+#journeyProgress{display:flex;align-items:center;gap:7px}#journeyProgress span{display:grid;place-items:center;width:24px;height:24px;border:1px solid #8293a1;border-radius:50%;background:#172838;color:#c6d3dd;font:900 12px "Barlow Condensed"}#journeyProgress span.current{border:2px solid #ffe19a;background:#d98b38;color:#14202a;box-shadow:0 0 12px rgba(255,202,103,.45)}#journeyProgress span.done{border-color:#75e0b2;background:#1b755a;color:white}#journeyProgress i{width:24px;height:3px;background:#526273;border-radius:3px}#game:not(.game-active) .journey-hud,#game.derby-active .journey-hud{display:none}
+@media(max-width:600px){.journey-hud{top:122px;gap:8px;padding:7px 9px}#journeyProgress{gap:4px}#journeyProgress span{width:20px;height:20px}#journeyProgress i{width:12px}}
