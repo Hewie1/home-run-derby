@@ -1389,7 +1389,7 @@ function resolveSwingMiss(){
   const remaining=Math.max(0,pitchEndTime-now);
   clearTimeout(pitchTimeout);
   pitchResultLocked=true;
-  setPitchBallGhost(true);
+  // Do not ghost the pitch on swing input; it should remain fully visible until it reaches the plate.
   setTimeout(()=>{
     if(gameOver)return;
     pitchLocationMarker.position.copy(getPitchLanding());
@@ -2328,11 +2328,11 @@ function animate(now){
     ball.scale.setScalar(.7+p*1.9);
     // Fade the incoming pitch as it crosses the plate, while preserving the
     // slightly translucent swing-and-miss state when that state is active.
-    const plateFade=1-THREE.MathUtils.smoothstep(p,.78,1.02);
-    const ghosted=ball.userData.ghosted===true;
-    ball.material.opacity=(ghosted?.38:1)*plateFade;
+    // The ball and seams stay fully visible through the swing and fade only at the plate.
+    const plateFade=1-THREE.MathUtils.smoothstep(p,1,1.13);
+    ball.material.opacity=plateFade;
     ball.children.forEach(seam=>{
-      if(seam.material)seam.material.opacity=(ghosted?.42:1)*plateFade;
+      if(seam.material)seam.material.opacity=plateFade;
     });
   }else if(active&&now<startTime){
     ball.visible=true;
