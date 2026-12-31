@@ -616,6 +616,12 @@ let gameOver=false;
 // waiting until the very end of the large scene/audio initialization file.
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
+const welcomeScreen=document.getElementById('welcomeScreen');
+document.getElementById('enterBallparkButton').addEventListener('click',()=>{
+  welcomeScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+});
+
 startButton.addEventListener('click',()=>{
   if(gameStarted)return;
   try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
