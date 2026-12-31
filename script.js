@@ -1728,7 +1728,8 @@ const playByPlayLines={
   'Miss':['SWINGS AND MISSES! JUST COULD NOT CATCH UP TO THAT ONE! RESET AND GET READY!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
   'DerbyStart':['HERE WE GO!!! SIXTY SECONDS ON THE CLOCK! LET US SEE SOME TAPE-MEASURE SHOTS!!!'],
   'CpuUp':['THE CPU IS TAKING ITS TURN! THE PRESSURE IS ON! KEEP YOUR EYE ON THAT SCORE!!!'],
-  'CpuHomeRun':['THE CPU GOES DEEP!!! THAT ONE IS GONE! THE CPU ADDS ANOTHER POINT!!!']
+  'CpuHomeRun':['THE CPU GOES DEEP!!! THAT ONE IS GONE! THE CPU ADDS ANOTHER POINT!!!'],
+  'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
 };
 function announcePlayByPlay(result,detail){
   const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):result;
