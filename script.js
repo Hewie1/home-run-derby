@@ -609,6 +609,8 @@ let derbyOrder=[];
 let derbyPhaseEnd=0;
 let derbyClockInterval=null;
 let derbyCpuInterval=null;
+let derbyWatchdogInterval=null;
+let derbyPitchStartedAt=0;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
 
@@ -1403,6 +1405,7 @@ function pitch(){
   pitchMarkerUntil=0;
   pitcherFacingPlate=false;
   active=true;
+  if(gameMode==='derby')derbyPitchStartedAt=Date.now();
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
@@ -1847,6 +1850,7 @@ function startHomeRunDerby(){
 function beginDerbyPhase(phase){
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
+  if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   nextPitchToken++;
   active=false;ball.visible=false;
@@ -1872,6 +1876,26 @@ function beginDerbyPhase(phase){
   },100);
   const skipButton=document.getElementById('derbySkipCpu');
   if(skipButton)skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));
+  // Watchdog keeps the Derby pitch loop alive if a collision, animation, or
+  // delayed callback fails to schedule the next pitch.
+  if(derbyWatchdogInterval)clearInterval(derbyWatchdogInterval);
+  derbyWatchdogInterval=setInterval(()=>{
+    if(gameOver||gameMode!=='derby'||derbyPhase!==phase){
+      clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;return;
+    }
+    if(Date.now()>=derbyPhaseEnd)return;
+    if(active&&Date.now()-derbyPitchStartedAt>12000){
+      // Recover a pitch whose flight or resolution callback never completed.
+      active=false;ball.visible=false;pitchResultLocked=false;
+      if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+      if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
+      if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
+      pendingOutcomeCall=null;pendingHitResult=null;
+    }
+    if(!active&&!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!nextPitchTimeout){
+      scheduleNextPitch(250);
+    }
+  },1000);
   // Both rounds use the same real pitcher animation and live pitch flight.
   scheduleNextPitch(650);
 }
@@ -1916,6 +1940,7 @@ function finishHomeRunDerby(){
   if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
+  if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
   const won=derbyPlayerScore>derbyCpuScore;
   $('gameOverTitle').textContent=won?'YOU WIN!':derbyPlayerScore===derbyCpuScore?'IT’S A TIE!':'YOU LOSE!';
   $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - CPU ${derbyCpuScore}`;
