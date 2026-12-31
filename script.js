@@ -613,6 +613,10 @@ let derbyWatchdogInterval=null;
 let derbyPitchStartedAt=0;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
+let journeyMode=true;
+let journeyIndex=0;
+const journeyPitchers=['randy','clemens','skenes','chapman'];
+const journeyNames=['THE BIG UNIT','THE ROCKET','POWER ARM','FINAL BOSS'];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
@@ -636,6 +640,7 @@ function launchSelectedGame(){
   // Audio and presentation effects are optional: none may prevent the game itself from opening.
   try{ensureAudio();}catch(error){console.warn('Audio setup failed; launching without audio:',error);}
   if(gameMode==='live'){
+    if(journeyMode){journeyIndex=0;current=journeyPitchers[0];}
     try{applySelectedPitcher();}catch(error){console.warn('Pitcher appearance setup failed:',error);}
   }
   gameStarted=true;
@@ -1892,10 +1897,23 @@ function beginDerbyPhase(phase){
       if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
       pendingOutcomeCall=null;pendingHitResult=null;
     }
-    if(!active&&!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!nextPitchTimeout){
-      scheduleNextPitch(250);
-    }
+    if(!active&&!nextPitchTimeout){
+       // Recover orphaned result state as well as stalled pitch flights.
+       if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
+       pendingHitResult=null;pendingOutcomeCall=null;pitchResultLocked=false;
+       scheduleNextPitch(250);
+     }
   },1000);
+  // The CPU actively takes swings during its round, with a much stronger scoring rate.
+  if(phase==='cpu'){
+    derbyCpuInterval=setInterval(()=>{
+      if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||Date.now()>=derbyPhaseEnd)return;
+      if(Math.random()<.70){
+        pitcherScore+=1;derbyCpuScore=pitcherScore;updateDuelScore();
+        announcePlayByPlay('CpuHomeRun');playCrowdCheer(.55);
+      }
+    },1800);
+  }
   // Both rounds use the same real pitcher animation and live pitch flight.
   scheduleNextPitch(650);
 }
@@ -1907,10 +1925,10 @@ function skipCpuDerbyRound(){
   // Keep any home runs already earned, then simulate the CPU's remaining
   // plate appearances instead of ending the round at its current score.
   const elapsedMs=Math.max(0,60000-(derbyPhaseEnd-Date.now()));
-  const remainingPitches=Math.max(0,Math.ceil((60000-elapsedMs)/3200));
+  const remainingPitches=Math.max(0,Math.ceil((60000-elapsedMs)/1800));
   let simulatedHomeRuns=0;
   for(let i=0;i<remainingPitches;i++){
-    if(Math.random()<.20)simulatedHomeRuns++;
+    if(Math.random()<.70)simulatedHomeRuns++;
   }
   pitcherScore+=simulatedHomeRuns;
   derbyCpuScore=pitcherScore;
@@ -2027,6 +2045,18 @@ function playEndMusic(won){
 
 function checkGameOver(){
   if(gameMode==='derby'||gameOver||(batterScore<10&&pitcherScore<10))return;
+  const won=batterScore>=10&&batterScore>pitcherScore;
+  if(journeyMode&&won&&journeyIndex<journeyPitchers.length-1){
+    journeyIndex++;current=journeyPitchers[journeyIndex];gameOver=false;active=false;nextPitchToken++;
+    if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+    batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
+    applySelectedPitcher();updateDuelScore();updateCount();
+    const progress=document.getElementById('journeyProgress');
+    if(progress)progress.innerHTML=journeyPitchers.map((key,index)=>`<span class="${index<journeyIndex?'done':index===journeyIndex?'current':''}">${index+1}</span>`).join('<i></i>');
+    const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'NEXT CHALLENGE';
+    message(journeyIndex===journeyPitchers.length-1?'FINAL BOSS: CHAPMAN!':`LEVEL ${journeyIndex+1}: ${journeyNames[journeyIndex]}!`,true);
+    scheduleNextPitch(2600);return;
+  }
   gameOver=true;
   active=false;
   nextPitchToken++;
@@ -2034,9 +2064,8 @@ function checkGameOver(){
   if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
   if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
   if(organTimer){clearInterval(organTimer);organTimer=null;}
-  const won=batterScore>=10&&batterScore>pitcherScore;
-  $('gameOverTitle').textContent=won?'YOU WIN!':'YOU LOSE!';
-  $('gameOverMessage').textContent=`Batter ${batterScore} · Pitcher ${pitcherScore}`;
+  $('gameOverTitle').textContent=won?(journeyMode?'QUEST COMPLETE!':'YOU WIN!'):'YOU LOSE!';
+  $('gameOverMessage').textContent=journeyMode?(won?'YOU DEFEATED THE FINAL BOSS!':`QUEST ENDED AT ${journeyNames[journeyIndex]}`):`Batter ${batterScore} · Pitcher ${pitcherScore}`;
   $('gameOverScreen').classList.remove('hidden');
   $('game').classList.remove('game-active');
   playEndMusic(won);
