@@ -600,7 +600,6 @@ let batterScore=0;
 let pitcherScore=0;
 let atBatNumber=1;
 let pendingOutcomeCall=null;
-let pendingScore=null;
 let pendingHitResult=null;
 let gameStarted=false;
 let gameOver=false;
@@ -1335,6 +1334,12 @@ function isPitchInZone(){
   return landing.x>=-.72&&landing.x<=.72&&landing.y>=1.12&&landing.y<=2.52;
 }
 
+// The "heart" is the central portion of the strike zone, not merely any strike.
+function isPitchHeartOfPlate(){
+  const landing=getPitchLanding();
+  return Math.abs(landing.x)<=.24&&landing.y>=1.58&&landing.y<=2.06;
+}
+
 const $=id=>document.getElementById(id);
 const pci=$('pci');
 let pciX=innerWidth*.5,pciY=innerHeight*.49;
@@ -1498,6 +1503,7 @@ function pitch(){
       if(inZone){
         strikesCount++;
         playCallSound('strike');
+        announcePlayByPlay('Strike',isPitchHeartOfPlate()?'heart':undefined);
         if(strikesCount>=3){
           outsCount++;
           finishAtBat({pitcherPoints:2,delay:3600});
@@ -1760,7 +1766,8 @@ const playByPlayLines={
     'BALL FOUR!!! HE WORKED THE COUNT AND EARNED HIS WAY ON!!!',
     'TAKE YOUR BASE! A PATIENT AT-BAT AND A FREE PASS!!!'
   ],
-  'Strike':['CALLED STRIKE! RIGHT OVER THE HEART OF THE PLATE!!!','PAINTS THE ZONE! STRIKE!!!'],
+  'Strike':['PAINTS THE ZONE! STRIKE!!!','THAT ONE CATCHES THE CORNER! CALLED STRIKE!!!'],
+  'StrikeHeart':['RIGHT OVER THE HEART OF THE PLATE!!! WHAT A PITCH!!!','DEAD CENTER! RIGHT OVER THE HEART! STRIKE THREE? NO, JUST A STRIKE!!!'],
   'Ball':['JUST OFF THE PLATE! BALL ONE!','MISSES THE CORNER! THAT ONE IS A BALL!!!'],
   'Foul':['FOUL BALL! JUST MISSED IT! THAT ONE HAD THE CROWD REACHING!!!','OFF THE BAT AND OUT OF PLAY! FOUL BALL!!!'],
   'Miss':['SWINGS AND MISSES! JUST COULD NOT CATCH UP TO THAT ONE! RESET AND GET READY!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
@@ -1770,7 +1777,7 @@ const playByPlayLines={
   'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
 };
 function announcePlayByPlay(result,detail){
-  const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):result;
+  const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):(result==='Strike'&&detail==='heart'?'StrikeHeart':result);
   const lines=playByPlayLines[commentaryResult];
   if(!lines||soundMuted||!('speechSynthesis' in window))return;
   const line=lines[Math.floor(Math.random()*lines.length)];
@@ -1989,18 +1996,23 @@ function checkGameOver(){
   playEndMusic(won);
 }
 
+function awardDuelPoints({batterPoints=0,pitcherPoints=0}={}){
+  // Update the score state first, then paint both scoreboard values from that state.
+  // Keeping this in one path prevents delayed pitcher awards from being lost.
+  batterScore+=Math.max(0,Number(batterPoints)||0);
+  pitcherScore+=Math.max(0,Number(pitcherPoints)||0);
+  $('batterScore').textContent=String(batterScore);
+  $('pitcherScore').textContent=String(pitcherScore);
+  updateDuelScore();
+  checkGameOver();
+}
+
 function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   atBatNumber++;
   ballsCount=0;
   strikesCount=0;
   updateCount();
-  updateDuelScore();
-  // Award points here so delayed at-bat endings (notably swinging strikeouts)
-  // cannot leave pitcher points waiting for an announcement that already happened.
-  batterScore+=batterPoints;
-  pitcherScore+=pitcherPoints;
-  updateDuelScore();
-  checkGameOver();
+  awardDuelPoints({batterPoints,pitcherPoints});
   active=false;
   // A third-strike swing can still be in its recovery phase when the at-bat
   // ends. Reset every swing-controlled part before starting the walk animation.
