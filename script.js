@@ -1790,8 +1790,6 @@ function startHomeRunDerby(){
   $('breakRating').textContent='0';
   updateDuelScore();
   derbyOrder=Math.random()<.5?['player','cpu']:['cpu','player'];
-  message(derbyOrder[0]==='player'?'YOU BAT FIRST!':'CPU BATS FIRST!');
-  speakCall(derbyOrder[0]==='player'?'YOU ARE UP FIRST! LETS GO!':'THE CPU IS BATTING FIRST! GET READY!',1.08,1.2);
   beginDerbyPhase(derbyOrder[0]);
 }
 function beginDerbyPhase(phase){
@@ -1826,8 +1824,6 @@ function skipCpuDerbyRound(){
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   derbyCpuScore=pitcherScore;
-  message('CPU ROUND SKIPPED! YOU ARE UP!');
-  announcePlayByPlay('Skip');
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
@@ -2613,6 +2609,7 @@ function animate(now){
           else if(derbyPhase==='cpu'){pitcherScore++;derbyCpuScore=pitcherScore;}
           updateDuelScore();
           playCrowdCheer(1);
+          scheduleNextPitch(500);
         }
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
