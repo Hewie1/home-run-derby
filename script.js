@@ -376,7 +376,7 @@ let catcherReturnStart=0;
 let catcherReturnFrom=null;
 let catcherReturnTo=null;
 
-const ball=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),mat(0xf7f5e8,.25));
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),new THREE.MeshStandardMaterial({color:0xf7f5e8,roughness:.25,transparent:true,opacity:1,depthWrite:false}));
 ball.castShadow=true;scene.add(ball);
 
 for(let i=-2;i<=2;i++){
@@ -384,7 +384,7 @@ for(let i=-2;i<=2;i++){
   const seamPoints=seamCurve.getPoints(32).map(p=>new THREE.Vector3(p.x,p.y,i*.018));
   const seam=new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(seamPoints),
-    new THREE.LineBasicMaterial({color:0xc62828})
+    new THREE.LineBasicMaterial({color:0xc62828,transparent:true,opacity:1,depthWrite:false})
   );
   seam.rotation.x=Math.PI*.5+i*.10;
   ball.add(seam);
@@ -453,7 +453,7 @@ for(let i=-1;i<=1;i++){
   const seamPoints=seamCurve.getPoints(28).map(p=>new THREE.Vector3(p.x,p.y,i*.018));
   const seam=new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(seamPoints),
-    new THREE.LineBasicMaterial({color:0xc62828})
+    new THREE.LineBasicMaterial({color:0xc62828,transparent:true,opacity:1,depthWrite:false})
   );
   seam.rotation.x=Math.PI*.5+i*.12;
   hitBall.add(seam);
