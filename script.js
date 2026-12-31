@@ -1798,13 +1798,8 @@ function announceResult(text,commentaryDetail){
   if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
   if(text==='Walk')umpireSay('Walk');
   if(!isFoulCall&&gameMode!=='derby')announcePlayByPlay(text,commentaryDetail);
-  if(pendingScore){
-    batterScore+=pendingScore.batterPoints;
-    pitcherScore+=pendingScore.pitcherPoints;
-    pendingScore=null;
-    updateDuelScore();
-    checkGameOver();
-  }
+  // Points are awarded when the at-bat is actually finalized, not when the
+  // announcement runs. Swinging strikeouts can finish after their call is spoken.
 }
 
 function updateDerbyClock(){
@@ -2000,7 +1995,12 @@ function finishAtBat({batterPoints=0,pitcherPoints=0,delay=2600}={}){
   strikesCount=0;
   updateCount();
   updateDuelScore();
-  pendingScore={batterPoints,pitcherPoints};
+  // Award points here so delayed at-bat endings (notably swinging strikeouts)
+  // cannot leave pitcher points waiting for an announcement that already happened.
+  batterScore+=batterPoints;
+  pitcherScore+=pitcherPoints;
+  updateDuelScore();
+  checkGameOver();
   active=false;
   // A third-strike swing can still be in its recovery phase when the at-bat
   // ends. Reset every swing-controlled part before starting the walk animation.
