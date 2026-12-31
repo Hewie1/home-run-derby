@@ -1651,7 +1651,7 @@ const playByPlayLines={
   ],
   'Strikeout':[
     'Swing and a miss! He goes down on strikes!',
-    'Got him looking! Strike three, and that is the inning-ending punchout!'
+    'GOT HIM! Strike three! He is DOWN on strikes! What a pitch!'
   ],
   'Walk':[
     'That one misses outside, and he will take his base. Ball four!',
@@ -1668,8 +1668,10 @@ function announcePlayByPlay(result){
   const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
   const broadcastVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
   if(broadcastVoice)call.voice=broadcastVoice;
-  call.rate=result==='Home Run'?1.04:1;
-  call.pitch=1;
+  // Push the browser announcer toward a high-energy, excited ballpark call.
+  // The available system voice still determines how expressive the delivery can sound.
+  call.rate=result==='Home Run'?1.12:1.08;
+  call.pitch=result==='Home Run'?1.18:1.12;
   call.volume=1;
   window.speechSynthesis.speak(call);
 }
