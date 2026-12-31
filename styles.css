@@ -330,3 +330,15 @@
 }
 #modeChoices,#pitcherChoices,.setup-actions{position:relative!important;z-index:30002!important;pointer-events:auto!important}
 #modeChoices button,#pitcherChoices button,.setup-actions button{pointer-events:auto!important}
+
+
+/* Give both launch buttons a consistent gold stadium look; Play Ball is not blue. */
+#pitcherScreen #startButton,
+#derbySetupScreen #startDerbyButton{
+  border:2px solid #ffe19a!important;
+  background:linear-gradient(135deg,#ffe49b,#f2a23f)!important;
+  color:#172337!important;
+  box-shadow:0 6px 0 #a95e2f,0 0 20px rgba(255,191,88,.22)!important;
+}
+#pitcherScreen #startButton:hover,
+#derbySetupScreen #startDerbyButton:hover{filter:brightness(1.08)!important;}
