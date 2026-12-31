@@ -8,7 +8,23 @@
 </head>
 <body>
   <main id="game">
-    <section id="startScreen" class="start-screen" aria-label="Start game">
+    <section id="welcomeScreen" class="welcome-screen" aria-label="Welcome to Diamond Live">
+      <div class="welcome-sky">
+        <span class="cartoon-cloud cloud-one"></span><span class="cartoon-cloud cloud-two"></span>
+        <span class="welcome-star star-one">✦</span><span class="welcome-star star-two">✦</span>
+        <div class="welcome-stadium"><div class="stadium-lights"></div><div class="stadium-stands"></div><div class="welcome-field"><div class="field-diamond"></div></div></div>
+      </div>
+      <div class="welcome-content">
+        <div class="welcome-kicker">STEP UP TO THE PLATE</div>
+        <div class="welcome-logo">DIAMOND <em>LIVE!</em></div>
+        <div class="welcome-ball" aria-hidden="true"><span></span></div>
+        <h1>BIG SWINGS.<br><strong>BIGGER DINGERS.</strong></h1>
+        <p>Your home run derby adventure starts here.</p>
+        <button id="enterBallparkButton" type="button">LET'S PLAY! <span>➜</span></button>
+        <div class="welcome-footer">PICK YOUR PITCHER • SWING FOR THE FENCES</div>
+      </div>
+    </section>
+    <section id="startScreen" class="start-screen hidden" aria-label="Choose your pitcher">
       <div class="start-card">
         <div class="start-brand"><b>DIAMOND</b><span>LIVE</span></div>
         <p>CHALLENGE MATCHUP</p>
