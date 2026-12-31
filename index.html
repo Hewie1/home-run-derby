@@ -22,7 +22,7 @@
         <div class="welcome-ball" aria-hidden="true"><span></span></div>
         <h1>BIG SWINGS.<br><strong>BIGGER DINGERS.</strong></h1>
         <p>Your home run derby adventure starts here.</p>
-        <button id="enterBallparkButton" type="button" onclick="document.getElementById('welcomeScreen').classList.add('hidden');document.getElementById('startScreen').classList.remove('hidden')">LET'S PLAY! <span>➜</span></button>
+        <button id="enterBallparkButton" type="button" onclick="document.getElementById('welcomeScreen').classList.add('hidden');document.getElementById('startScreen').classList.remove('hidden');window.dispatchEvent(new Event('diamond-menu-change'))">LET'S PLAY! <span>➜</span></button>
         <div class="welcome-footer">PICK YOUR PITCHER • SWING FOR THE FENCES</div>
       </div>
     </section>
