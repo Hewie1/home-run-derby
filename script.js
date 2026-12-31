@@ -1158,20 +1158,21 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
   // Heavily favor low, hard-hit contact across the full range of bat-to-ball outcomes.
   const launchAngleDeg=THREE.MathUtils.clamp(
-    -2+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*12
-      +THREE.MathUtils.clamp(timingOffset,-1,1)*4
-      +(Math.random()*2-1)*3,
-    -18,24
+    (gameMode==='derby'?10:-2)+THREE.MathUtils.clamp(contactOffsetY,-1.35,1.35)*(gameMode==='derby'?13:12)
+      +THREE.MathUtils.clamp(timingOffset,-1,1)*(gameMode==='derby'?7:4)
+      +(Math.random()*2-1)*(gameMode==='derby'?2.5:3),
+    gameMode==='derby'?-8:-18,gameMode==='derby'?34:24
   );
   // Contact point and timing create pull-side, middle, and opposite-field spray.
-  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*60;
+  const timingSpray=THREE.MathUtils.clamp(timingOffset,-1,1)*(gameMode==='derby'?82:60);
   const contactSpray=THREE.MathUtils.clamp(contactOffsetX,-1.35,1.35)*64;
   const rawSpray=(pitchLocation.x/0.48)*10+contactSpray+timingSpray+(Math.random()*2-1)*4;
   // Keep ordinary fair contact inside the foul lines while still using the full field.
-  const sprayDeg=THREE.MathUtils.clamp(rawSpray,-43,43);
+  const sprayLimit=gameMode==='derby'?36:43;
+  const sprayDeg=THREE.MathUtils.clamp(rawSpray,-sprayLimit,sprayLimit);
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=exitVelocityMps*1.05*(.88+quality*.18)*(.92+timingQuality*.08);
+  const speed=exitVelocityMps*(gameMode==='derby'?1.18:1.05)*(.88+quality*.18)*(.92+timingQuality*.08);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -1363,12 +1364,12 @@ function pitch(){
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
-  const displayedVelocity=gameMode==='derby'?70+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+Math.round(Math.random()*2-1);
+  const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+Math.round(Math.random()*2-1);
   // Derby fastballs use a shorter flight at higher speeds, while staying centered.
-  duration=gameMode==='derby'?680-(displayedVelocity-70)*8.5:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
+  duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
   const releaseHeight=getPitcherThrowingHandPosition().y;
-  let targetX=gameMode==='derby'?0:(Math.random()*2-1)*.48;
-  let targetY=gameMode==='derby'?1.78:1.12+Math.random()*.92;
+  let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(Math.random()*2-1)*.48;
+  let targetY=gameMode==='derby'?1.52+Math.random()*.48:1.12+Math.random()*.92;
   if(gameMode!=='derby'&&ballsCount>=3){
     // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
     // Compensate for movement so sliders, splitters, and changeups also finish in the zone.
@@ -1388,9 +1389,8 @@ function pitch(){
   // Preserve live-mode velocity adjustment; Derby has its own 70–80 MPH timing.
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
-  // Give Derby pitches a complete, clearly visible pitcher delivery before release.
-  // The ball remains a straight 70–80 MPH fastball aimed at the middle of the plate.
-  const windupDelay=gameMode==='derby'?1250:(current==='chapman'?3100:570)+Math.random()*180;
+  // Give both Derby batters the same full, visible pitcher windup and delivery.
+  const windupDelay=gameMode==='derby'?1650:(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?320:0;
@@ -1400,7 +1400,7 @@ function pitch(){
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=gameMode==='derby'?1200:current==='skenes'?1900:current==='chapman'?2600:1600;
+  const windDuration=gameMode==='derby'?1600:current==='skenes'?1900:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1412,6 +1412,19 @@ function pitch(){
   clearTimeout(pitchSfxTimeout);
   const releaseDelay=skenesGlovePrep?skenesPreWindupDelay+windDuration:windupDelay;
   pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),releaseDelay);
+  if(gameMode==='derby'&&derbyPhase==='cpu'){
+    // The CPU swings at the same visible ball near the plate. Its PCI has small
+    // randomized placement error, so it can miss or make varied fair contact.
+    setTimeout(()=>{
+      if(!active||pitchResultLocked||derbyPhase!=='cpu'||gameOver)return;
+      const projected=ball.position.clone().project(camera);
+      const aimX=(projected.x*.5+.5)*innerWidth+(Math.random()-.5)*18;
+      const aimY=(-projected.y*.5+.5)*innerHeight+(Math.random()-.5)*18;
+      pciX=aimX;pciY=aimY;
+      if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
+      swingHomeRunDerby(performance.now());
+    },releaseDelay+duration*.94);
+  }
   pitchTimeout=setTimeout(()=>{
     if(!active || pitchResultLocked || gameOver)return;
     pitchResultLocked=true;
@@ -1421,29 +1434,7 @@ function pitch(){
         const pitchAtPlate=ball.position.clone();
         active=false;
         ball.visible=false;
-        if(phaseAtPlate==='player'){
-          message('NEXT PITCH!');
-          scheduleNextPitch(350);
-        }else if(phaseAtPlate==='cpu'){
-          // The CPU now faces the same visible 70–80 MPH center-cut pitches.
-          // Its swing is resolved at the plate, rather than scoring on a timer.
-          if(Math.random()<.36){
-            batter.userData.swingStart=performance.now();
-            batter.userData.swingRecoverStart=0;
-            batter.userData.swingTarget=pitchAtPlate.clone();
-            if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
-            launchHit(1,'Home Run',0,1.25,0,pitchAtPlate);
-            derbyCpuScore++;
-            pitcherScore=derbyCpuScore;
-            updateDuelScore();
-            message('CPU HOME RUN! +1');
-            playCrowdCheer(.72);
-            announcePlayByPlay('CpuHomeRun');
-          }else{
-            message('CPU MISSES! NEXT PITCH!');
-          }
-          scheduleNextPitch(1050);
-        }
+Derby plate callback
         return;
       }
       const inZone=isPitchInZone();
@@ -1495,7 +1486,8 @@ function pitch(){
   },releaseDelay+duration*1.35);
 }
 
-function message(text){
+function message(text,force=false){
+  if(gameMode==='derby'&&!force)return;
   const el=$('contactMessage');el.textContent=text;el.className='';void el.offsetWidth;el.classList.add('show-message');
 }
 
@@ -1763,10 +1755,10 @@ function announceResult(text,commentaryDetail){
   // A foul result can be reached by more than one landing/update path; call it once per ball.
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
   if(isFoulCall)hitBall.userData.foulAnnounced=true;
-  message(isFoulCall?'FOUL!':text.toUpperCase());
+  message(isFoulCall?'FOUL!':text.toUpperCase(),isFoulCall&&gameMode==='derby');
   if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
   if(text==='Walk')umpireSay('Walk');
-  if(!isFoulCall)announcePlayByPlay(text,commentaryDetail);
+  if(!isFoulCall&&gameMode!=='derby')announcePlayByPlay(text,commentaryDetail);
   if(pendingScore){
     batterScore+=pendingScore.batterPoints;
     pitcherScore+=pendingScore.pitcherPoints;
@@ -1792,14 +1784,12 @@ function startHomeRunDerby(){
   document.getElementById('pitcherScoreLabel').textContent='CPU';
   document.getElementById('pitcherName').textContent='DERBY PITCHER';
   document.getElementById('cardName').textContent='DERBY PITCHER';
-  document.getElementById('pitchRepertoire').textContent='70–80 MPH FASTBALL · DOWN THE MIDDLE';
-  $('veloRating').textContent='70–80';
+  document.getElementById('pitchRepertoire').textContent='60–70 MPH FASTBALL · MOSTLY DOWN THE MIDDLE';
+  $('veloRating').textContent='60–70';
   $('controlRating').textContent='99';
   $('breakRating').textContent='0';
   updateDuelScore();
   derbyOrder=Math.random()<.5?['player','cpu']:['cpu','player'];
-  message(derbyOrder[0]==='player'?'YOU BAT FIRST!':'CPU BATS FIRST!');
-  speakCall(derbyOrder[0]==='player'?'YOU ARE UP FIRST! LETS GO!':'THE CPU IS BATTING FIRST! GET READY!',1.08,1.2);
   beginDerbyPhase(derbyOrder[0]);
 }
 function beginDerbyPhase(phase){
@@ -1814,7 +1804,7 @@ function beginDerbyPhase(phase){
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
-  if(note)note.textContent=phase==='player'?'70–80 MPH FASTBALLS · PERFECT PCI + TIMING FOR A HOMER':'THE CPU IS TAKING ITS ROUND';
+  if(note)note.textContent=phase==='player'?'60–70 MPH FASTBALLS · SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
@@ -1825,16 +1815,8 @@ function beginDerbyPhase(phase){
   },100);
   const skipButton=document.getElementById('derbySkipCpu');
   if(skipButton)skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));
-  if(phase==='player'){
-    message('GET READY! EVERY HOME RUN IS A POINT!');
-    announcePlayByPlay('DerbyStart');
-    scheduleNextPitch(850);
-  }else{
-    message('CPU IS UP! WATCH THE SCORE!');
-    announcePlayByPlay('CpuUp');
-    // The CPU also faces a real visible pitch from the mound each attempt.
-    scheduleNextPitch(850);
-  }
+  // Both rounds use the same real pitcher animation and live pitch flight.
+  scheduleNextPitch(650);
 }
 function skipCpuDerbyRound(){
   if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||derbyOrder[0]!=='cpu')return;
@@ -1842,8 +1824,6 @@ function skipCpuDerbyRound(){
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   derbyCpuScore=pitcherScore;
-  message('CPU ROUND SKIPPED! YOU ARE UP!');
-  announcePlayByPlay('Skip');
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
@@ -1877,6 +1857,7 @@ function finishHomeRunDerby(){
   playEndMusic(won);
 }
 function swingHomeRunDerby(now){
+  if(pitchResultLocked||!active)return;
   pitchResultLocked=true;
   clearTimeout(pitchTimeout);clearTimeout(pitchSfxTimeout);
   swingUntil=now+1050;
@@ -1886,30 +1867,42 @@ function swingHomeRunDerby(now){
   const pciTarget=getPCIWorldTarget();
   batter.userData.swingTarget=pciTarget?pciTarget.clone():origin.clone();
   const pitchProgress=(now-startTime)/duration;
+  const timingOffset=THREE.MathUtils.clamp((pitchProgress-.94)/.13,-1,1);
   const timingError=Math.abs(pitchProgress-.94);
   const pciDelta=pciTarget?pciTarget.clone().sub(origin):new THREE.Vector3(999,999,999);
-  const pciError=Math.hypot(pciDelta.x/.40,pciDelta.y/.34);
-  // Derby homers demand near-perfect contact: a 2.5% timing window and
-  // a PCI center within 0.14 normalized units of the actual ball center.
-  const perfectTiming=timingError<=.025;
-  const perfectPCI=pciError<=.14;
-  if(!perfectTiming||!perfectPCI){
+  const pciOffsetX=THREE.MathUtils.clamp(pciDelta.x/.40,-1.5,1.5);
+  const pciOffsetY=THREE.MathUtils.clamp(pciDelta.y/.34,-1.5,1.5);
+  const pciError=Math.hypot(pciOffsetX,pciOffsetY);
+  // Derby uses a forgiving contact window. Timing controls pull/opposite-field spray.
+  if(timingError>.13||pciError>1.05){
     playMissSound();
     active=false;ball.visible=false;
-    message(!perfectTiming?'LATE/EARLY! PERFECT TIMING REQUIRED!':'OFF THE PCI! CENTER IT ON THE BALL!');
-    announcePlayByPlay('Miss');
-    scheduleNextPitch(900);
+    scheduleNextPitch(420);
     return;
   }
-  playHitSound(1);
-  launchHit(1,'Home Run',0,1.25,0,origin);
+  // Very early/late or glancing contact can produce a foul instead of a fair ball.
+  if((timingError>.075||pciError>.78)&&Math.random()<.32){
+    playHitSound(.48);
+    active=false;
+    hitBall.userData.foul=true;
+    pendingOutcomeCall='Foul';
+    pendingHitResult={outcome:'Foul',batterPoints:0,pitcherPoints:0};
+    launchFoulBall(pciOffsetX,(pitchProgress-.94)/.13);
+    return;
+  }
+  const timingQuality=1-THREE.MathUtils.clamp(timingError/.13,0,1);
+  const pciQuality=1-THREE.MathUtils.clamp(pciError/1.05,0,1);
+  const contactQuality=THREE.MathUtils.clamp(.62+timingQuality*.22+pciQuality*.16,.58,1);
+  playHitSound(contactQuality);
   active=false;ball.visible=false;
-  batterScore++;derbyPlayerScore=batterScore;
-  updateDuelScore();
-  message('PERFECT CONTACT!!! HOME RUN!!! +1 POINT!');
-  playCrowdCheer(1);
-  announcePlayByPlay('Home Run');
-  scheduleNextPitch(1250);
+  hitBall.userData.foul=false;
+  hitBall.userData.foulAnnounced=false;
+  pendingOutcomeCall='In Play';
+  pendingHitResult={outcome:'In Play',batterPoints:0,pitcherPoints:0};
+  launchHit(contactQuality,'In Play',pciOffsetX,pciOffsetY,timingOffset,origin);
+  if(derbyPhase==='cpu'){
+    // CPU scores are awarded only when its batted ball actually clears the fence.
+  }
 }
 
 function updateDuelScore(){
@@ -2550,10 +2543,21 @@ function animate(now){
       const isFairAtWall=Math.abs(crossingX)<=fairBoundary;
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
-        finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
-        announceResult('Home Run');
-        pendingOutcomeCall=null;
-        pendingHitResult=null;
+        if(gameMode==='derby'){
+          // Award the Derby point as soon as the ball clears the fence.
+          // No play-by-play or result banner for fair contact in Derby.
+          if(derbyPhase==='player'){batterScore++;derbyPlayerScore=batterScore;}
+          else if(derbyPhase==='cpu'){pitcherScore++;derbyCpuScore=pitcherScore;}
+          updateDuelScore();
+          playCrowdCheer(1);
+          pendingOutcomeCall=null;
+          pendingHitResult=null;
+        }else{
+          finishAtBat({batterPoints:4,pitcherPoints:0,delay:5000});
+          announceResult('Home Run');
+          pendingOutcomeCall=null;
+          pendingHitResult=null;
+        }
       }
     }
     hitPhysics.previousPosition.copy(hitBall.position);
@@ -2575,17 +2579,24 @@ function animate(now){
           if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){} activeUmpireStrikeSource=null;}
           announceResult('Foul');
           // A foul can add a strike to the count, but never play or display a separate strike call.
-          if(strikesCount<2)strikesCount++;
-          updateCount();
-          scheduleNextPitch(4400);
+          if(gameMode!=='derby'){
+            if(strikesCount<2)strikesCount++;
+            updateCount();
+          }
+          scheduleNextPitch(gameMode==='derby'?700:4400);
         }else{
           const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0,hitPhysics?.exitVelocityMps??0);
           const result=hitLocation;
           const points=result==='Home Run'?8:result==='Triple'?6:result==='Double'?4:result==='Single'?2:0;
           const pitcherPoints=points>0?0:1;
           if(result==='Ground Out'||result==='Pop Up'||result==='Fly Out')outsCount++;
-          finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
-          announceResult(result);
+          if(gameMode==='derby'){
+            // Derby fair-ball outcomes are shown by the ball flight only; no text or calls.
+            scheduleNextPitch(420);
+          }else{
+            finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
+            announceResult(result);
+          }
         }
         pendingOutcomeCall=null;
         pendingHitResult=null;
@@ -2597,6 +2608,7 @@ function animate(now){
     if(hitBall.position.y<=.12){
       hitBall.position.y=.12;
       if(hitBall.userData.homeRunCalled){
+        if(gameMode==='derby')scheduleNextPitch(500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
