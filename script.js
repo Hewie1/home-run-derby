@@ -1415,7 +1415,7 @@ function pitch(){
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=current==='skenes'?1900:current==='chapman'?2600:1600;
+  const windDuration=gameMode==='derby'?500:current==='skenes'?1900:current==='chapman'?2600:1600;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -1768,6 +1768,7 @@ function startHomeRunDerby(){
   batterScore=0;pitcherScore=0;
   ballsCount=0;strikesCount=0;atBatNumber=1;
   document.getElementById('derbyHud').classList.remove('hidden');
+  document.getElementById('game').classList.add('derby-active');
   document.getElementById('batterScoreLabel').textContent='YOU';
   document.getElementById('pitcherScoreLabel').textContent='CPU';
   document.getElementById('pitcherName').textContent='PITCHING MACHINE';
@@ -1788,6 +1789,7 @@ function beginDerbyPhase(phase){
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   nextPitchToken++;
   active=false;ball.visible=false;
+  if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
   derbyPhase=phase;
   derbyPhaseEnd=Date.now()+60000;
   const round=document.getElementById('derbyRound');
@@ -1810,6 +1812,12 @@ function beginDerbyPhase(phase){
     derbyCpuInterval=setInterval(()=>{
       if(gameOver||derbyPhase!=='cpu')return;
       if(Math.random()<.36){
+        const cpuContact=new THREE.Vector3(-.15,1.35,17.9);
+        batter.userData.swingStart=performance.now();
+        batter.userData.swingRecoverStart=0;
+        batter.userData.swingTarget=cpuContact.clone();
+        if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
+        launchHit(1,'Home Run',0,1.25,0,cpuContact);
         derbyCpuScore++;
         pitcherScore=derbyCpuScore;
         updateDuelScore();
@@ -1847,7 +1855,7 @@ function finishHomeRunDerby(){
   $('gameOverTitle').textContent=won?'YOU WIN!':derbyPlayerScore===derbyCpuScore?'IT’S A TIE!':'YOU LOSE!';
   $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - CPU ${derbyCpuScore}`;
   $('gameOverScreen').classList.remove('hidden');
-  $('game').classList.remove('game-active');
+  $('game').classList.remove('game-active','derby-active');
   playEndMusic(won);
 }
 function swingHomeRunDerby(now){
