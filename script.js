@@ -495,13 +495,13 @@ const pitchers={
 function applyPitcherAppearance(){
   const p=pitchers[current];
   pitcher.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>pitcher.remove(child));
-  const body=pitcher.children.find(child=>child.geometry?.type==='CylinderGeometry'&&child.position.y===2.25);
+  const jerseyMeshes=pitcher.children.filter(child=>child.isMesh&&child.geometry?.type==='SphereGeometry'&&(child.position.y===2.35||child.position.y===2.82));
   const hair=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y>3.7);
   const head=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
   const jerseyColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
   const hairColors={randy:0x33251d,skenes:0xc9a36a,chapman:0x241a16,clemens:0x8a3d24};
   const skinColors={randy:0xe0ad84,skenes:0xe9bd99,chapman:0x75452f,clemens:0xdba77f};
-  if(body)body.material.color.setHex(jerseyColors[current]);
+  jerseyMeshes.forEach(mesh=>mesh.material.color.setHex(jerseyColors[current]));
   if(head)head.material.color.setHex(skinColors[current]);
   pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.traverse(part=>{if(part.isMesh)part.material.color.setHex(skinColors[current]);}));
   if(hair){
