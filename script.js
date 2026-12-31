@@ -611,7 +611,6 @@ let derbyClockInterval=null;
 let derbyCpuInterval=null;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
-let derbyCpuPitches=0;
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
@@ -1404,7 +1403,6 @@ function pitch(){
   pitchMarkerUntil=0;
   pitcherFacingPlate=false;
   active=true;
-  if(gameMode==='derby'&&derbyPhase==='cpu')derbyCpuPitches++;
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
@@ -1860,7 +1858,6 @@ function beginDerbyPhase(phase){
     if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
   }
   derbyPhaseEnd=Date.now()+60000;
-  if(phase==='cpu')derbyCpuPitches=0;
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
@@ -1886,8 +1883,7 @@ function skipCpuDerbyRound(){
   // Keep any home runs already earned, then simulate the CPU's remaining
   // plate appearances instead of ending the round at its current score.
   const elapsedMs=Math.max(0,60000-(derbyPhaseEnd-Date.now()));
-  const expectedPitches=Math.max(0,Math.floor((60000-elapsedMs)/3200));
-  const remainingPitches=Math.max(0,expectedPitches-derbyCpuPitches);
+  const remainingPitches=Math.max(0,Math.ceil((60000-elapsedMs)/3200));
   let simulatedHomeRuns=0;
   for(let i=0;i<remainingPitches;i++){
     if(Math.random()<.20)simulatedHomeRuns++;
