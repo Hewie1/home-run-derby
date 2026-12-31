@@ -250,3 +250,5 @@
 #game.derby-active .duel-score{min-width:120px}
 #game.derby-active .duel-score b{font-size:42px!important}
 #game.derby-active .duel-hud{top:136px}
+
+@media(max-width:600px){.derby-skip{font-size:9px;padding:6px 7px;letter-spacing:.04em}}
