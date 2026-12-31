@@ -1407,7 +1407,7 @@ function pitch(){
         playCallSound('strike');
         if(strikesCount>=3){
           outsCount++;
-          finishAtBat({pitcherPoints:1,delay:3600});
+          finishAtBat({pitcherPoints:2,delay:3600});
           announceResult('Strikeout');
         }else{
           message('STRIKE!');
@@ -1417,7 +1417,7 @@ function pitch(){
       }else{
         ballsCount++;
         if(ballsCount>=4){
-          finishAtBat({batterPoints:1,delay:3600});
+          finishAtBat({batterPoints:2,delay:3600});
           announceResult('Walk');
         }else{
           playCallSound('ball');
@@ -2375,7 +2375,7 @@ function animate(now){
         }else{
           const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0,hitPhysics?.exitVelocityMps??0);
           const result=hitLocation;
-          const points=result==='Home Run'?4:result==='Triple'?3:result==='Double'?2:result==='Single'?1:0;
+          const points=result==='Home Run'?8:result==='Triple'?6:result==='Double'?4:result==='Single'?2:0;
           const pitcherPoints=points>0?0:1;
           if(result==='Ground Out'||result==='Pop Up'||result==='Fly Out')outsCount++;
           finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
