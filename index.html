@@ -33,7 +33,7 @@
         <div class="start-brand"><b>CHOOSE YOUR</b><span>GAME!</span></div>
         <p>ONE BALLPARK. TWO WAYS TO PLAY.</p>
         <div class="mode-choices" id="modeChoices">
-          <button type="button" data-mode="live" aria-label="Choose Live At-Bats"><b>⚾</b><span>LIVE AT-BATS</span><small>Pick a legendary pitcher. Play the full baseball showdown.</small><em>CHOOSE LIVE AT-BATS ➜</em></button>
+          <button type="button" data-mode="live" aria-label="Choose Live At-Bats"><b>⚾</b><span>PITCHER QUEST</span><small>Travel the pitcher pathway. Beat tougher legends and defeat the final boss.</small><em>START YOUR JOURNEY ➜</em></button>
           <button type="button" data-mode="derby" aria-label="Choose Home Run Derby"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Hit bombs. Beat the CPU.</small><em>CHOOSE HOME RUN DERBY ➜</em></button>
         </div>
         <div class="lobby-bottom"><span>YOUR GAME. YOUR MOMENT.</span><span>LET'S PLAY!</span></div>
@@ -80,6 +80,7 @@
       <div class="derby-hud-note" id="derbyHudNote">EVERY HOME RUN = 1 POINT</div>
       <button id="derbySkipCpu" class="derby-skip hidden" type="button" onclick="skipCpuDerbyRound()">SKIP CPU ROUND »</button>
     </section>
+    <section id="journeyHud" class="journey-hud" aria-label="Pitcher quest progress"><div id="journeyTitle">PITCHER QUEST</div><div id="journeyProgress"><span class="current">1</span><i></i><span>2</span><i></i><span>3</span><i></i><span>4</span></div></section>
     <section class="duel-hud" aria-label="Match score and at-bat count">
       <div class="duel-score"><span id="batterScoreLabel">BATTER</span><b id="batterScore">0</b></div>
       <div class="at-bat"><span>AT-BAT</span><b id="atBatNumber">1</b></div>
@@ -198,6 +199,6 @@
   })();
   </script>
   <script src="./node_modules/three/build/three.js"></script>
-  <script src="script.js?v=20261231-pitcher-score-v9"></script>
+  <script src="script.js?v=20261231-pitcher-quest-v1"></script>
 </body>
 </html>
