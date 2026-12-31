@@ -611,6 +611,26 @@ let pendingScore=null;
 let pendingHitResult=null;
 let gameStarted=false;
 let gameOver=false;
+
+// Register the lobby action as soon as core game state exists, rather than
+// waiting until the very end of the large scene/audio initialization file.
+const startButton=document.getElementById('startButton');
+const startScreen=document.getElementById('startScreen');
+startButton.addEventListener('click',()=>{
+  if(gameStarted)return;
+  try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
+  try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}
+  gameStarted=true;
+  document.getElementById('game').classList.add('game-active');
+  if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
+  startMusicStarted=false;
+  try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
+  startScreen.classList.add('hidden');
+  updateDuelScore();
+  message('PLAY BALL!');
+  speakCall('Play ball!',.82,.75);
+  scheduleNextPitch(2800);
+});
 let lastBallSpinNow=0;
 try{
   applyPitcherAppearance();
@@ -2389,24 +2409,7 @@ function applySelectedPitcher(){
 
 
 
-const startButton=document.getElementById('startButton');
-const startScreen=document.getElementById('startScreen');
-startButton.addEventListener('click',()=>{
-  if(gameStarted)return;
-  // Starting the game must not depend on optional audio or cosmetic setup.
-  try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
-  try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}
-  gameStarted=true;
-  document.getElementById('game').classList.add('game-active');
-  if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
-  startMusicStarted=false;
-  try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
-  startScreen.classList.add('hidden');
-  updateDuelScore();
-  message('PLAY BALL!');
-  speakCall('Play ball!',.82,.75);
-  scheduleNextPitch(2800);
-});
+
 
 $('playAgainButton').addEventListener('click',()=>location.reload());
 
