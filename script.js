@@ -2121,7 +2121,7 @@ function animate(now){
 
   // Restore the subtle original idle bat waggle between swings.
   if(!batter.userData.swingStart&&!batter.userData.atBatWalkStart){
-    const waggleAngle=Math.sin(now*.0045)*.012;
+    const waggleAngle=Math.sin(now*.0045)*.016;
     const waggle=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),waggleAngle);
     bat.quaternion.copy(bat.userData.baseQuaternion).multiply(waggle);
     const idleBarrelDirection=new THREE.Vector3(0,1,0).applyQuaternion(bat.quaternion);
@@ -2328,7 +2328,7 @@ function animate(now){
     ball.scale.setScalar(.7+p*1.9);
     // Fade the incoming pitch as it crosses the plate, while preserving the
     // slightly translucent swing-and-miss state when that state is active.
-    const plateFade=1-THREE.MathUtils.smoothstep(p,.88,1.12);
+    const plateFade=1-THREE.MathUtils.smoothstep(p,.78,1.02);
     const ghosted=ball.userData.ghosted===true;
     ball.material.opacity=(ghosted?.38:1)*plateFade;
     ball.children.forEach(seam=>{
