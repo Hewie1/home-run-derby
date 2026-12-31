@@ -240,6 +240,9 @@
 .derby-round,.derby-hud-note{font:800 10px "Barlow Condensed";letter-spacing:.12em;color:#ffcf7a}
 .derby-clock{font:800 30px "Barlow Condensed";color:#fff;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 .derby-hud-note{color:#9edee3}
+.derby-skip{border:1px solid #ffd27e;border-radius:6px;background:linear-gradient(135deg,#ffcf73,#f29a32);color:#17202a;font:900 11px "Barlow Condensed",sans-serif;letter-spacing:.08em;padding:8px 11px;cursor:pointer;box-shadow:0 3px 12px rgba(255,177,65,.28);transition:transform .15s,filter .15s}
+.derby-skip:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.derby-skip.hidden{display:none!important}
 @media(max-width:600px){.mode-choices{gap:7px}.mode-choices button{grid-template-columns:30px 1fr;gap:3px 6px;padding:8px;min-height:88px}.mode-choices button b{width:28px;height:30px;font-size:17px}.mode-choices button span{font-size:15px}.mode-choices button small{font-size:8px}.derby-hud{top:74px;gap:9px;padding:7px 9px}.derby-round,.derby-hud-note{font-size:8px}.derby-clock{font-size:24px}}
 
 #game.derby-active .at-bat,#game.derby-active .count{display:none!important}
@@ -247,3 +250,5 @@
 #game.derby-active .duel-score{min-width:120px}
 #game.derby-active .duel-score b{font-size:42px!important}
 #game.derby-active .duel-hud{top:136px}
+
+@media(max-width:600px){.derby-skip{font-size:9px;padding:6px 7px;letter-spacing:.04em}}

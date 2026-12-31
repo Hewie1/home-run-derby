@@ -648,7 +648,7 @@ document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>{
     const derby=gameMode==='derby';
     document.getElementById('pitcherChoices').classList.toggle('hidden',derby);
     document.getElementById('modeSubtitle').textContent=derby
-      ?'A pitcher fires 70–80 MPH fastballs right down the middle. Can you out-homer the CPU?'
+      ?'70–80 MPH fastballs. Perfect timing and PCI placement required to go yard!'
       :'Pick your pitcher. Then take your swings.';
     document.querySelector('.start-card h1').textContent=derby?'60 SECONDS. SWING FOR THE FENCES.':"WHO'S ON THE MOUND?";
     startButton.innerHTML=derby?'START HOME RUN DERBY <span>➜</span>':'PLAY BALL <span>➜</span>';
@@ -968,7 +968,7 @@ async function loadLocalUmpireCalls(files){
   }
 }
 
-function speakCall(text,rate=.9,pitch=.85){
+function speakCall(text,rate=1.02,pitch=1.15){
   if(soundMuted||!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
@@ -976,8 +976,8 @@ function speakCall(text,rate=.9,pitch=.85){
   const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
   const projectedVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
   if(projectedVoice)utterance.voice=projectedVoice;
-  utterance.rate=rate;
-  utterance.pitch=pitch;
+  utterance.rate=Math.max(1.0,rate);
+  utterance.pitch=Math.max(1.12,pitch);
   utterance.volume=1;
   window.speechSynthesis.speak(utterance);
 }
@@ -1133,9 +1133,11 @@ function playCallSound(type){
     organicImpact(.09,.16,95);
     organicImpact(.09,.11,95,.12);
     sayStrikeCall();
+    if(strikesCount<3)announcePlayByPlay('Strike');
   }else{
     organicImpact(.16,.12,65);
     umpireSay('Ball!');
+    if(ballsCount<4)announcePlayByPlay('Ball');
   }
 }
 
@@ -1680,44 +1682,54 @@ function scheduleNextPitch(delay){
 
 const playByPlayLines={
   'Home Run':[
-    'That one is crushed! Way back, and it is GONE! A home run!',
-    'He got all of that one! High and deep, and out of here!',
-    'A towering drive! Watch it fly! That is a home run!'
+    'IT IS OUTTA HERE!!! WHAT A SHOT!!! A NO-DOUBTER INTO THE NIGHT! THAT IS A HOME RUN!!!',
+    'WAY BACK! WAY UP! GONE!!! HE ABSOLUTELY DESTROYED THAT BASEBALL!!!',
+    'YOU CAN FORGET ABOUT IT!!! A MONSTER BLAST! THE CROWD IS ON ITS FEET!!!'
   ],
   'Triple':[
-    'Ripped into the gap! He is flying around second, heading for third! A triple!',
-    'That ball rolls all the way to the wall! He slides into third with a triple!'
+    'SMOKED INTO THE GAP! HE IS FLYING! ROUNDING SECOND! HE IS IN AT THIRD! WHAT A TRIPLE!!!',
+    'DOWN THE LINE AND INTO THE CORNER! HE IS HAULING! THREE BASES! UNBELIEVABLE HUSTLE!!!'
   ],
   'Double':[
-    'Driven into the gap! He is digging for second, and he is in safely with a double!',
-    'A hard-hit ball into the corner! He pulls into second with a stand-up double!'
+    'CRUSHED INTO THE ALLEY! TRACKING TO THE WALL! HE IS IN AT SECOND WITH A ROCKET OF A DOUBLE!!!',
+    'GAP SHOT! HE IS DIGGING FOR TWO! STAND-UP DOUBLE! WHAT A SWING!!!'
   ],
   'Single':[
-    'A sharp base hit into the outfield! The runner reaches first!',
-    'Grounded through the hole, and that is a base hit! A single!'
+    'BASE HIT! ROPED INTO THE OUTFIELD! HE IS aboard! THAT IS A CLEAN SINGLE!!!',
+    'SHARP GROUND BALL THROUGH THE HOLE! THE DEFENSE HAS NO CHANCE! A BASE HIT!!!'
   ],
   'Ground Out':[
-    'Chopped on the ground to the infield. The throw to first, in time! He is out!',
-    'A routine ground ball, fielded cleanly and thrown across the diamond. One away!'
+    'SLOWER ROLLER! FIELDING IT CLEANLY! THE THROW TO FIRST... GOT HIM! ONE AWAY!!!',
+    'HAMMERED ON THE GROUND, BUT RIGHT AT THE DEFENSE! THEY TURN THE OUT!!!'
   ],
   'Pop Up':[
-    'Popped high in the air. The infielder settles underneath it, makes the catch! Out!',
-    'A towering pop-up in the infield. Calling for it, and the catch is made!'
+    'SKY-HIGH POP-UP! EVERYBODY TRACKING IT! SETTLING UNDER IT... MAKES THE CATCH!!!',
+    'POPPED STRAIGHT UP! THE INFIELDER CALLS FOR IT! AND HE MAKES THE PLAY!!!'
   ],
   'Fly Out':[
-    'Lifted into the outfield. The fielder is there, makes the catch! He is retired!',
-    'A fly ball to the outfield, drifting over. Settles under it, and makes the grab!'
+    'LIFTED TO THE OUTFIELD! TRACKING BACK! UNDER IT! MAKES THE CATCH! WHAT A PLAY!!!',
+    'HIGH FLY BALL! THE OUTFIELDER HAS A BEAD ON IT! AND THAT IS OUT NUMBER ONE!!!'
   ],
   'Strikeout Swinging':[
-    'SWING AND A MISS! Strike three! He is down on strikes!'
+    'HE LETS IT RIP... AND HE MISSES!!! STRIKE THREE!!! DOWN GOES THE HITTER!!!',
+    'SWUNG RIGHT THROUGH IT!!! GOT HIM!!! THAT IS A HUGE STRIKEOUT!!!'
   ],
   'Strikeout Looking':[
-    'GOT HIM LOOKING! Strike three! He is caught watching!'
+    'FROZEN AT THE PLATE!!! STRIKE THREE!!! HE NEVER PULLED THE TRIGGER!!!',
+    'PAINTS THE CORNER! CALLED STRIKE THREE!!! WHAT A PITCH!!!'
   ],
   'Walk':[
-    'That one misses outside, and he will take his base. Ball four!',
-    'A patient plate appearance. He draws the walk!'
-  ]
+    'BALL FOUR!!! HE WORKED THE COUNT AND EARNED HIS WAY ON!!!',
+    'TAKE YOUR BASE! A PATIENT AT-BAT AND A FREE PASS!!!'
+  ],
+  'Strike':['CALLED STRIKE! RIGHT OVER THE HEART OF THE PLATE!!!','PAINTS THE ZONE! STRIKE!!!'],
+  'Ball':['JUST OFF THE PLATE! BALL ONE!','MISSES THE CORNER! THAT ONE IS A BALL!!!'],
+  'Foul':['FOUL BALL! JUST MISSED IT! THAT ONE HAD THE CROWD REACHING!!!','OFF THE BAT AND OUT OF PLAY! FOUL BALL!!!'],
+  'Miss':['SWINGS AND MISSES! JUST COULD NOT CATCH UP TO THAT ONE! RESET AND GET READY!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
+  'DerbyStart':['HERE WE GO!!! SIXTY SECONDS ON THE CLOCK! LET US SEE SOME TAPE-MEASURE SHOTS!!!'],
+  'CpuUp':['THE CPU IS TAKING ITS TURN! THE PRESSURE IS ON! KEEP YOUR EYE ON THAT SCORE!!!'],
+  'CpuHomeRun':['THE CPU GOES DEEP!!! THAT ONE IS GONE! THE CPU ADDS ANOTHER POINT!!!'],
+  'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
 };
 function announcePlayByPlay(result,detail){
   const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):result;
@@ -1732,8 +1744,8 @@ function announcePlayByPlay(result,detail){
   if(broadcastVoice)call.voice=broadcastVoice;
   // Push the browser announcer toward a high-energy, excited ballpark call.
   // The available system voice still determines how expressive the delivery can sound.
-  call.rate=result==='Home Run'?1.12:1.08;
-  call.pitch=result==='Home Run'?1.18:1.12;
+  call.rate=result==='Home Run'||result==='CpuHomeRun'?1.06:1.02;
+  call.pitch=result==='Home Run'||result==='CpuHomeRun'?1.34:1.24;
   call.volume=1;
   window.speechSynthesis.speak(call);
 }
@@ -1745,7 +1757,7 @@ function announceResult(text,commentaryDetail){
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
   if(isFoulCall)hitBall.userData.foulAnnounced=true;
   message(isFoulCall?'FOUL!':text.toUpperCase());
-  if(isFoulCall)umpireSay('Foul');
+  if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
   if(text==='Walk')umpireSay('Walk');
   if(!isFoulCall)announcePlayByPlay(text,commentaryDetail);
   if(pendingScore){
@@ -1780,7 +1792,7 @@ function startHomeRunDerby(){
   updateDuelScore();
   derbyOrder=Math.random()<.5?['player','cpu']:['cpu','player'];
   message(derbyOrder[0]==='player'?'YOU BAT FIRST!':'CPU BATS FIRST!');
-  speakCall(derbyOrder[0]==='player'?'You are up first!':'The CPU will bat first!',.9,.9);
+  speakCall(derbyOrder[0]==='player'?'YOU ARE UP FIRST! LETS GO!':'THE CPU IS BATTING FIRST! GET READY!',1.08,1.2);
   beginDerbyPhase(derbyOrder[0]);
 }
 function beginDerbyPhase(phase){
@@ -1795,7 +1807,7 @@ function beginDerbyPhase(phase){
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
-  if(note)note.textContent=phase==='player'?'SWING AT THE 70–80 MPH FASTBALLS · 1 POINT PER HOMER':'THE CPU IS TAKING ITS ROUND';
+  if(note)note.textContent=phase==='player'?'70–80 MPH FASTBALLS · PERFECT PCI + TIMING FOR A HOMER':'THE CPU IS TAKING ITS ROUND';
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
@@ -1804,11 +1816,15 @@ function beginDerbyPhase(phase){
       endDerbyPhase();
     }
   },100);
+  const skipButton=document.getElementById('derbySkipCpu');
+  if(skipButton)skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));
   if(phase==='player'){
     message('GET READY! EVERY HOME RUN IS A POINT!');
+    announcePlayByPlay('DerbyStart');
     scheduleNextPitch(850);
   }else{
     message('CPU IS UP! WATCH THE SCORE!');
+    announcePlayByPlay('CpuUp');
     derbyCpuInterval=setInterval(()=>{
       if(gameOver||derbyPhase!=='cpu')return;
       if(Math.random()<.36){
@@ -1823,10 +1839,20 @@ function beginDerbyPhase(phase){
         updateDuelScore();
         message('CPU HOME RUN! +1');
         playCrowdCheer(.72);
-        announcePlayByPlay('Home Run');
+        announcePlayByPlay('CpuHomeRun');
       }
     },3000);
   }
+}
+function skipCpuDerbyRound(){
+  if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||derbyOrder[0]!=='cpu')return;
+  if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
+  if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
+  if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  derbyCpuScore=pitcherScore;
+  message('CPU ROUND SKIPPED! YOU ARE UP!');
+  announcePlayByPlay('Skip');
+  beginDerbyPhase('player');
 }
 function endDerbyPhase(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
@@ -1867,12 +1893,28 @@ function swingHomeRunDerby(now){
   const origin=ball.position.clone();
   const pciTarget=getPCIWorldTarget();
   batter.userData.swingTarget=pciTarget?pciTarget.clone():origin.clone();
+  const pitchProgress=(now-startTime)/duration;
+  const timingError=Math.abs(pitchProgress-.94);
+  const pciDelta=pciTarget?pciTarget.clone().sub(origin):new THREE.Vector3(999,999,999);
+  const pciError=Math.hypot(pciDelta.x/.40,pciDelta.y/.34);
+  // Derby homers demand near-perfect contact: a 2.5% timing window and
+  // a PCI center within 0.14 normalized units of the actual ball center.
+  const perfectTiming=timingError<=.025;
+  const perfectPCI=pciError<=.14;
+  if(!perfectTiming||!perfectPCI){
+    playMissSound();
+    active=false;ball.visible=false;
+    message(!perfectTiming?'LATE/EARLY! PERFECT TIMING REQUIRED!':'OFF THE PCI! CENTER IT ON THE BALL!');
+    announcePlayByPlay('Miss');
+    scheduleNextPitch(900);
+    return;
+  }
   playHitSound(1);
   launchHit(1,'Home Run',0,1.25,0,origin);
   active=false;ball.visible=false;
   batterScore++;derbyPlayerScore=batterScore;
   updateDuelScore();
-  message('HOME RUN! +1 POINT!');
+  message('PERFECT CONTACT!!! HOME RUN!!! +1 POINT!');
   playCrowdCheer(1);
   announcePlayByPlay('Home Run');
   scheduleNextPitch(1250);
