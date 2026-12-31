@@ -1904,6 +1904,16 @@ function beginDerbyPhase(phase){
        scheduleNextPitch(250);
      }
   },1000);
+  // The CPU actively takes swings during its round, with a much stronger scoring rate.
+  if(phase==='cpu'){
+    derbyCpuInterval=setInterval(()=>{
+      if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||Date.now()>=derbyPhaseEnd)return;
+      if(Math.random()<.70){
+        pitcherScore+=1;derbyCpuScore=pitcherScore;updateDuelScore();
+        announcePlayByPlay('CpuHomeRun');playCrowdCheer(.55);
+      }
+    },1800);
+  }
   // Both rounds use the same real pitcher animation and live pitch flight.
   scheduleNextPitch(650);
 }
