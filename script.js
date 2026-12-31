@@ -638,11 +638,15 @@ window.addEventListener('diamond-pitcher-selected',event=>{
   current=name;
   try{applySelectedPitcher();}catch(error){console.error('Could not update selected pitcher:',error);}
 });
-window.addEventListener('diamond-launch-game',event=>{
+// Expose one direct launch bridge for the two setup-screen buttons.
+window.diamondLaunchGame=(mode)=>{
   if(gameStarted)return;
-  if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
+  if(mode==='live'||mode==='derby')gameMode=mode;
   window.dispatchEvent(new Event('diamond-game-starting'));
   launchSelectedGame();
+};
+window.addEventListener('diamond-launch-game',event=>{
+  window.diamondLaunchGame(event.detail?.mode);
 });
 let lastBallSpinNow=0;
 try{
