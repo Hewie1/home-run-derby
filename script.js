@@ -625,6 +625,7 @@ document.getElementById('game').classList.remove('game-active');
 document.getElementById('enterBallparkButton').addEventListener('click',()=>{
   welcomeScreen.classList.add('hidden');
   startScreen.classList.remove('hidden');
+  startPitcherMenuMusic();
 });
 
 startButton.addEventListener('click',()=>{
@@ -633,8 +634,7 @@ startButton.addEventListener('click',()=>{
   try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}
   gameStarted=true;
   document.getElementById('game').classList.add('game-active');
-  if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
-  startMusicStarted=false;
+  stopLobbyMusic();
   try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
   startScreen.classList.add('hidden');
   updateDuelScore();
@@ -666,41 +666,58 @@ let organGain=null;
 let startMusicStarted=false;
 let startMusicTimer=null;
 
+function stopLobbyMusic(){
+  if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
+  startMusicStarted=false;
+}
+function playLobbyNote(audio,frequency,type,volume,duration,when=audio.currentTime){
+  const oscillator=audio.createOscillator(),gain=audio.createGain();
+  oscillator.type=type;oscillator.frequency.setValueAtTime(frequency,when);
+  gain.gain.setValueAtTime(.0001,when);
+  gain.gain.exponentialRampToValueAtTime(volume,when+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  oscillator.connect(gain).connect(masterGain);oscillator.start(when);oscillator.stop(when+duration+.02);
+}
 function startScreenMusic(){
   const audio=ensureAudio();
-  if(!audio || gameStarted || soundMuted || startMusicTimer)return;
-  // Wait for a user gesture to unlock audio before marking music as started.
+  if(!audio||gameStarted||soundMuted||startMusicTimer)return;
   if(audio.state!=='running'){
-    audio.resume().then(()=>{
-      if(audio.state==='running'&&!gameStarted&&!soundMuted)startScreenMusic();
-    }).catch(()=>{});
+    audio.resume().then(()=>{if(audio.state==='running'&&!gameStarted&&!soundMuted&&welcomeScreen&&!welcomeScreen.classList.contains('hidden'))startScreenMusic();}).catch(()=>{});
     return;
   }
   startMusicStarted=true;
+  // Bright, bouncy welcome fanfare.
   const melody=[392,493.88,587.33,659.25,587.33,493.88,440,523.25,587.33,659.25,783.99,659.25,587.33,523.25,493.88,392];
-  const bass=[98,123.47,146.83,110];
-  let index=0;
+  const bass=[98,123.47,146.83,110];let index=0;
   const playPhrase=()=>{
-    if(soundMuted || gameStarted || audio.state!=='running')return;
-    const now=audio.currentTime;
-    const note=melody[index%melody.length];
-    const beat=index%4;
-    [[note,'triangle',.052,.19],[note*1.5,'sine',.018,.14],[bass[Math.floor(index/4)%bass.length],'triangle',.035,.28]].forEach(([frequency,type,volume,duration])=>{
-      const oscillator=audio.createOscillator();
-      const gain=audio.createGain();
-      oscillator.type=type;
-      oscillator.frequency.setValueAtTime(frequency,now);
-      gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(volume,now+.025);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-      oscillator.connect(gain).connect(masterGain);
-      oscillator.start(now);
-      oscillator.stop(now+duration+.02);
-    });
+    if(soundMuted||gameStarted||audio.state!=='running'||!welcomeScreen||welcomeScreen.classList.contains('hidden'))return;
+    const now=audio.currentTime,note=melody[index%melody.length];
+    playLobbyNote(audio,note,'triangle',.052,.19,now);
+    playLobbyNote(audio,note*1.5,'sine',.018,.14,now);
+    playLobbyNote(audio,bass[Math.floor(index/4)%bass.length],'triangle',.035,.28,now);index++;
+  };
+  playPhrase();startMusicTimer=setInterval(playPhrase,210);
+}
+function startPitcherMenuMusic(){
+  stopLobbyMusic();
+  const audio=ensureAudio();
+  if(!audio||gameStarted||soundMuted)return;
+  if(audio.state!=='running'){
+    audio.resume().then(()=>{if(audio.state==='running'&&!gameStarted&&!soundMuted&&startScreen&&!startScreen.classList.contains('hidden'))startPitcherMenuMusic();}).catch(()=>{});
+    return;
+  }
+  // Distinct upbeat stadium-rock riff for the pitcher-selection screen.
+  const riff=[220,220,261.63,293.66,329.63,293.66,261.63,220,196,220,261.63,329.63,392,329.63,293.66,261.63];
+  const bass=[55,55,65.41,73.42,82.41,73.42,65.41,55];let index=0;
+  const playPhrase=()=>{
+    if(soundMuted||gameStarted||audio.state!=='running'||!startScreen||startScreen.classList.contains('hidden'))return;
+    const now=audio.currentTime,note=riff[index%riff.length];
+    playLobbyNote(audio,note,'sawtooth',.027,.17,now);
+    playLobbyNote(audio,note*2,'square',.009,.10,now);
+    if(index%2===0)playLobbyNote(audio,bass[Math.floor(index/2)%bass.length],'triangle',.055,.28,now);
     index++;
   };
-  playPhrase();
-  startMusicTimer=setInterval(playPhrase,210);
+  playPhrase();startMusicTimer=setInterval(playPhrase,175);
 }
 
 function getStadiumPressure(){
@@ -2513,7 +2530,9 @@ $('playAgainButton').addEventListener('click',()=>location.reload());
 // the page becomes active or the visitor makes their first interaction.
 startScreenMusic();
 const retryLobbyMusic=()=>{
-  if(!gameStarted&&!soundMuted&&!startMusicTimer)startScreenMusic();
+  if(gameStarted||soundMuted||startMusicTimer)return;
+  if(startScreen&&!startScreen.classList.contains('hidden'))startPitcherMenuMusic();
+  else if(welcomeScreen&&!welcomeScreen.classList.contains('hidden'))startScreenMusic();
 };
 const unlockStartMusic=()=>{
   const audio=ensureAudio();
