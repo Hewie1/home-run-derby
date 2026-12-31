@@ -1408,7 +1408,7 @@ function pitch(){
         if(strikesCount>=3){
           outsCount++;
           finishAtBat({pitcherPoints:2,delay:3600});
-          announceResult('Strikeout');
+          announceResult('Strikeout','looking');
         }else{
           message('STRIKE!');
           updateCount();
@@ -1473,7 +1473,7 @@ function resolveSwingMiss(){
       // before finishAtBat resets the pose for the between-at-bats walk.
       const swingRemaining=Math.max(0,900-(performance.now()-(batter.userData.swingStart||0)));
       setTimeout(()=>finishAtBat({pitcherPoints:1,delay:3600}),swingRemaining);
-      announceResult('Strikeout');
+      announceResult('Strikeout','swinging');
     }else{
       message('STRIKE!');
       updateCount();
@@ -1649,17 +1649,20 @@ const playByPlayLines={
     'Lifted into the outfield. The fielder is there, makes the catch! He is retired!',
     'A fly ball to the outfield, drifting over. Settles under it, and makes the grab!'
   ],
-  'Strikeout':[
-    'Swing and a miss! He goes down on strikes!',
-    'GOT HIM! Strike three! He is DOWN on strikes! What a pitch!'
+  'Strikeout Swinging':[
+    'SWING AND A MISS! Strike three! He is down on strikes!'
+  ],
+  'Strikeout Looking':[
+    'GOT HIM LOOKING! Strike three! He is caught watching!'
   ],
   'Walk':[
     'That one misses outside, and he will take his base. Ball four!',
     'A patient plate appearance. He draws the walk!'
   ]
 };
-function announcePlayByPlay(result){
-  const lines=playByPlayLines[result];
+function announcePlayByPlay(result,detail){
+  const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):result;
+  const lines=playByPlayLines[commentaryResult];
   if(!lines||soundMuted||!('speechSynthesis' in window))return;
   const line=lines[Math.floor(Math.random()*lines.length)];
   window.speechSynthesis.cancel();
@@ -1676,7 +1679,7 @@ function announcePlayByPlay(result){
   window.speechSynthesis.speak(call);
 }
 
-function announceResult(text){
+function announceResult(text,commentaryDetail){
   if(text==='Strikeout'||text==='Walk'||text==='Home Run'||text==='Triple'||text==='Double')playCrowdCheer(.9);
   const isFoulCall=text.toLowerCase().startsWith('foul');
   // A foul result can be reached by more than one landing/update path; call it once per ball.
@@ -1685,7 +1688,7 @@ function announceResult(text){
   message(isFoulCall?'FOUL!':text.toUpperCase());
   if(isFoulCall)umpireSay('Foul');
   if(text==='Walk')umpireSay('Walk');
-  if(!isFoulCall)announcePlayByPlay(text);
+  if(!isFoulCall)announcePlayByPlay(text,commentaryDetail);
   if(pendingScore){
     batterScore+=pendingScore.batterPoints;
     pitcherScore+=pendingScore.pitcherPoints;
