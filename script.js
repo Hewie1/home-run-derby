@@ -1,14 +1,6 @@
 const viewport=document.getElementById('viewport');
 
-// Handle the welcome button before other scene or overlay listeners can intercept it.
-document.addEventListener('click',event=>{
-  const button=event.target.closest?.('#enterBallparkButton');
-  if(!button)return;
-  event.preventDefault();
-  event.stopPropagation();
-  showModeScreen();
-},true);
-
+// Welcome screen transition is handled directly in index.html so it still works if game initialization fails.
 
 // Capture pitcher-card clicks at the document level so no scene overlay,
 // nested element, or later listener can swallow the lobby selection.
