@@ -620,58 +620,39 @@ let derbyCpuInterval=null;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
 
-// Register the lobby action as soon as core game state exists, rather than
-// waiting until the very end of the large scene/audio initialization file.
+// Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
 const startScreen=document.getElementById('startScreen');
+const pitcherScreen=document.getElementById('pitcherScreen');
+const derbySetupScreen=document.getElementById('derbySetupScreen');
 const welcomeScreen=document.getElementById('welcomeScreen');
-// Always boot into the welcome screen. Never resume an at-bat from page load.
-welcomeScreen.classList.remove('hidden');
-startScreen.classList.add('hidden');
-document.getElementById('game').classList.remove('game-active');
-
-document.getElementById('enterBallparkButton').addEventListener('click',()=>{
-  welcomeScreen.classList.add('hidden');
-  startScreen.classList.remove('hidden');
-  startPitcherMenuMusic();
-});
-
-document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    if(gameStarted)return;
-    gameMode=button.dataset.mode;
-    document.querySelectorAll('#modeChoices button[data-mode]').forEach(option=>{
-      const selected=option===button;
-      option.classList.toggle('selected',selected);
-      option.setAttribute('aria-pressed',String(selected));
-    });
-    const derby=gameMode==='derby';
-    document.getElementById('pitcherChoices').classList.toggle('hidden',derby);
-    document.getElementById('modeSubtitle').textContent=derby
-      ?'70–80 MPH fastballs. Perfect timing and PCI placement required to go yard!'
-      :'Pick your pitcher. Then take your swings.';
-    document.querySelector('.start-card h1').textContent=derby?'60 SECONDS. SWING FOR THE FENCES.':"WHO'S ON THE MOUND?";
-    startButton.innerHTML=derby?'START HOME RUN DERBY <span>➜</span>':'PLAY BALL <span>➜</span>';
-  });
-});
-startButton.addEventListener('click',()=>{
+const gameElement=document.getElementById('game');
+function hideAllStartScreens(){[welcomeScreen,startScreen,pitcherScreen,derbySetupScreen].forEach(screen=>screen.classList.add('hidden'));}
+function showModeScreen(){hideAllStartScreens();startScreen.classList.remove('hidden');startScreenMusic();}
+function showPitcherScreen(){hideAllStartScreens();pitcherScreen.classList.remove('hidden');startPitcherMenuMusic();}
+function showDerbySetup(){hideAllStartScreens();derbySetupScreen.classList.remove('hidden');startPitcherMenuMusic();}
+welcomeScreen.classList.remove('hidden');startScreen.classList.add('hidden');pitcherScreen.classList.add('hidden');derbySetupScreen.classList.add('hidden');
+gameElement.classList.remove('game-active');
+document.getElementById('enterBallparkButton').addEventListener('click',showModeScreen);
+document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+  if(gameStarted)return;
+  gameMode=button.dataset.mode;
+  if(gameMode==='live')showPitcherScreen();else showDerbySetup();
+}));
+document.getElementById('backToModesFromPitcher').addEventListener('click',showModeScreen);
+document.getElementById('backToModesFromDerby').addEventListener('click',showModeScreen);
+function launchSelectedGame(){
   if(gameStarted)return;
   try{ensureAudio();}catch(error){console.error('Audio setup failed:',error);}
-  try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}
-  gameStarted=true;
-  document.getElementById('game').classList.add('game-active');
-  stopLobbyMusic();
+  if(gameMode==='live'){try{applySelectedPitcher();}catch(error){console.error('Pitcher appearance setup failed:',error);}}
+  gameStarted=true;gameElement.classList.add('game-active');stopLobbyMusic();
   try{startOrgan();}catch(error){console.error('Stadium organ setup failed:',error);}
-  startScreen.classList.add('hidden');
-  if(gameMode==='derby'){
-    startHomeRunDerby();
-    return;
-  }
-  updateDuelScore();
-  message('PLAY BALL!');
-  speakCall('Play ball!',.82,.75);
-  scheduleNextPitch(2800);
-});
+  hideAllStartScreens();
+  if(gameMode==='derby'){startHomeRunDerby();return;}
+  updateDuelScore();message('PLAY BALL!');speakCall('Play ball!',.82,.75);scheduleNextPitch(2800);
+}
+startButton.addEventListener('click',launchSelectedGame);
+document.getElementById('startDerbyButton').addEventListener('click',launchSelectedGame);
 let lastBallSpinNow=0;
 try{
   applyPitcherAppearance();
@@ -2004,22 +1985,6 @@ function updateCount(){
 
 document.getElementById('swingButton').addEventListener('click',swing);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();swing();}});
-const soundToggle=document.getElementById('soundToggle');
-soundToggle.addEventListener('click',()=>{
-  ensureAudio();
-  soundMuted=!soundMuted;
-  if(masterGain){
-    masterGain.gain.setTargetAtTime(soundMuted?0:1.15,audioContext.currentTime,.025);
-  }
-  if(soundMuted&&'speechSynthesis' in window)window.speechSynthesis.cancel();
-  soundToggle.setAttribute('aria-pressed',String(soundMuted));
-  soundToggle.setAttribute('aria-label',soundMuted?'Unmute sound':'Mute sound');
-  soundToggle.textContent=soundMuted?'SOUND OFF':'SOUND ON';
-  if(!soundMuted&&!gameStarted){
-    if(startScreen&&!startScreen.classList.contains('hidden'))startPitcherMenuMusic();
-    else startScreenMusic();
-  }
-});
 // Default PCI to the center of the raised strike zone.
 pciX=innerWidth*.5;
 pciY=innerHeight*.49;
@@ -2739,8 +2704,8 @@ $('playAgainButton').addEventListener('click',()=>location.reload());
 startScreenMusic();
 const retryLobbyMusic=()=>{
   if(gameStarted||soundMuted||startMusicTimer)return;
-  if(startScreen&&!startScreen.classList.contains('hidden'))startPitcherMenuMusic();
-  else if(welcomeScreen&&!welcomeScreen.classList.contains('hidden'))startScreenMusic();
+  if((pitcherScreen&&!pitcherScreen.classList.contains('hidden'))||(derbySetupScreen&&!derbySetupScreen.classList.contains('hidden')))startPitcherMenuMusic();
+  else if((startScreen&&!startScreen.classList.contains('hidden'))||(welcomeScreen&&!welcomeScreen.classList.contains('hidden')))startScreenMusic();
 };
 const unlockStartMusic=()=>{
   const audio=ensureAudio();
