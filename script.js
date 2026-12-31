@@ -1472,11 +1472,11 @@ function pitch(){
     pitchResultLocked=true;
     try{
       if(gameMode==='derby'){
-        const phaseAtPlate=derbyPhase;
-        const pitchAtPlate=ball.position.clone();
         active=false;
         ball.visible=false;
-// Derby plate callback: resolve the pitch at the plate.
+        // A taken Derby pitch must not leave the game waiting forever.
+        // If no swing/contact already scheduled the next pitch, restart promptly.
+        scheduleNextPitch(500);
         return;
       }
       const inZone=isPitchInZone();
@@ -1880,7 +1880,17 @@ function skipCpuDerbyRound(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  // Keep any home runs already earned, then simulate the CPU's remaining
+  // plate appearances instead of ending the round at its current score.
+  const elapsedMs=Math.max(0,60000-(derbyPhaseEnd-Date.now()));
+  const remainingPitches=Math.max(0,Math.ceil((60000-elapsedMs)/3200));
+  let simulatedHomeRuns=0;
+  for(let i=0;i<remainingPitches;i++){
+    if(Math.random()<.20)simulatedHomeRuns++;
+  }
+  pitcherScore+=simulatedHomeRuns;
   derbyCpuScore=pitcherScore;
+  updateDuelScore();
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
