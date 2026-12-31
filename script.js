@@ -1152,11 +1152,9 @@ function playCallSound(type){
     organicImpact(.09,.16,95);
     organicImpact(.09,.11,95,.12);
     sayStrikeCall();
-    if(strikesCount<3)announcePlayByPlay('Strike');
   }else{
     organicImpact(.16,.12,65);
     umpireSay('Ball!');
-    if(ballsCount<4)announcePlayByPlay('Ball');
   }
 }
 
@@ -1503,7 +1501,7 @@ function pitch(){
       if(inZone){
         strikesCount++;
         playCallSound('strike');
-        announcePlayByPlay('Strike',isPitchHeartOfPlate()?'heart':undefined);
+        announcePlayByPlay('Strike',isPitchHeartOfPlate()?'heart':strikesCount);
         if(strikesCount>=3){
           outsCount++;
           finishAtBat({pitcherPoints:2,delay:3600});
@@ -1515,11 +1513,12 @@ function pitch(){
         }
       }else{
         ballsCount++;
+        playCallSound('ball');
+        announcePlayByPlay('Ball',ballsCount);
         if(ballsCount>=4){
           finishAtBat({batterPoints:2,delay:3600});
           announceResult('Walk');
         }else{
-          playCallSound('ball');
           message('BALL');
           updateCount();
           scheduleNextPitch(4400);
@@ -1767,8 +1766,8 @@ const playByPlayLines={
     'TAKE YOUR BASE! A PATIENT AT-BAT AND A FREE PASS!!!'
   ],
   'Strike':['PAINTS THE ZONE! STRIKE!!!','THAT ONE CATCHES THE CORNER! CALLED STRIKE!!!'],
-  'StrikeHeart':['RIGHT OVER THE HEART OF THE PLATE!!! WHAT A PITCH!!!','DEAD CENTER! RIGHT OVER THE HEART! STRIKE THREE? NO, JUST A STRIKE!!!'],
-  'Ball':['JUST OFF THE PLATE! BALL ONE!','MISSES THE CORNER! THAT ONE IS A BALL!!!'],
+  'StrikeHeart':['RIGHT OVER THE HEART OF THE PLATE!!! WHAT A PITCH!!!','DEAD CENTER! RIGHT OVER THE HEART! WHAT A PITCH!!!'],
+  'Ball':['JUST OFF THE PLATE!','MISSES THE CORNER! THAT ONE IS A BALL!!!'],
   'Foul':['FOUL BALL! JUST MISSED IT! THAT ONE HAD THE CROWD REACHING!!!','OFF THE BAT AND OUT OF PLAY! FOUL BALL!!!'],
   'Miss':['SWINGS AND MISSES! JUST COULD NOT CATCH UP TO THAT ONE! RESET AND GET READY!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
   'DerbyStart':['HERE WE GO!!! SIXTY SECONDS ON THE CLOCK! LET US SEE SOME TAPE-MEASURE SHOTS!!!'],
@@ -1778,6 +1777,18 @@ const playByPlayLines={
 };
 function announcePlayByPlay(result,detail){
   const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):(result==='Strike'&&detail==='heart'?'StrikeHeart':result);
+  if(result==='Ball'&&Number.isInteger(detail)&&detail>=1&&detail<=4){
+    const calls={1:['BALL ONE! JUST MISSES THE ZONE!','THAT IS BALL ONE!'],2:['BALL TWO! HE IS WORKING THE COUNT!','TWO BALLS NOW! THAT ONE MISSES!'],3:['BALL THREE! ONE MORE AND HE GETS A FREE PASS!','THREE BALLS! THE PRESSURE IS ON THE PITCHER!'],4:['BALL FOUR! HE DRAWS THE WALK!','THAT IS BALL FOUR! TAKE YOUR BASE!']};
+    if(soundMuted||!('speechSynthesis' in window))return;
+    const line=calls[detail][Math.floor(Math.random()*calls[detail].length)];
+    window.speechSynthesis.cancel();
+    const call=new SpeechSynthesisUtterance(line);
+    const voice=window.speechSynthesis.getVoices().find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
+    if(voice)call.voice=voice;
+    call.rate=1.02;call.pitch=1.24;call.volume=1;
+    window.speechSynthesis.speak(call);
+    return;
+  }
   const lines=playByPlayLines[commentaryResult];
   if(!lines||soundMuted||!('speechSynthesis' in window))return;
   const line=lines[Math.floor(Math.random()*lines.length)];
