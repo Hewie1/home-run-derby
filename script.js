@@ -558,6 +558,13 @@ function applyPitcherAppearance(){
     }
   }
 
+  const addAccent=(geometry,material,x,y,z)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    mesh.userData.pitcherAppearance=true;
+    pitcher.add(mesh);
+    return mesh;
+  };
   // Match each pitcher's cap to the same team color as the jersey and glove.
   const capColor=capColors[current];
   const capCrown=addAccent(
@@ -573,13 +580,6 @@ function applyPitcherAppearance(){
   capBrim.scale.set(1.08,.09,.72);
   const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
   pitcher.scale.set(scales[current],scales[current],scales[current]);
-  const addAccent=(geometry,material,x,y,z)=>{
-    const mesh=new THREE.Mesh(geometry,material);
-    mesh.position.set(x,y,z);
-    mesh.userData.pitcherAppearance=true;
-    pitcher.add(mesh);
-    return mesh;
-  };
   if(current==='randy'){
     [-.34,.34].forEach(x=>{
       const lock=addAccent(new THREE.CapsuleGeometry(.09,.55,4,8),mat(hairColors.randy),x,3.28,-.02);
