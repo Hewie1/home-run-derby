@@ -1800,6 +1800,11 @@ function beginDerbyPhase(phase){
   active=false;ball.visible=false;
   if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
   derbyPhase=phase;
+  if(phase==='player'){
+    // Return the player's PCI to the center after the CPU has used its own aim point.
+    pciX=innerWidth*.5;pciY=innerHeight*.49;
+    if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
+  }
   derbyPhaseEnd=Date.now()+60000;
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
