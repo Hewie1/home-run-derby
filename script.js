@@ -1400,7 +1400,7 @@ function pitch(){
     }finally{
       active=false;ball.visible=false;
     }
-  },releaseDelay+duration*1.18);
+  },releaseDelay+duration*1.35);
 }
 
 function message(text){
@@ -1411,7 +1411,7 @@ function resolveSwingMiss(){
   // Keep the live pitch moving through the plate after the batter misses.
   // Resolve the strike at the same moment the pitch normally reaches the catcher.
   const now=performance.now();
-  const pitchEndTime=startTime+duration*1.18;
+  const pitchEndTime=startTime+duration*1.35;
   const remaining=Math.max(0,pitchEndTime-now);
   clearTimeout(pitchTimeout);
   pitchResultLocked=true;
@@ -2340,7 +2340,7 @@ function animate(now){
   }
   if(active&&now>=startTime){
     // Let the ball travel just beyond the plate so late swings have a real timing window.
-    const p=Math.min(1.18,(now-startTime)/duration);
+    const p=Math.min(1.35,(now-startTime)/duration);
     const motion=getPitchMotion(pitchKind,p);
     const handPosition=getPitcherThrowingHandPosition();
     ball.visible=true;
@@ -2356,7 +2356,7 @@ function animate(now){
     // Fade the incoming pitch as it crosses the plate, while preserving the
     // slightly translucent swing-and-miss state when that state is active.
     // The ball and seams stay fully visible through the swing and fade only at the plate.
-    const plateFade=1-THREE.MathUtils.smoothstep(p,1,1.18);
+    const plateFade=1-THREE.MathUtils.smoothstep(p,1,1.35);
     ball.material.opacity=plateFade;
     ball.children.forEach(seam=>{
       if(seam.material)seam.material.opacity=plateFade;
