@@ -26,16 +26,19 @@
     </section>
     <section id="startScreen" class="start-screen hidden" aria-label="Choose your pitcher">
       <div class="start-card">
+        <div class="lobby-topline"><span>★ THE BIG LEAGUE SHOWDOWN ★</span><span class="lobby-live"><i></i> LIVE FROM THE BALLPARK</span></div>
         <div class="start-brand"><b>DIAMOND</b><span>LIVE</span></div>
-        <p>CHALLENGE MATCHUP</p>
-        <h1>Choose your pitcher</h1>
+        <p>BUILD YOUR MATCHUP</p>
+        <h1>WHO'S ON THE MOUND?</h1>
+        <div class="lobby-subtitle">Pick your pitcher. Then take your swings.</div>
         <div class="pitcher-choices" id="pitcherChoices">
-          <button class="selected" type="button" data-pitcher="randy"><b>RJ</b><span>Randy Johnson</span><small>RIGHT · 51</small></button>
-          <button type="button" data-pitcher="skenes"><b>PS</b><span>Paul Skenes</span><small>RIGHT · 30</small></button>
-          <button type="button" data-pitcher="chapman"><b>AC</b><span>Aroldis Chapman</span><small>RIGHT · 54</small></button>
-          <button type="button" data-pitcher="clemens"><b>RC</b><span>Roger Clemens</span><small>RIGHT · 21</small></button>
+          <button class="selected pitcher-choice-randy" type="button" data-pitcher="randy" aria-pressed="true"><b>51</b><span>Randy Johnson</span><small>LEFT-HANDER · 97 MPH</small><em>THE BIG UNIT</em></button>
+          <button class="pitcher-choice-skenes" type="button" data-pitcher="skenes" aria-pressed="false"><b>30</b><span>Paul Skenes</span><small>RIGHT-HANDER · 100 MPH</small><em>POWER ARM</em></button>
+          <button class="pitcher-choice-chapman" type="button" data-pitcher="chapman" aria-pressed="false"><b>54</b><span>Aroldis Chapman</span><small>LEFT-HANDER · 103 MPH</small><em>TRIPLE-DIGIT HEAT</em></button>
+          <button class="pitcher-choice-clemens" type="button" data-pitcher="clemens" aria-pressed="false"><b>21</b><span>Roger Clemens</span><small>RIGHT-HANDER · 98 MPH</small><em>THE ROCKET</em></button>
         </div>
-        <button id="startButton" type="button">START GAME</button>
+        <div class="lobby-bottom"><span>FOUR LEGENDS. ONE BATTER.</span><span>CHOOSE YOUR CHALLENGE</span></div>
+        <button id="startButton" type="button">PLAY BALL <span>➜</span></button>
       </div>
     </section>
     <div id="viewport"></div>
