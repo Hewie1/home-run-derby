@@ -305,3 +305,9 @@
 #welcomeScreen .welcome-sky{pointer-events:none}
 #welcomeScreen .welcome-content{pointer-events:auto;position:relative;z-index:3}
 #welcomeScreen #enterBallparkButton{position:relative;z-index:4;pointer-events:auto;touch-action:manipulation}
+
+
+/* Keep every setup screen above the 3D scene and make its launch controls clickable. */
+#pitcherScreen,#derbySetupScreen{z-index:10000!important;pointer-events:auto!important}
+#pitcherScreen .start-card,#derbySetupScreen .start-card{position:relative;z-index:10001;pointer-events:auto!important}
+#pitcherScreen #startButton,#derbySetupScreen #startDerbyButton{position:relative;z-index:10002;pointer-events:auto!important;touch-action:manipulation}

@@ -630,7 +630,7 @@ const derbySetupScreen=document.getElementById('derbySetupScreen');
 const welcomeScreen=document.getElementById('welcomeScreen');
 const gameElement=document.getElementById('game');
 function hideAllStartScreens(){[welcomeScreen,startScreen,pitcherScreen,derbySetupScreen].forEach(screen=>screen.classList.add('hidden'));}
-function showModeScreen(){hideAllStartScreens();startScreen.classList.remove('hidden');startScreenMusic();}
+function showModeScreen(){hideAllStartScreens();startScreen.classList.remove('hidden');startPitcherMenuMusic();}
 function showPitcherScreen(){hideAllStartScreens();pitcherScreen.classList.remove('hidden');startPitcherMenuMusic();}
 function showDerbySetup(){hideAllStartScreens();derbySetupScreen.classList.remove('hidden');startPitcherMenuMusic();}
 welcomeScreen.classList.remove('hidden');startScreen.classList.add('hidden');pitcherScreen.classList.add('hidden');derbySetupScreen.classList.add('hidden');
@@ -653,8 +653,13 @@ function launchSelectedGame(){
   if(gameMode==='derby'){startHomeRunDerby();return;}
   updateDuelScore();message('PLAY BALL!');speakCall('Play ball!',.82,.75);scheduleNextPitch(2800);
 }
-startButton.addEventListener('click',launchSelectedGame);
-document.getElementById('startDerbyButton').addEventListener('click',launchSelectedGame);
+document.addEventListener('click',event=>{
+  const button=event.target.closest?.('#startButton,#startDerbyButton');
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  launchSelectedGame();
+},true);
 let lastBallSpinNow=0;
 try{
   applyPitcherAppearance();
@@ -711,19 +716,22 @@ function startScreenMusic(){
   };
   playPhrase();startMusicTimer=setInterval(playPhrase,210);
 }
+function isLobbyMenuVisible(){
+  return [startScreen,pitcherScreen,derbySetupScreen].some(screen=>screen&&!screen.classList.contains('hidden'));
+}
 function startPitcherMenuMusic(){
   stopLobbyMusic();
   const audio=ensureAudio();
   if(!audio||gameStarted||soundMuted)return;
   if(audio.state!=='running'){
-    audio.resume().then(()=>{if(audio.state==='running'&&!gameStarted&&!soundMuted&&startScreen&&!startScreen.classList.contains('hidden'))startPitcherMenuMusic();}).catch(()=>{});
+    audio.resume().then(()=>{if(audio.state==='running'&&!gameStarted&&!soundMuted&&isLobbyMenuVisible())startPitcherMenuMusic();}).catch(()=>{});
     return;
   }
   // Distinct upbeat stadium-rock riff for the pitcher-selection screen.
   const riff=[220,220,261.63,293.66,329.63,293.66,261.63,220,196,220,261.63,329.63,392,329.63,293.66,261.63];
   const bass=[55,55,65.41,73.42,82.41,73.42,65.41,55];let index=0;
   const playPhrase=()=>{
-    if(soundMuted||gameStarted||audio.state!=='running'||!startScreen||startScreen.classList.contains('hidden'))return;
+    if(soundMuted||gameStarted||audio.state!=='running'||!isLobbyMenuVisible())return;
     const now=audio.currentTime,note=riff[index%riff.length];
     playLobbyNote(audio,note,'sawtooth',.027,.17,now);
     playLobbyNote(audio,note*2,'square',.009,.10,now);
@@ -2728,14 +2736,19 @@ function applySelectedPitcher(){
 
 $('playAgainButton').addEventListener('click',()=>location.reload());
 
+window.addEventListener('diamond-menu-change',()=>{
+  stopLobbyMusic();
+  startPitcherMenuMusic();
+});
+
 // Try lobby music as soon as the page loads. Browsers that permit audible
 // autoplay will start it immediately; browsers that block it are retried when
 // the page becomes active or the visitor makes their first interaction.
 startScreenMusic();
 const retryLobbyMusic=()=>{
   if(gameStarted||soundMuted||startMusicTimer)return;
-  if((pitcherScreen&&!pitcherScreen.classList.contains('hidden'))||(derbySetupScreen&&!derbySetupScreen.classList.contains('hidden')))startPitcherMenuMusic();
-  else if((startScreen&&!startScreen.classList.contains('hidden'))||(welcomeScreen&&!welcomeScreen.classList.contains('hidden')))startScreenMusic();
+  if(welcomeScreen&&!welcomeScreen.classList.contains('hidden'))startScreenMusic();
+  else if(isLobbyMenuVisible())startPitcherMenuMusic();
 };
 const unlockStartMusic=()=>{
   const audio=ensureAudio();
