@@ -1340,7 +1340,7 @@ document.addEventListener('keydown',e=>{
 
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
-  if(gameMode==='derby'&&derbyPhase!=='player')return;
+  if(gameMode==='derby'&&derbyPhase!=='player'&&derbyPhase!=='cpu')return;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   if(hitPhysics){
     hitBall.visible=false;
@@ -1414,11 +1414,34 @@ function pitch(){
     if(!active || pitchResultLocked || gameOver)return;
     pitchResultLocked=true;
     try{
-      if(gameMode==='derby'&&derbyPhase==='player'){
+      if(gameMode==='derby'){
+        const phaseAtPlate=derbyPhase;
+        const pitchAtPlate=ball.position.clone();
         active=false;
         ball.visible=false;
-        message('NEXT PITCH!');
-        scheduleNextPitch(350);
+        if(phaseAtPlate==='player'){
+          message('NEXT PITCH!');
+          scheduleNextPitch(350);
+        }else if(phaseAtPlate==='cpu'){
+          // The CPU now faces the same visible 70–80 MPH center-cut pitches.
+          // Its swing is resolved at the plate, rather than scoring on a timer.
+          if(Math.random()<.36){
+            batter.userData.swingStart=performance.now();
+            batter.userData.swingRecoverStart=0;
+            batter.userData.swingTarget=pitchAtPlate.clone();
+            if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
+            launchHit(1,'Home Run',0,1.25,0,pitchAtPlate);
+            derbyCpuScore++;
+            pitcherScore=derbyCpuScore;
+            updateDuelScore();
+            message('CPU HOME RUN! +1');
+            playCrowdCheer(.72);
+            announcePlayByPlay('CpuHomeRun');
+          }else{
+            message('CPU MISSES! NEXT PITCH!');
+          }
+          scheduleNextPitch(1050);
+        }
         return;
       }
       const inZone=isPitchInZone();
@@ -1806,23 +1829,8 @@ function beginDerbyPhase(phase){
   }else{
     message('CPU IS UP! WATCH THE SCORE!');
     announcePlayByPlay('CpuUp');
-    derbyCpuInterval=setInterval(()=>{
-      if(gameOver||derbyPhase!=='cpu')return;
-      if(Math.random()<.36){
-        const cpuContact=new THREE.Vector3(-.15,1.35,17.9);
-        batter.userData.swingStart=performance.now();
-        batter.userData.swingRecoverStart=0;
-        batter.userData.swingTarget=cpuContact.clone();
-        if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
-        launchHit(1,'Home Run',0,1.25,0,cpuContact);
-        derbyCpuScore++;
-        pitcherScore=derbyCpuScore;
-        updateDuelScore();
-        message('CPU HOME RUN! +1');
-        playCrowdCheer(.72);
-        announcePlayByPlay('CpuHomeRun');
-      }
-    },3000);
+    // The CPU also faces a real visible pitch from the mound each attempt.
+    scheduleNextPitch(850);
   }
 }
 function skipCpuDerbyRound(){
