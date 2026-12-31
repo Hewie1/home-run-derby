@@ -2768,4 +2768,6 @@ $('playAgainButton').addEventListener('click',()=>location.reload());
 // Start-screen music and navigation are owned by the independent controller in index.html.
 
 // Service any click queued during startup only after every game/audio variable is initialized.
+window.__diamondGameReady=true;
+window.dispatchEvent(new Event('diamond-game-ready'));
 if(window.__diamondPendingLaunch)window.__diamondRunLaunch(window.__diamondPendingLaunch);
