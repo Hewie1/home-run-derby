@@ -299,3 +299,9 @@
  .setup-actions{gap:9px}#startButton,#startDerbyButton{padding:13px 18px;font-size:21px}.back-menu-button{padding:12px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.mode-card,.pitcher-menu-card,.derby-menu-card,.menu-sparks i,.mode-choices button b,.pitcher-menu-card .pitcher-choices button,.derby-hero-ball,.derby-rules div{animation:none!important}.mode-choices button,.back-menu-button,#startButton,#startDerbyButton{transition:none!important}}
+
+
+/* Keep decorative welcome artwork from intercepting the main menu button. */
+#welcomeScreen .welcome-sky{pointer-events:none}
+#welcomeScreen .welcome-content{pointer-events:auto;position:relative;z-index:3}
+#welcomeScreen #enterBallparkButton{position:relative;z-index:4;pointer-events:auto;touch-action:manipulation}
