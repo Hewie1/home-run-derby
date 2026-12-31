@@ -611,6 +611,7 @@ let derbyClockInterval=null;
 let derbyCpuInterval=null;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
+let derbyCpuPitches=0;
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
@@ -1403,6 +1404,7 @@ function pitch(){
   pitchMarkerUntil=0;
   pitcherFacingPlate=false;
   active=true;
+  if(gameMode==='derby'&&derbyPhase==='cpu')derbyCpuPitches++;
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
@@ -1472,11 +1474,11 @@ function pitch(){
     pitchResultLocked=true;
     try{
       if(gameMode==='derby'){
-        const phaseAtPlate=derbyPhase;
-        const pitchAtPlate=ball.position.clone();
         active=false;
         ball.visible=false;
-// Derby plate callback: resolve the pitch at the plate.
+        // A taken Derby pitch must not leave the game waiting forever.
+        // If no swing/contact already scheduled the next pitch, restart promptly.
+        scheduleNextPitch(500);
         return;
       }
       const inZone=isPitchInZone();
@@ -1858,6 +1860,7 @@ function beginDerbyPhase(phase){
     if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
   }
   derbyPhaseEnd=Date.now()+60000;
+  if(phase==='cpu')derbyCpuPitches=0;
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
@@ -1880,7 +1883,18 @@ function skipCpuDerbyRound(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  // Keep any home runs already earned, then simulate the CPU's remaining
+  // plate appearances instead of ending the round at its current score.
+  const elapsedMs=Math.max(0,60000-(derbyPhaseEnd-Date.now()));
+  const expectedPitches=Math.max(0,Math.floor((60000-elapsedMs)/3200));
+  const remainingPitches=Math.max(0,expectedPitches-derbyCpuPitches);
+  let simulatedHomeRuns=0;
+  for(let i=0;i<remainingPitches;i++){
+    if(Math.random()<.20)simulatedHomeRuns++;
+  }
+  pitcherScore+=simulatedHomeRuns;
   derbyCpuScore=pitcherScore;
+  updateDuelScore();
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
