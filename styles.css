@@ -311,3 +311,22 @@
 #pitcherScreen,#derbySetupScreen{z-index:10000!important;pointer-events:auto!important}
 #pitcherScreen .start-card,#derbySetupScreen .start-card{position:relative;z-index:10001;pointer-events:auto!important}
 #pitcherScreen #startButton,#derbySetupScreen #startDerbyButton{position:relative;z-index:10002;pointer-events:auto!important;touch-action:manipulation}
+
+
+/* Hard-prioritize every start-screen layer and every interactive control. */
+#welcomeScreen,#startScreen,#pitcherScreen,#derbySetupScreen{
+  position:absolute!important;inset:0!important;z-index:30000!important;
+  pointer-events:auto!important;isolation:isolate;
+}
+#welcomeScreen .welcome-sky,#startScreen .menu-sparks,#pitcherScreen .menu-sparks,#derbySetupScreen .menu-sparks{
+  pointer-events:none!important;
+}
+#welcomeScreen .welcome-content,#startScreen .start-card,#pitcherScreen .start-card,#derbySetupScreen .start-card{
+  position:relative!important;z-index:30001!important;pointer-events:auto!important;
+}
+#welcomeScreen button,#startScreen button,#pitcherScreen button,#derbySetupScreen button{
+  position:relative!important;z-index:30002!important;pointer-events:auto!important;
+  cursor:pointer!important;touch-action:manipulation;
+}
+#modeChoices,#pitcherChoices,.setup-actions{position:relative!important;z-index:30002!important;pointer-events:auto!important}
+#modeChoices button,#pitcherChoices button,.setup-actions button{pointer-events:auto!important}
