@@ -648,7 +648,7 @@ document.querySelectorAll('#modeChoices button[data-mode]').forEach(button=>{
     const derby=gameMode==='derby';
     document.getElementById('pitcherChoices').classList.toggle('hidden',derby);
     document.getElementById('modeSubtitle').textContent=derby
-      ?'A pitching machine sends easy 45 MPH pitches right down the middle. Can you out-homer the CPU?'
+      ?'A pitcher fires 70–80 MPH fastballs right down the middle. Can you out-homer the CPU?'
       :'Pick your pitcher. Then take your swings.';
     document.querySelector('.start-card h1').textContent=derby?'60 SECONDS. SWING FOR THE FENCES.':"WHO'S ON THE MOUND?";
     startButton.innerHTML=derby?'START HOME RUN DERBY <span>➜</span>':'PLAY BALL <span>➜</span>';
@@ -1379,12 +1379,14 @@ function pitch(){
   active=true;
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
-  duration=gameMode==='derby'?2050:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
   pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
+  const displayedVelocity=gameMode==='derby'?70+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+Math.round(Math.random()*2-1);
+  // Derby fastballs use a shorter flight at higher speeds, while staying centered.
+  duration=gameMode==='derby'?680-(displayedVelocity-70)*8.5:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
   const releaseHeight=getPitcherThrowingHandPosition().y;
   let targetX=gameMode==='derby'?0:(Math.random()*2-1)*.48;
   let targetY=gameMode==='derby'?1.78:1.12+Math.random()*.92;
-  if(ballsCount>=3){
+  if(gameMode!=='derby'&&ballsCount>=3){
     // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
     // Compensate for movement so sliders, splitters, and changeups also finish in the zone.
     const movement=getPitchMotion(pitchKind,1);
@@ -1392,18 +1394,16 @@ function pitch(){
     const desiredLandingY=1.48+Math.random()*.78;
     targetX=desiredLandingX-movement.breakCurve-movement.tail;
     targetY=Math.min(desiredLandingY+movement.drop,releaseHeight-.08);
-  }else if(strikesCount>=2 && Math.random()<.78){
+  }else if(gameMode!=='derby'&&strikesCount>=2 && Math.random()<.78){
     targetX=(Math.random()*2-1)*.58;
     targetY=1.22+Math.random()*1.18;
   }
   // Keep targets below the release point.
   targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
-  const pitchBaseVelocity=p.pitchVelos?.[pitchKind]??p.velo;
-  const displayedVelocity=gameMode==='derby'?45:pitchBaseVelocity+Math.round(Math.random()*2-1);
   pitchReadoutVelocity=displayedVelocity;
-  // Fastballs retain their higher pace; offspeed pitches have their own slower flight.
-  duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
+  // Preserve live-mode velocity adjustment; Derby has its own 70–80 MPH timing.
+  if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
   const windupDelay=gameMode==='derby'?520:(current==='chapman'?3100:570)+Math.random()*180;
   // Skenes first faces the plate for the glove-to-face routine, then turns
@@ -1771,10 +1771,10 @@ function startHomeRunDerby(){
   document.getElementById('game').classList.add('derby-active');
   document.getElementById('batterScoreLabel').textContent='YOU';
   document.getElementById('pitcherScoreLabel').textContent='CPU';
-  document.getElementById('pitcherName').textContent='PITCHING MACHINE';
-  document.getElementById('cardName').textContent='PITCHING MACHINE';
-  document.getElementById('pitchRepertoire').textContent='45 MPH · DOWN THE MIDDLE';
-  $('veloRating').textContent='45';
+  document.getElementById('pitcherName').textContent='DERBY PITCHER';
+  document.getElementById('cardName').textContent='DERBY PITCHER';
+  document.getElementById('pitchRepertoire').textContent='70–80 MPH FASTBALL · DOWN THE MIDDLE';
+  $('veloRating').textContent='70–80';
   $('controlRating').textContent='99';
   $('breakRating').textContent='0';
   updateDuelScore();
@@ -1795,7 +1795,7 @@ function beginDerbyPhase(phase){
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
-  if(note)note.textContent=phase==='player'?'SWING AT THE SLOW PITCHES · 1 POINT PER HOMER':'THE CPU IS TAKING ITS ROUND';
+  if(note)note.textContent=phase==='player'?'SWING AT THE 70–80 MPH FASTBALLS · 1 POINT PER HOMER':'THE CPU IS TAKING ITS ROUND';
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
