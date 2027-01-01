@@ -1529,6 +1529,22 @@ renderer.domElement.addEventListener('pointermove',updatePCI);
 document.addEventListener('pointermove',e=>{
   if(gameMode==='derby'&&derbyPhase==='cpu')updatePCI(e);
 });
+// Treat the visible PCI as the interaction hit area for SIMULATE. If any part
+// of the PCI overlaps the button when the user clicks/taps, activate it even
+// when the pointer itself is just outside the button's rectangular bounds.
+document.addEventListener('pointerdown',event=>{
+  if(gameMode!=='derby'||derbyPhase!=='cpu'||gameOver)return;
+  const button=document.getElementById('derbySkipCpu');
+  if(!button||button.classList.contains('hidden'))return;
+  const pciRect=pci?.getBoundingClientRect();
+  const buttonRect=button.getBoundingClientRect();
+  if(!pciRect||!buttonRect.width||!buttonRect.height)return;
+  const overlaps=pciRect.left<buttonRect.right&&pciRect.right>buttonRect.left
+    &&pciRect.top<buttonRect.bottom&&pciRect.bottom>buttonRect.top;
+  if(!overlaps)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  button.click();
+},true);
 // Fine PCI adjustment is also available from the keyboard for precise control.
 document.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase();
@@ -2245,14 +2261,15 @@ function beginDerbyPhase(phase){
     }
     if(Date.now()>=derbyPhaseEnd)return;
     const pitchAge=Date.now()-derbyPitchStartedAt;
-    if(active&&pitchAge>12000){
-      // Recover only a genuinely stalled incoming pitch. A completed swing's
-      // batted-ball flight is a separate state and must be allowed to finish.
+    if(active&&pitchAge>8000){
+      // Recover a genuinely stalled incoming pitch before the round appears frozen.
+      // A completed swing's batted-ball flight is handled by the separate recovery below.
       active=false;ball.visible=false;pitchResultLocked=false;
       if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
       if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
       if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
       pendingOutcomeCall=null;pendingHitResult=null;
+      derbyPitchStartedAt=Date.now()-20000;
     }
     // A fair or foul batted ball owns the game until its landing callback
     // resolves it and schedules the next pitch. Never erase it just because
