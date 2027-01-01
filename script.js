@@ -1563,6 +1563,22 @@ function pitch(){
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
+  // The CPU uses the exact same batter swing animation as the player.
+  // Trigger it near the plate on CPU pitches; the existing handedness mirror
+  // flips the full batter and swing for left-handed opponents.
+  if(gameMode==='derby'&&derbyPhase==='cpu'&&active&&startTime&&now>=startTime){
+    if(batter.userData.cpuSwingPitchToken!==startTime){
+      const cpuPitchProgress=(now-startTime)/Math.max(1,duration);
+      if(cpuPitchProgress>=.82){
+        batter.userData.cpuSwingPitchToken=startTime;
+        if(Math.random()<.88&&!batter.userData.swingStart){
+          batter.userData.swingStart=now;
+          batter.userData.swingRecoverStart=0;
+          batter.userData.swingTarget=ball.position.clone();
+        }
+      }
+    }
+  }
   const windDuration=pitchWindupDuration;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
