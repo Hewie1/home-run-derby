@@ -590,7 +590,7 @@ function applyPitcherAppearance(){
   }
   applyJourneyStadium();
 }
-let current='randy',active=false,startTime=0,pitchWindupStartTime=0,pitchWindupDuration=1600,duration=1450,pitchLocation={x:.05,y:1.1};
+let current='randy',active=false,startTime=0,pitchSetStartTime=0,pitchWindupStartTime=0,pitchWindupDuration=1600,duration=1450,pitchLocation={x:.05,y:1.1};
 let pitcherFacingPlate=false;
 let swingUntil=0,pitchTimeout,pitchSfxTimeout,hitUntil=0,hitStart=0,activeUmpireStrikeSource=null;
 let ballsCount=0,strikesCount=0,outsCount=0,hitsCount=0;
@@ -1480,7 +1480,8 @@ function pitch(){
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
   // Give both Derby batters the same full, visible pitcher windup and delivery.
-  const windupDelay=gameMode==='derby'?1650:(p.windup||1550)+Math.random()*160;
+  const setTurnDuration=gameMode==='derby'?0:420;
+  const windupDelay=gameMode==='derby'?1650:(p.windup||1550)+setTurnDuration+Math.random()*160;
   pitchWindupDuration=gameMode==='derby'?1600:(p.windup||1550);
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
@@ -1496,12 +1497,13 @@ function pitch(){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
   const pitchScheduleStart=performance.now();
-  pitchWindupStartTime=pitchScheduleStart+(skenesGlovePrep?skenesPreWindupDelay:windupDelay-windDuration);
+  pitchSetStartTime=pitchScheduleStart+(skenesGlovePrep?skenesPreWindupDelay:0);
+  pitchWindupStartTime=pitchSetStartTime+setTurnDuration;
   startTime=pitchWindupStartTime+windDuration;
   ball.visible=false;
   clearTimeout(pitchTimeout);
   clearTimeout(pitchSfxTimeout);
-  const releaseDelay=skenesGlovePrep?skenesPreWindupDelay+windDuration:windupDelay;
+  const releaseDelay=gameMode==='derby'?windupDelay:(skenesGlovePrep?skenesPreWindupDelay:0)+setTurnDuration+windDuration;
   pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),releaseDelay);
   if(gameMode==='derby'&&derbyPhase==='cpu'){
     // The CPU swings at the same visible ball near the plate. Its PCI has small
@@ -2365,7 +2367,8 @@ function animate(now){
   const skenesPrepActive=active&&current==='skenes'&&now<pitchWindupStartTime;
   const skenesPrepElapsed=skenesPrepActive?now-(pitchWindupStartTime-skenesPrepDuration):0;
   if(active&&now<startTime){
-    const windProgress=THREE.MathUtils.clamp((now-(startTime-windDuration))/windDuration,0,1);
+    const preWindup=now<pitchWindupStartTime;
+    const windProgress=THREE.MathUtils.clamp((now-pitchWindupStartTime)/windDuration,0,1);
     // Before Skenes starts his windup, square his chest to home plate for
     // the complete glove routine, then rotate him back to his side-on set.
     // Skenes' prep pose is applied after the generic windup body rotation
@@ -2383,7 +2386,9 @@ function animate(now){
     const footYaw=sideFootYaw*(1-drive);
     // Flex the pitcher's torso forward toward home plate as the stride leg lowers.\n    // This synchronized trunk hinge adds forward momentum to every pitcher's delivery.\n    pitcher.rotation.x=THREE.MathUtils.lerp(-.01,.12,drive);
     // Start side-on, then rotate the torso and hips toward the plate as the pitcher drives forward.
-    pitcher.rotation.y=sideFootYaw*(1-drive);
+    pitcher.rotation.y=preWindup
+      ?THREE.MathUtils.lerp(current==='skenes'?sideFootYaw:(pitcherFacingPlate?0:sideFootYaw),sideFootYaw,THREE.MathUtils.smoothstep(now,pitchSetStartTime,pitchWindupStartTime))
+      :sideFootYaw*(1-drive);
     pitcher.rotation.z=windupDirection*.20*lift-windupDirection*.10*drive;
     pitcher.position.y=pitcherWindup.basePosition.y+.12*lift-.12*drive;
     // Carry the pitcher's center of mass toward the plate as the stride foot drives down.
