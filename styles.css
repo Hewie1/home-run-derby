@@ -1375,3 +1375,38 @@ html,body,#game{width:100%;height:100%;height:100dvh;overflow:hidden}
 @media(max-height:520px){
   #game.derby-active .duel-hud{top:190px!important}
 }
+
+
+/* Prevent viewport-width rounding from creating a page-level scrollbar. */
+html,body{
+  width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  scrollbar-width:none!important;
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+#game{
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  height:100dvh!important;
+  overflow:hidden!important;
+}
+#viewport{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+#derbySetupScreen .derby-trophy-plinth span{
+  display:none!important;
+}
