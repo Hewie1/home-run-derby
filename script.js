@@ -1916,9 +1916,9 @@ function showHomeRunDistance(landingPosition,origin){
   const feet=Math.round(Math.hypot(dx,dz)*8.25);
   label.textContent=feet+' FT';
   label.dataset.expires=String(performance.now()+1550);
-  label.dataset.worldX=String(worldPosition.x);
-  label.dataset.worldY=String(worldPosition.y+.9);
-  label.dataset.worldZ=String(worldPosition.z);
+  label.dataset.worldX=String(landingPosition.x);
+  label.dataset.worldY=String(landingPosition.y+.9);
+  label.dataset.worldZ=String(landingPosition.z);
   label.style.opacity='1';
   label.style.transform='translate(-50%,-50%) scale(1)';
 }
