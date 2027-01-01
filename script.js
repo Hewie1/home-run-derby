@@ -1943,13 +1943,12 @@ function showHomeRunDistance(landingPosition){
     Object.assign(label.style,{position:'absolute',zIndex:'30',pointerEvents:'none',padding:'9px 15px',borderRadius:'999px',background:'linear-gradient(135deg,rgba(7,19,34,.94),rgba(25,48,75,.88))',border:'1px solid rgba(255,226,155,.85)',color:'#fff4d2',font:'900 20px/1.1 system-ui,sans-serif',letterSpacing:'1.1px',textShadow:'0 2px 8px rgba(0,0,0,.7)',boxShadow:'0 8px 28px rgba(0,0,0,.32)',whiteSpace:'nowrap',opacity:'0',transform:'translate(-50%,-50%) scale(.82)',transition:'opacity 240ms ease, transform 300ms cubic-bezier(.2,.8,.2,1)'});
     viewportEl.appendChild(label);
   }
-  // The modeled home plate is at (0, 18.44). Measure straight-line carry
-  // from home plate to the ball's first landing point, then keep the requested
-  // MLB-style display range. A deeper landing always produces a longer call.
+  // Measure the actual carry from home plate to the ball's landing point.
+  // Do not clamp the result: shorter and deeper home runs must display
+  // different distances, including carries outside the old 350–490 ft band.
   const dx=landingPosition.x;
   const dz=18.44-landingPosition.z;
-  const rawFeet=Math.hypot(dx,dz)*8.25;
-  const feet=THREE.MathUtils.clamp(Math.round(rawFeet),350,490);
+  const feet=Math.max(1,Math.round(Math.hypot(dx,dz)*8.25));
   label.textContent=feet+' FT';
   label.dataset.expires=String(performance.now()+1900);
   label.dataset.worldX=String(landingPosition.x);
