@@ -356,6 +356,13 @@
 .journey-stage-readout strong{font:900 15px "Barlow Condensed";letter-spacing:.07em;color:#fff}
 .journey-map-art{position:relative;height:235px;margin:2px 0 0}
 .journey-map-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* Route and pitcher markers share one 0-100 coordinate system, so every pitcher sits exactly on the trail. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-line{inset:0!important;width:100%!important;height:100%!important;pointer-events:none;z-index:0}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops{inset:0!important;z-index:2}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button{position:absolute!important;translate:0 0;transform:translate(-50%,-50%);margin:0}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-shadow{stroke-width:34}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-base{stroke-width:24}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-dashes{stroke-width:4;stroke-dasharray:5 13}
 .journey-map-line path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .journey-path-shadow{stroke:#07130e;stroke-width:21;opacity:.65}.journey-path-base{stroke:#d5b36d;stroke-width:15}.journey-path-dashes{stroke:#fff0b0;stroke-width:2.5;stroke-dasharray:3 10;opacity:.95}
 .journey-map-stops{position:absolute;inset:0}
