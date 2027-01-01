@@ -678,3 +678,38 @@
  #derbySetupScreen #startDerbyButton{padding:13px 18px;font-size:20px}
  .journey-game-modes-button{top:8px;right:8px;padding:6px 8px;font-size:10px}
 }
+
+/* Dedicated Home Run Derby title screen */
+#derbySetupScreen{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,rgba(80,180,103,.34),transparent 48%),radial-gradient(ellipse at 50% -8%,rgba(255,174,66,.27),transparent 42%),linear-gradient(145deg,#071522 0%,#103b43 48%,#261d27 100%)}
+#derbySetupScreen:after{content:"";position:absolute;z-index:-1;left:50%;bottom:-30vw;width:min(105vw,1100px);height:min(70vw,720px);transform:translateX(-50%) rotate(45deg);border:2px solid rgba(255,224,151,.13);background:repeating-linear-gradient(90deg,transparent 0 54px,rgba(255,255,255,.025) 55px 57px,transparent 58px 110px);pointer-events:none}
+#derbySetupScreen .derby-menu-card{width:min(900px,calc(100% - 36px));display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);grid-template-areas:"top top" "title ball" "subtitle ball" "rules rules" "actions actions";align-items:center;column-gap:24px;padding:clamp(26px,4.5vw,54px);border:2px solid rgba(255,224,151,.9);border-radius:30px;background:radial-gradient(ellipse at 78% 36%,rgba(247,174,72,.18),transparent 32%),linear-gradient(145deg,rgba(8,49,53,.98),rgba(5,23,36,.985) 66%,rgba(35,27,36,.98));box-shadow:0 12px 0 #493322,0 26px 0 rgba(2,10,18,.52),0 38px 90px #000b,inset 0 0 0 6px rgba(255,245,210,.045)}
+#derbySetupScreen .derby-menu-card:after{inset:9px;border:1px solid rgba(255,220,145,.25);border-radius:22px}
+#derbySetupScreen .lobby-topline{grid-area:top;display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;font-size:11px}
+#derbySetupScreen .start-brand{grid-area:title;text-align:left;position:relative;z-index:1;font-size:clamp(52px,7.4vw,88px);letter-spacing:-.035em}
+#derbySetupScreen .start-brand b{display:block;font-size:.48em;letter-spacing:.09em;color:#f5f0df}
+#derbySetupScreen .start-brand span{display:block;color:#ffc85e;text-shadow:0 5px 0 #754322,0 12px 25px #0009}
+#derbySetupScreen>.derby-menu-card>p{grid-area:subtitle;text-align:left;max-width:420px;line-height:1.7;margin:12px 0 0;font-size:11px;letter-spacing:.2em}
+#derbySetupScreen .derby-hero-ball{grid-area:ball;justify-self:center;align-self:center;width:clamp(145px,18vw,205px);height:clamp(145px,18vw,205px);margin:0;position:relative;z-index:1;border:7px solid #fff5d9;border-radius:50%;font-size:clamp(82px,10vw,112px);box-shadow:0 14px 0 #9a512b,0 0 0 13px rgba(255,199,91,.13),0 0 65px rgba(255,209,120,.42),inset -12px -15px 24px #9aa9a855;animation:derby-ball-float 3.2s ease-in-out infinite}
+@keyframes derby-ball-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(8deg)}}
+#derbySetupScreen .derby-rules{grid-area:rules;margin:30px 0 25px;gap:14px}
+#derbySetupScreen .derby-rules div{min-height:138px;border-color:rgba(255,220,151,.5);background:linear-gradient(155deg,rgba(25,83,75,.96),rgba(7,34,45,.98));box-shadow:0 7px 0 #061d28,0 15px 25px #0005;transition:transform .22s,border-color .22s,filter .22s}
+#derbySetupScreen .derby-rules div:hover{transform:translateY(-5px);border-color:#ffe39d;filter:brightness(1.12)}
+#derbySetupScreen .setup-actions{grid-area:actions;justify-content:space-between}
+#derbySetupScreen #startDerbyButton{min-width:245px;background:linear-gradient(135deg,#fff0ad,#ffbd50 55%,#ef873b);border:2px solid #fff0bc;color:#182638;font-size:27px;letter-spacing:.1em;box-shadow:0 8px 0 #9a4e28,0 0 32px rgba(255,187,79,.35)}
+#derbySetupScreen #startDerbyButton:hover{transform:translateY(-4px) scale(1.025);filter:brightness(1.08)}
+#derbySetupScreen #backToModesFromDerby{background:rgba(4,22,31,.72)}
+@media(max-width:650px){
+#derbySetupScreen .derby-menu-card{grid-template-columns:1fr;grid-template-areas:"top" "ball" "title" "subtitle" "rules" "actions";gap:0;padding:25px 18px;width:calc(100% - 22px)}
+#derbySetupScreen .lobby-topline{margin-bottom:12px;font-size:9px}
+#derbySetupScreen .derby-hero-ball{width:100px;height:100px;font-size:62px;margin:8px auto 20px}
+#derbySetupScreen .start-brand{text-align:center;font-size:clamp(48px,13vw,68px)}
+#derbySetupScreen>.derby-menu-card>p{text-align:center;margin:10px auto 0;font-size:9px}
+#derbySetupScreen .derby-rules{margin:20px 0;gap:7px}
+#derbySetupScreen .derby-rules div{min-height:108px;padding:10px 5px}
+#derbySetupScreen .derby-rules div b{width:34px;height:34px;font-size:19px}
+#derbySetupScreen .derby-rules div span{font-size:11px}
+#derbySetupScreen .derby-rules div small{font-size:8px}
+#derbySetupScreen .setup-actions{justify-content:center;gap:10px}
+#derbySetupScreen #startDerbyButton{min-width:0;padding:13px 20px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){#derbySetupScreen .derby-hero-ball{animation:none}}
