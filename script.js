@@ -478,11 +478,15 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-2.7,.03,15.7))
 batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8));
 
 const pitchers={
-  // Representative pitch-specific game velocities (MPH), not one blanket velo for every pitch.
-  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84}},
-  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87}},
-  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:103,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91}},
-  clemens:{name:'Roger Clemens',hand:'R',number:'21',velo:98,control:94,break:96,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,SPLITTER:87}}
+  rucker:{name:'Michael Rucker',hand:'R',number:'59',velo:94,control:83,break:82,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':94,SLIDER:85,CURVEBALL:79,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':42,SLIDER:29,CURVEBALL:17,CHANGEUP:12},zoneRate:.48,highRate:.25,windup:1550,uniform:0x243b59,skin:0xc58e6b,hair:0x241c18},
+  thornton:{name:'Zac Thornton',hand:'R',number:'46',velo:93,control:84,break:83,pitches:['4-SEAM FASTBALL','SINKER','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':93,SINKER:91,SLIDER:84,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':38,SINKER:24,SLIDER:25,CHANGEUP:13},zoneRate:.49,highRate:.22,windup:1500,uniform:0x315b43,skin:0xe0b28e,hair:0x3b2b20},
+  imanaga:{name:'Shota Imanaga',hand:'L',number:'18',velo:91,control:91,break:93,pitches:['4-SEAM FASTBALL','SPLITTER','SWEEPER','CURVEBALL'],pitchVelos:{'4-SEAM FASTBALL':91,SPLITTER:83,SWEEPER:80,CURVEBALL:72},pitchUsage:{'4-SEAM FASTBALL':50,SPLITTER:35,SWEEPER:12,CURVEBALL:3},zoneRate:.56,highRate:.30,windup:1650,uniform:0x183b72,skin:0xe8c3a5,hair:0x171717},
+  valdez:{name:'Framber Valdez',hand:'L',number:'59',velo:95,control:88,break:94,pitches:['SINKER','CURVEBALL','CHANGEUP','CUTTER'],pitchVelos:{SINKER:95,CURVEBALL:80,CHANGEUP:86,CUTTER:89},pitchUsage:{SINKER:46,CURVEBALL:25,CHANGEUP:16,CUTTER:13},zoneRate:.53,highRate:.12,windup:1750,uniform:0x153c2d,skin:0x9b674d,hair:0x171313},
+  gray:{name:'Sonny Gray',hand:'R',number:'54',velo:92,control:94,break:97,pitches:['SINKER','SWEEPER','CURVEBALL','4-SEAM FASTBALL','CUTTER','CHANGEUP'],pitchVelos:{SINKER:92,SWEEPER:85,CURVEBALL:80,'4-SEAM FASTBALL':92,CUTTER:88,CHANGEUP:86},pitchUsage:{SINKER:20,SWEEPER:21,CURVEBALL:18,'4-SEAM FASTBALL':21,CUTTER:12,CHANGEUP:8},zoneRate:.48,highRate:.20,windup:1550,uniform:0x253d65,skin:0xd7a47e,hair:0x75452d},
+  sanchez:{name:'Cristopher Sanchez',hand:'L',number:'61',velo:96,control:89,break:91,pitches:['SINKER','CHANGEUP','4-SEAM FASTBALL','CURVEBALL'],pitchVelos:{SINKER:96,CHANGEUP:86,'4-SEAM FASTBALL':95,CURVEBALL:81},pitchUsage:{SINKER:46,CHANGEUP:37,'4-SEAM FASTBALL':11,CURVEBALL:6},zoneRate:.52,highRate:.14,windup:1600,uniform:0xe8e8e5,skin:0x9c6a4e,hair:0x161313},
+  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER','CURVEBALL'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87,CURVEBALL:82},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:25,SLIDER:14,CURVEBALL:6},zoneRate:.51,highRate:.34,windup:1900,uniform:0xf2c500,skin:0xf3d0b2,hair:0xc9a36a},
+  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:101,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91},pitchUsage:{'4-SEAM FASTBALL':72,SLIDER:18,SPLITTER:10},zoneRate:.45,highRate:.42,windup:2600,uniform:0xc62828,skin:0x75452f,hair:0x241a16},
+  randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0x102a56,skin:0xf0c6a5,hair:0x33251d}
 };
 
 function applyPitcherAppearance(){
@@ -491,11 +495,11 @@ function applyPitcherAppearance(){
   const jerseyMeshes=pitcher.children.filter(child=>child.isMesh&&child.geometry?.type==='SphereGeometry'&&(child.position.y===2.35||child.position.y===2.82));
   const hair=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y>3.7);
   const head=pitcher.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
-  const jerseyColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
-  const hairColors={randy:0x33251d,skenes:0xc9a36a,chapman:0x241a16,clemens:0x8a3d24};
-  const capColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
-  const gloveColors={randy:0x102a56,skenes:0xf2c500,chapman:0xc62828,clemens:0xc9cdd2};
-  const skinColors={randy:0xf0c6a5,skenes:0xf3d0b2,chapman:0x75452f,clemens:0xf0c29d};
+  const jerseyColors=Object.fromEntries(Object.entries(pitchers).map(([k,v])=>[k,v.uniform]));
+  const hairColors=Object.fromEntries(Object.entries(pitchers).map(([k,v])=>[k,v.hair]));
+  const capColors=Object.fromEntries(Object.entries(pitchers).map(([k,v])=>[k,v.uniform]));
+  const gloveColors=Object.fromEntries(Object.entries(pitchers).map(([k,v])=>[k,v.uniform]));
+  const skinColors=Object.fromEntries(Object.entries(pitchers).map(([k,v])=>[k,v.skin]));
   jerseyMeshes.forEach(mesh=>mesh.material.color.setHex(jerseyColors[current]));
   if(head)head.material.color.setHex(skinColors[current]);
   pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>arm.traverse(part=>{if(part.isMesh)part.material.color.setHex(skinColors[current]);}));
@@ -571,7 +575,7 @@ function applyPitcherAppearance(){
   );
   capBrim.name='pitcher-baseball-cap-brim';
   capBrim.scale.set(1.08,.09,.72);
-  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72};
+  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72,rucker:.75,thornton:.75,imanaga:.74,valdez:.77,gray:.73,sanchez:.76};
   pitcher.scale.set(scales[current],scales[current],scales[current]);
   if(current==='randy'){
     [-.34,.34].forEach(x=>{
@@ -615,8 +619,8 @@ let derbyPlayerScore=0;
 let derbyCpuScore=0;
 let journeyMode=true;
 let journeyIndex=0;
-const journeyPitchers=['randy','clemens','skenes','chapman'];
-const journeyNames=['THE BIG UNIT','THE ROCKET','POWER ARM','FINAL BOSS'];
+const journeyPitchers=['rucker','thornton','imanaga','valdez','gray','sanchez','skenes','chapman','randy'];
+const journeyNames=['MICHAEL RUCKER','ZAC THORNTON','SHOTA IMANAGA','FRAMBER VALDEZ','SONNY GRAY','CHRISTOPHER SANCHEZ','PAUL SKENES','AROLDIS CHAPMAN','RANDY JOHNSON'];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
@@ -1305,23 +1309,23 @@ function showPitchReadout(){
 
 function getPitchMotion(kind,progress){
   const isLeftHanded=pitchers[current].hand==='L';
-  const isSlider=kind==='SLIDER';
+  const isSlider=kind==='SLIDER'||kind==='SWEEPER';const isCurve=kind==='CURVEBALL';const isSinker=kind==='SINKER';const isCutter=kind==='CUTTER';
   const isChangeup=kind==='CHANGEUP';
   const isSplinker=kind==='SPLINKER';
   const isSplitter=kind==='SPLITTER';
   const isOffspeed=isChangeup||isSplinker||isSplitter;
-  const movementOnset=isSlider||isOffspeed?THREE.MathUtils.smoothstep(progress,.22,1):progress;
+  const movementOnset=isSlider||isOffspeed||isCurve?THREE.MathUtils.smoothstep(progress,.22,1):progress;
   // Negative X breaks toward the batter's box; positive X breaks away.
   // Sliders: lefties work in, righties work away. Changeups reverse that pattern.
   let breakDirection=0;
-  if(isSlider)breakDirection=isLeftHanded?-1:1;
+  if(isSlider)breakDirection=isLeftHanded?-1:1;else if(isCutter||isSinker)breakDirection=isLeftHanded?1:-1;
   else if(isChangeup)breakDirection=isLeftHanded?1:-1;
   else if(isSplinker)breakDirection=-1;
   else if(isSplitter)breakDirection=isLeftHanded?1:-1;
-  const breakAmount=isSlider?1.18:isSplinker?.92:isChangeup?.58:isSplitter?.52:.06;
+  const breakAmount=isSlider?1.05:isSplinker?.92:isChangeup?.58:isSplitter?.52:isCurve?.48:isSinker?.28:isCutter?.34:.06;
   const breakCurve=Math.pow(movementOnset,2)*breakAmount*breakDirection;
   // Skenes' splinker has a pronounced downward finish as well as arm-side movement.
-  const drop=isSplinker?1.02:isChangeup?.58:isSplitter?.72:isSlider?.34:.12;
+  const drop=isSplinker?1.02:isChangeup?.58:isSplitter?.72:isSlider?.34:isCurve?.82:isSinker?.48:isCutter?.20:.12;
   return {breakCurve,drop,tail:0};
 }
 
@@ -1413,13 +1417,13 @@ function pitch(){
   if(gameMode==='derby')derbyPitchStartedAt=Date.now();
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
-  pitchKind=gameMode==='derby'?'4-SEAM FASTBALL':p.pitches[Math.floor(Math.random()*p.pitches.length)];
+  if(gameMode==='derby')pitchKind='4-SEAM FASTBALL';else{const entries=Object.entries(p.pitchUsage||{});const total=entries.reduce((sum,item)=>sum+item[1],0)||1;let roll=Math.random()*total;pitchKind=entries[0]?.[0]||p.pitches[0];for(const [kind,weight] of entries){roll-=weight;if(roll<=0){pitchKind=kind;break;}}}
   const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+Math.round(Math.random()*2-1);
   // Derby fastballs use a shorter flight at higher speeds, while staying centered.
   duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
   const releaseHeight=getPitcherThrowingHandPosition().y;
-  let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(Math.random()*2-1)*.48;
-  let targetY=gameMode==='derby'?1.52+Math.random()*.48:1.12+Math.random()*.92;
+  const preferredZone=Math.random()<(p.zoneRate??.5);let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(preferredZone?(Math.random()*2-1)*.40:(Math.random()<.5?-1:1)*(.48+Math.random()*.26));
+  let targetY=gameMode==='derby'?1.52+Math.random()*.48:(Math.random()<(p.highRate??.22)?2.05+Math.random()*.48:1.12+Math.random()*1.05);
   if(gameMode!=='derby'&&ballsCount>=3){
     // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
     // Compensate for movement so sliders, splitters, and changeups also finish in the zone.
@@ -1440,7 +1444,7 @@ function pitch(){
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
   // Give both Derby batters the same full, visible pitcher windup and delivery.
-  const windupDelay=gameMode==='derby'?1650:(current==='chapman'?3100:570)+Math.random()*180;
+  const windupDelay=gameMode==='derby'?1650:(p.windup||1550)+Math.random()*160;
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=current==='skenes'?320:0;
@@ -1450,7 +1454,7 @@ function pitch(){
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  const windDuration=gameMode==='derby'?1600:current==='skenes'?1900:current==='chapman'?2600:1600;
+  const windDuration=gameMode==='derby'?1600:current==='skenes'?1900:current==='chapman'?2600:(p.windup||1550);
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
@@ -2061,9 +2065,9 @@ function checkGameOver(){
     batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
     applySelectedPitcher();updateDuelScore();updateCount();
     const progress=document.getElementById('journeyProgress');
-    if(progress)progress.innerHTML=journeyPitchers.map((key,index)=>`<span class="${index<journeyIndex?'done':index===journeyIndex?'current':''}">${index+1}</span>`).join('<i></i>');
+    if(progress)Array.from(progress.querySelectorAll('span')).forEach((stop,index)=>{stop.classList.toggle('done',index<journeyIndex);stop.classList.toggle('current',index===journeyIndex);stop.setAttribute('aria-label',`Level ${index+1}: ${journeyNames[index]}`);});
     const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'NEXT CHALLENGE';
-    message(journeyIndex===journeyPitchers.length-1?'FINAL BOSS: CHAPMAN!':`LEVEL ${journeyIndex+1}: ${journeyNames[journeyIndex]}!`,true);
+    message(journeyIndex===journeyPitchers.length-1?'FINAL BOSS: RANDY JOHNSON!':`LEVEL ${journeyIndex+1}: ${journeyNames[journeyIndex]}!`,true);
     scheduleNextPitch(2600);return;
   }
   gameOver=true;
