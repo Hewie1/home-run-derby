@@ -2010,6 +2010,21 @@ function beginDerbyPhase(phase){
       endDerbyPhase();
     }
   },100);
+  // The CPU gets a full simulated derby turn: roughly 25 swings per minute,
+  // with a realistic home-run rate that averages about 5–7 points.
+  // This score simulation is independent of the 3D swing/physics animation.
+  if(phase==='cpu'){
+    derbyCpuInterval=setInterval(()=>{
+      if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
+      if(Date.now()>=derbyPhaseEnd)return;
+      if(simulateCpuHomeRunAttempt()){
+        pitcherScore++;
+        derbyCpuScore=pitcherScore;
+        updateDuelScore();
+        playCrowdCheer(.85);
+      }
+    },2400);
+  }
   const skipButton=document.getElementById('derbySkipCpu');
   if(skipButton)skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));
   // Watchdog keeps the Derby pitch loop alive if a collision, animation, or
@@ -2862,9 +2877,8 @@ function animate(now){
           if(derbyPhase==='player'){
             batterScore++;derbyPlayerScore=batterScore;
           }else if(derbyPhase==='cpu'){
-            // This guarded fence-crossing block is the only CPU home-run award path.
-            pitcherScore++;derbyCpuScore=pitcherScore;
-            announcePlayByPlay('CpuHomeRun');
+            // CPU points are awarded by the timed simulation in beginDerbyPhase.
+            // Keep the visible ball flight, but avoid double-counting this hit.
           }
           updateDuelScore();
           playCrowdCheer(1);
