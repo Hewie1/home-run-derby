@@ -1882,7 +1882,13 @@ const playByPlayLines={
   'Miss':['SWINGS AND MISSES! JUST COULD NOT CATCH UP TO THAT ONE! RESET AND GET READY!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
   'DerbyStart':['HERE WE GO!!! SIXTY SECONDS ON THE CLOCK! LET US SEE SOME TAPE-MEASURE SHOTS!!!'],
   'CpuUp':['THE CPU IS TAKING ITS TURN! THE PRESSURE IS ON! KEEP YOUR EYE ON THAT SCORE!!!'],
-  'CpuHomeRun':['THE CPU GOES DEEP!!! THAT ONE IS GONE! THE CPU ADDS ANOTHER POINT!!!'],
+  'CpuHomeRun':[
+    'HE GOES DEEP!!! THAT ONE IS GONE! ANOTHER POINT ON THE BOARD!!!',
+    'WAY BACK! AND IT IS GONE! HE ADDS ANOTHER HOME RUN!',
+    'THAT BALL IS CARRYING... GONE! WHAT A BLAST!',
+    'HE CRUSHES IT! A NO-DOUBTER! THAT IS ANOTHER HOME RUN!',
+    'UP, UP, AND AWAY! HE SENDS IT OUT OF HERE!'
+  ],
   'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
 };
 function announceDerbyCommentary(line,force=false){
@@ -3033,7 +3039,15 @@ function animate(now){
             derbyCpuAwardedThisRound++;
           }
           updateDuelScore();
-          announceDerbyCommentary(derbyPhase==='cpu'?`${derbyOpponent.name} goes deep! Another home run for the legend!`:'That ball is gone! You add another home run!',false);
+          const cpuHomeRunCalls=[
+            'He goes deep! That one is outta here!',
+            'Way back! Gone! Another one for the board!',
+            'He crushes it! A no-doubt home run!',
+            'That ball is carrying... and it is gone!',
+            'Up, up, and away! He sends it into the seats!',
+            'A towering blast! He has done it again!'
+          ];
+          announceDerbyCommentary(derbyPhase==='cpu'?cpuHomeRunCalls[Math.floor(Math.random()*cpuHomeRunCalls.length)]:'That ball is gone! You add another home run!',false);
           playCrowdCheer(1);
           pendingOutcomeCall=null;
           pendingHitResult=null;
