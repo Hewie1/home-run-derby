@@ -1324,7 +1324,7 @@ function showPitchReadout(){
   const projected=landing.clone().project(camera);
   const left=(projected.x*.5+.5)*innerWidth;
   const top=(-projected.y*.5+.5)*innerHeight;
-  readout.textContent=pitchReadoutVelocity.toFixed(1)+' MPH';
+  readout.textContent=Math.round(pitchReadoutVelocity)+' MPH';
   readout.className='pitch-readout show';
   readout.style.left='8px';
   readout.style.top=Math.max(8,top-18)+'px';
@@ -1450,7 +1450,7 @@ function pitch(){
   // Each unlocked quest stage raises pitch speed, movement, and location difficulty.
   // The first matchup is deliberately forgiving; the final boss is the toughest.
   const questVelocityAdjustment=questDifficulty*1.3-4;
-  const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*101)/10:Math.round(((p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+(Math.floor(Math.random()*21)-10)/10)*10)/10;
+  const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
   // Derby fastballs use a shorter flight at higher speeds, while staying centered.
   duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
   const releaseHeight=getPitcherThrowingHandPosition().y;
@@ -1546,7 +1546,7 @@ function pitch(){
       catcherReturnFrom=getPitchLanding().clone();
       catcherReturnTo=getPitcherThrowingHandPosition().clone();
       $('pitchType').textContent=pitchKind;
-      $('pitchVelocity').textContent=pitchReadoutVelocity.toFixed(1)+' MPH';
+      $('pitchVelocity').textContent=Math.round(pitchReadoutVelocity)+' MPH';
       setPitchInfoVisible(true);
       showPitchReadout();
       if(inZone){
@@ -1610,7 +1610,7 @@ function resolveSwingMiss(){
     catcherReturnFrom=getPitchLanding().clone();
     catcherReturnTo=getPitcherThrowingHandPosition().clone();
     $('pitchType').textContent=pitchKind;
-    $('pitchVelocity').textContent=pitchReadoutVelocity.toFixed(1)+' MPH';
+    $('pitchVelocity').textContent=Math.round(pitchReadoutVelocity)+' MPH';
     setPitchInfoVisible(true);
     showPitchReadout();
     strikesCount++;
@@ -1687,7 +1687,7 @@ function swing(){
   hitsCount++;
   // Keep the pitch type and speed visible after solid bat-to-ball contact too.
   $('pitchType').textContent=pitchKind;
-  $('pitchVelocity').textContent=pitchReadoutVelocity.toFixed(1)+' MPH';
+  $('pitchVelocity').textContent=Math.round(pitchReadoutVelocity)+' MPH';
   setPitchInfoVisible(true);
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
