@@ -665,7 +665,13 @@ let derbyCpuAwardedThisRound=0;
 let derbyOpponent=null;
 let lastDerbyPitcherKey=null;
 let derbyPitcherName='';
-const derbyRandomPitcherNames=['Ethan Brooks','Mason Carter','Logan Hayes','Noah Bennett','Caleb Foster','Ryan Mitchell','Owen Parker','Luke Sullivan','Jack Morgan','Eli Turner','Aiden Cooper','Wyatt Reed','Nolan Price','Gavin Ross','Dylan Ward','Cameron Ellis','Blake Murphy','Connor James','Tyler Grant','Jordan Wells'];
+const derbyMaleFirstNames=['Ethan','Mason','Logan','Noah','Caleb','Ryan','Owen','Luke','Jack','Eli','Aiden','Wyatt','Nolan','Gavin','Dylan','Cameron','Blake','Connor','Tyler','Jordan','Liam','Mason','Henry','Leo','Isaac','Julian','Nathan','Aaron','Adrian','Colton','Dominic','Evan','Finn','Grayson','Hunter','Jace','Kai','Landon','Miles','Parker','Quinn','Ryder','Samuel','Tristan','Vincent','Wesley','Xavier','Zachary','Brandon','Cole','Derek','Elliot','Felix','George','Ian','Jasper','Kevin','Max','Patrick','Sean'];
+const derbyLastNames=['Brooks','Carter','Hayes','Bennett','Foster','Mitchell','Parker','Sullivan','Morgan','Turner','Cooper','Reed','Price','Ross','Ward','Ellis','Murphy','James','Grant','Wells','Anderson','Bailey','Campbell','Collins','Davis','Edwards','Fisher','Garcia','Harris','Jackson','Kelly','Lewis','Martin','Nelson','Owens','Perry','Quinn','Rivera','Stewart','Taylor','Walker','Young','Adams','Baker','Clark','Diaz','Evans','Gray','Hill','Jenkins','King','Lopez','Morris','Powell','Roberts','Scott','Thompson','White','Wood','Brooks'];
+function makeRandomDerbyPitcherName(){
+  const first=derbyMaleFirstNames[Math.floor(Math.random()*derbyMaleFirstNames.length)];
+  const last=derbyLastNames[Math.floor(Math.random()*derbyLastNames.length)];
+  return first+' '+last;
+}
 let lastDerbyCommentaryAt=0;
 let journeyMode=true;
 let journeyIndex=0;
@@ -1958,7 +1964,7 @@ function startHomeRunDerby(){
   const pitcherKeys=Object.keys(pitchers).filter(key=>key!==lastDerbyPitcherKey);
   current=pitcherKeys[Math.floor(Math.random()*pitcherKeys.length)]||Object.keys(pitchers)[0];
   lastDerbyPitcherKey=current;
-  derbyPitcherName=derbyRandomPitcherNames[Math.floor(Math.random()*derbyRandomPitcherNames.length)];
+  derbyPitcherName=makeRandomDerbyPitcherName();
   derbyOpponent=derbyLegends[Math.floor(Math.random()*derbyLegends.length)];
   applySelectedPitcher();
   applyDerbyBatterAppearance(false);
