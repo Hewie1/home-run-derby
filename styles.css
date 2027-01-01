@@ -629,3 +629,6 @@
 @media(prefers-reduced-motion:reduce){
  #gameOverScreen.boss-victory,#gameOverScreen.boss-victory *{animation:none!important}
 }
+
+/* Keep the pitch-speed badge fully visible at every edge of the viewport. */
+.pitch-readout{box-sizing:border-box;min-width:max-content;max-width:calc(100vw - 16px);padding:5px 9px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;text-align:center;transform:translateX(0)}
