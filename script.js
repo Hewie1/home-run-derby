@@ -1465,7 +1465,18 @@ function placePCI(x,y){
   const zoneCenterX=rect.left+rect.width*.5;
   const zoneCenterY=rect.top+rect.height*.49;
   pciX=THREE.MathUtils.clamp(x,zoneCenterX-rect.width*.16,zoneCenterX+rect.width*.16);
-  pciY=THREE.MathUtils.clamp(y,zoneCenterY-rect.height*.18,zoneCenterY+rect.height*.32);
+  let minY=zoneCenterY-rect.height*.18;
+  // While watching the CPU round, let the PCI travel up to the Simulate button.
+  // This is intentionally limited to the CPU Derby phase; normal batting keeps
+  // the original strike-zone movement bounds.
+  if(gameMode==='derby'&&derbyPhase==='cpu'){
+    const simulateButton=document.getElementById('derbySkipCpu');
+    if(simulateButton&&!simulateButton.classList.contains('hidden')){
+      const buttonRect=simulateButton.getBoundingClientRect();
+      minY=Math.min(minY,buttonRect.top+buttonRect.height*.5);
+    }
+  }
+  pciY=THREE.MathUtils.clamp(y,minY,zoneCenterY+rect.height*.32);
   pci.style.display='block';
   pci.style.visibility='visible';
   pci.style.opacity='1';
@@ -1478,6 +1489,11 @@ function updatePCI(e){
   placePCI(e.clientX,e.clientY);
 }
 renderer.domElement.addEventListener('pointermove',updatePCI);
+// During the CPU's Derby round, keep the PCI tracking as the pointer moves from
+// the field up onto the Simulate button. Other modes retain canvas-only tracking.
+document.addEventListener('pointermove',e=>{
+  if(gameMode==='derby'&&derbyPhase==='cpu')updatePCI(e);
+});
 // Fine PCI adjustment is also available from the keyboard for precise control.
 document.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase();
