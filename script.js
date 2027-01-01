@@ -1526,16 +1526,17 @@ function pitch(){
   // Preserve the live-mode velocity adjustment; Derby timing follows its selected pitcher.
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
-  // Give both Derby batters the same full, visible pitcher windup and delivery.
+  // Derby pitchers use a quick, casual toss with no leg lift or full windup.
+  // Live mode keeps each pitcher's full individual delivery.
   const setTurnDuration=gameMode==='derby'?0:420;
-  const windupDelay=gameMode==='derby'?1650:(p.windup||1550)+setTurnDuration+Math.random()*160;
-  pitchWindupDuration=gameMode==='derby'?1600:(p.windup||1550);
+  const windupDelay=gameMode==='derby'?280:(p.windup||1550)+setTurnDuration+Math.random()*160;
+  pitchWindupDuration=gameMode==='derby'?280:(p.windup||1550);
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
-  const skenesGlovePrep=current==='skenes'?320:0;
-  const skenesGloveHold=current==='skenes'?180:0;
-  const skenesGloveLower=current==='skenes'?300:0;
-  const skenesTurnToSet=current==='skenes'?300:0;
+  const skenesGlovePrep=gameMode!=='derby'&&current==='skenes'?320:0;
+  const skenesGloveHold=gameMode!=='derby'&&current==='skenes'?180:0;
+  const skenesGloveLower=gameMode!=='derby'&&current==='skenes'?300:0;
+  const skenesTurnToSet=gameMode!=='derby'&&current==='skenes'?300:0;
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
@@ -2520,7 +2521,7 @@ function animate(now){
     // Raise the knee toward the chest, hold it, then stride down and forward.
     const liftedPitcherSide=pitchers[current].hand==='L'?'right':'left';
     const plantedPitcherSide=liftedPitcherSide==='left'?'right':'left';
-    const liftEnd=current==='skenes'?.16:current==='chapman'?.22:.40, holdEnd=current==='skenes'?.28:current==='chapman'?.38:.57;
+    const liftEnd=gameMode==='derby'?0:current==='skenes'?.16:current==='chapman'?.22:.40, holdEnd=gameMode==='derby'?0:current==='skenes'?.28:current==='chapman'?.38:.57;
     const lift=THREE.MathUtils.smoothstep(windProgress,0,liftEnd);
     const drive=THREE.MathUtils.smoothstep(windProgress,holdEnd,1);
     const sideFootYaw=pitchers[current].hand==='L'?Math.PI/2:-Math.PI/2;
