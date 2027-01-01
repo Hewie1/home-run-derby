@@ -1468,7 +1468,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 
 /* Slightly reduce and raise the full Home Run Derby setup card. */
 #derbySetupScreen .derby-menu-card{
-  transform:translateY(-6px) scale(.985);
+  transform:translateY(-12px) scale(.985);
   transform-origin:center center;
 }
 
