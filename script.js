@@ -1898,7 +1898,7 @@ function simulateCpuHomeRunAttempt(){
   const fairBoundary=35*(18-wallZ)/48;
   return y>2.7&&Math.abs(x)<=fairBoundary;
 }
-function showHomeRunDistance(worldPosition,velocity,origin){
+function showHomeRunDistance(landingPosition,origin){
   const viewportEl=document.getElementById('viewport');
   if(!viewportEl)return;
   let label=document.getElementById('homeRunDistanceCallout');
@@ -1908,12 +1908,12 @@ function showHomeRunDistance(worldPosition,velocity,origin){
     Object.assign(label.style,{position:'absolute',zIndex:'30',pointerEvents:'none',padding:'9px 15px',borderRadius:'999px',background:'linear-gradient(135deg,rgba(7,19,34,.94),rgba(25,48,75,.88))',border:'1px solid rgba(255,226,155,.85)',color:'#fff4d2',font:'900 20px/1.1 system-ui,sans-serif',letterSpacing:'1.1px',textShadow:'0 2px 8px rgba(0,0,0,.7)',boxShadow:'0 8px 28px rgba(0,0,0,.32)',whiteSpace:'nowrap',opacity:'0',transform:'translate(-50%,-50%) scale(.82)',transition:'opacity 240ms ease, transform 300ms cubic-bezier(.2,.8,.2,1)'});
     viewportEl.appendChild(label);
   }
-  const dx=worldPosition.x-origin.x,dz=worldPosition.z-origin.z;
-  const a=-4.905,b=velocity.y,c=origin.y;
-  const discriminant=b*b-4*a*c;
-  const flightTime=discriminant>0?(-b-Math.sqrt(discriminant))/(2*a):0;
-  const range=Math.hypot(velocity.x*flightTime,velocity.z*flightTime);
-  const feet=THREE.MathUtils.clamp(Math.round(range*8.25),350,490);
+  // Measure the actual horizontal distance from contact to the ball's first
+  // ground-touch position. Do not estimate from launch velocity or clamp short
+  // home runs to an artificial 350-foot minimum.
+  const dx=landingPosition.x-origin.x;
+  const dz=landingPosition.z-origin.z;
+  const feet=Math.round(Math.hypot(dx,dz)*8.25);
   label.textContent=feet+' FT';
   label.dataset.expires=String(performance.now()+1550);
   label.dataset.worldX=String(worldPosition.x);
@@ -2804,7 +2804,6 @@ function animate(now){
       const isFairAtWall=isWithinFairTerritory(crossingX,wallZ,1.5);
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
-        showHomeRunDistance(hitBall.position.clone(),hitPhysics.velocity.clone(),hitPhysics.origin.clone());
         if(gameMode==='derby'){
           // Award the Derby point as soon as the ball clears the fence.
           // No play-by-play or result banner for fair contact in Derby.
@@ -2874,6 +2873,9 @@ function animate(now){
     if(hitBall.position.y<=.12){
       hitBall.position.y=.12;
       if(hitBall.userData.homeRunCalled){
+        // Record the distance only once the ball reaches the field, using its
+        // actual landing coordinates rather than a launch-speed prediction.
+        showHomeRunDistance(hitBall.position.clone(),hitPhysics.origin.clone());
         if(gameMode==='derby')scheduleNextPitch(500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
