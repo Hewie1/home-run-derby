@@ -1002,7 +1002,7 @@ async function loadLocalUmpireCalls(files){
 }
 
 function speakCall(text,rate=1.02,pitch=1.15){
-  if(soundMuted||!('speechSynthesis' in window))return;
+  if(gameMode==='derby'||soundMuted||!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
   const voices=window.speechSynthesis.getVoices();
@@ -1016,6 +1016,7 @@ function speakCall(text,rate=1.02,pitch=1.15){
 }
 
 function umpireSay(call){
+  if(gameMode==='derby')return;
   const aliases={
     'Strike!':'strike','Strike':'strike','Strike 3!':'strike3','Strike 3':'strike3',
     'Strikeout!':'strikeout','Strikeout':'strikeout','Ball!':'ball','Ball':'ball','Walk':'walk',
@@ -1810,6 +1811,7 @@ const playByPlayLines={
   'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
 };
 function announcePlayByPlay(result,detail){
+  if(gameMode==='derby')return;
   const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):(result==='Strike'&&detail==='heart'?'StrikeHeart':result);
   if(result==='Ball'&&Number.isInteger(detail)&&detail>=1&&detail<=4){
     const calls={1:['BALL ONE! JUST MISSES THE ZONE!','THAT IS BALL ONE!'],2:['BALL TWO! HE IS WORKING THE COUNT!','TWO BALLS NOW! THAT ONE MISSES!'],3:['BALL THREE! ONE MORE AND HE GETS A FREE PASS!','THREE BALLS! THE PRESSURE IS ON THE PITCHER!'],4:['BALL FOUR! HE DRAWS THE WALK!','THAT IS BALL FOUR! TAKE YOUR BASE!']};
