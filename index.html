@@ -159,10 +159,10 @@
       stopMusic();
       try{
         const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;
-        if(!menuAudio){menuAudio=new AudioCtor();menuGain=menuAudio.createGain();menuGain.gain.value=.38;menuGain.connect(menuAudio.destination);}
+        if(!menuAudio){menuAudio=new AudioCtor();menuGain=menuAudio.createGain();menuGain.gain.value=.55;menuGain.connect(menuAudio.destination);}
         if(menuAudio.state==='suspended')menuAudio.resume().catch(()=>{});
         menuGain.gain.cancelScheduledValues(menuAudio.currentTime);
-        menuGain.gain.setTargetAtTime(.38,menuAudio.currentTime,.04);
+        menuGain.gain.setTargetAtTime(.55,menuAudio.currentTime,.04);
         activeMenu=name;menuStep=0;
         const play=()=>{
           if(activeMenu!==name||menuAudio.state!=='running')return;
@@ -170,13 +170,13 @@
           [note,note*1.25,note*1.5].forEach((hz,index)=>{
             const osc=menuAudio.createOscillator(),gain=menuAudio.createGain();
             osc.type=index===0?track.wave:'triangle';osc.frequency.value=hz;
-            gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(index===0?.035:.012,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
+            gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(index===0?.05:.017,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
             osc.connect(gain).connect(menuGain);osc.start(now);osc.stop(now+.21);
           });
           if(menuStep%4===0){
             const bass=menuAudio.createOscillator(),gain=menuAudio.createGain();
             bass.type='triangle';bass.frequency.value=track.bass[Math.floor(menuStep/4)%track.bass.length];
-            gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.05,now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+.34);
+            gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.07,now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+.34);
             bass.connect(gain).connect(menuGain);bass.start(now);bass.stop(now+.36);
           }
           menuStep++;
