@@ -483,7 +483,7 @@ const pitchers={
   valdez:{name:'Framber Valdez',hand:'L',number:'59',velo:95,control:88,break:94,pitches:['SINKER','CURVEBALL','CHANGEUP','CUTTER'],pitchVelos:{SINKER:95,CURVEBALL:80,CHANGEUP:86,CUTTER:89},pitchUsage:{SINKER:46,CURVEBALL:25,CHANGEUP:16,CUTTER:13},zoneRate:.53,highRate:.12,windup:1750,uniform:0x153c2d,skin:0x9b674d,hair:0x171313},
   gray:{name:'Sonny Gray',hand:'R',number:'54',velo:92,control:94,break:97,pitches:['SINKER','SWEEPER','CURVEBALL','4-SEAM FASTBALL','CUTTER','CHANGEUP'],pitchVelos:{SINKER:92,SWEEPER:85,CURVEBALL:80,'4-SEAM FASTBALL':92,CUTTER:88,CHANGEUP:86},pitchUsage:{SINKER:20,SWEEPER:21,CURVEBALL:18,'4-SEAM FASTBALL':21,CUTTER:12,CHANGEUP:8},zoneRate:.48,highRate:.20,windup:1550,uniform:0x253d65,skin:0xd7a47e,hair:0x75452d},
   yamamoto:{name:'Yoshinobu Yamamoto',hand:'R',number:'18',velo:96,control:94,break:96,pitches:['SPLITTER','4-SEAM FASTBALL','CUTTER','CURVEBALL','SINKER','SLIDER'],pitchVelos:{SPLITTER:92,'4-SEAM FASTBALL':96,CUTTER:92,CURVEBALL:77,SINKER:94,SLIDER:85},pitchUsage:{SPLITTER:26.6,'4-SEAM FASTBALL':26.2,CUTTER:14.9,CURVEBALL:13.2,SINKER:13.1,SLIDER:6.1},zoneRate:.49,highRate:.24,windup:1750,uniform:0x315b43,skin:0xe5bd9e,hair:0x171717},
-  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER','CURVEBALL'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87,CURVEBALL:82},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:25,SLIDER:14,CURVEBALL:6},zoneRate:.51,highRate:.34,windup:1900,uniform:0xf2c500,skin:0xf3d0b2,hair:0xc9a36a},
+  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:30,SLIDER:15},zoneRate:.51,highRate:.34,windup:1900,uniform:0xf2c500,skin:0xf3d0b2,hair:0xc9a36a},
   chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:101,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91},pitchUsage:{'4-SEAM FASTBALL':72,SLIDER:18,SPLITTER:10},zoneRate:.45,highRate:.42,windup:2600,uniform:0xc62828,skin:0x75452f,hair:0x241a16},
   randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0x102a56,skin:0xf0c6a5,hair:0x33251d}
 };
@@ -1344,9 +1344,10 @@ function getPitchMotion(kind,progress){
   else if(isSplinker)breakDirection=-1;
   else if(isSplitter)breakDirection=isLeftHanded?1:-1;
   const breakAmount=isSlider?1.05:isSplinker?.92:isChangeup?.58:isSplitter?.52:isCurve?.48:isSinker?.28:isCutter?.34:.06;
-  const breakCurve=Math.pow(movementOnset,2)*breakAmount*breakDirection;
+  const questMovementScale=gameMode==='live'&&journeyMode?(.72+journeyIndex*.115):1;
+  const breakCurve=Math.pow(movementOnset,2)*breakAmount*breakDirection*questMovementScale;
   // Skenes' splinker has a pronounced downward finish as well as arm-side movement.
-  const drop=isSplinker?1.02:isChangeup?.58:isSplitter?.72:isSlider?.34:isCurve?.82:isSinker?.48:isCutter?.20:.12;
+  const drop=(isSplinker?1.02:isChangeup?.58:isSplitter?.72:isSlider?.34:isCurve?.82:isSinker?.48:isCutter?.20:.12)*questMovementScale;
   return {breakCurve,drop,tail:0};
 }
 
@@ -1439,12 +1440,20 @@ function pitch(){
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   if(gameMode==='derby')pitchKind='4-SEAM FASTBALL';else{const entries=Object.entries(p.pitchUsage||{});const total=entries.reduce((sum,item)=>sum+item[1],0)||1;let roll=Math.random()*total;pitchKind=entries[0]?.[0]||p.pitches[0];for(const [kind,weight] of entries){roll-=weight;if(roll<=0){pitchKind=kind;break;}}}
-  const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+Math.round(Math.random()*2-1);
+  const questDifficulty=gameMode==='live'&&journeyMode?journeyIndex:0;
+  // Each unlocked quest stage raises pitch speed, movement, and location difficulty.
+  // The first matchup is deliberately forgiving; the final boss is the toughest.
+  const questVelocityAdjustment=questDifficulty*1.3-4;
+  const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
   // Derby fastballs use a shorter flight at higher speeds, while staying centered.
-  duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
+  duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
   const releaseHeight=getPitcherThrowingHandPosition().y;
-  const preferredZone=Math.random()<Math.max(p.zoneRate??.5,.64);let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(preferredZone?(Math.random()*2-1)*.40:(Math.random()<.5?-1:1)*(.48+Math.random()*.26));
-  let targetY=gameMode==='derby'?1.52+Math.random()*.48:(Math.random()<(p.highRate??.22)?2.05+Math.random()*.48:1.12+Math.random()*1.05);
+  const preferredZoneChance=THREE.MathUtils.clamp(.78-questDifficulty*.045,.42,.78);
+  const preferredZone=Math.random()<preferredZoneChance;
+  const outsideEdge=.48+Math.random()*(.26+questDifficulty*.025);
+  let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(preferredZone?(Math.random()*2-1)*.40:(Math.random()<.5?-1:1)*outsideEdge);
+  const highPitchChance=THREE.MathUtils.clamp((p.highRate??.22)+questDifficulty*.018,.08,.62);
+  let targetY=gameMode==='derby'?1.52+Math.random()*.48:(Math.random()<highPitchChance?2.05+Math.random()*.48:1.12+Math.random()*1.05);
   if(gameMode!=='derby'&&ballsCount>=3){
     // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
     // Compensate for movement so sliders, splitters, and changeups also finish in the zone.
