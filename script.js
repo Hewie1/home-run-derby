@@ -621,6 +621,7 @@ let derbyPlayerScore=0;
 let derbyCpuScore=0;
 let derbyCpuTargetScore=0;
 let derbyCpuAwardedThisRound=0;
+let lastDerbyCommentaryAt=0;
 let journeyMode=true;
 let journeyIndex=0;
 let journeyUnlockedIndex=0;
@@ -1829,8 +1830,29 @@ const playByPlayLines={
   'CpuHomeRun':['THE CPU GOES DEEP!!! THAT ONE IS GONE! THE CPU ADDS ANOTHER POINT!!!'],
   'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
 };
+function announceDerbyCommentary(line,force=false){
+  if(gameMode!=='derby'||soundMuted||!('speechSynthesis' in window)||!line)return;
+  const now=Date.now();
+  if(!force&&now-lastDerbyCommentaryAt<3200)return;
+  lastDerbyCommentaryAt=now;
+  window.speechSynthesis.cancel();
+  const call=new SpeechSynthesisUtterance(line);
+  const voices=window.speechSynthesis.getVoices();
+  const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
+  if(voice)call.voice=voice;
+  call.rate=1.04;call.pitch=1.22;call.volume=1;
+  window.speechSynthesis.speak(call);
+}
+function derbyNeededToWin(phase){
+  const opponentScore=phase==='player'?derbyCpuScore:derbyPlayerScore;
+  return Math.max(0,opponentScore-(phase==='player'?derbyPlayerScore:derbyCpuScore)+1);
+}
 function announcePlayByPlay(result,detail){
-  if(gameMode==='derby')return;
+  if(gameMode==='derby'){
+    const lines=playByPlayLines[result==='Strike'&&detail==='heart'?'StrikeHeart':result];
+    if(lines)announceDerbyCommentary(lines[Math.floor(Math.random()*lines.length)]);
+    return;
+  }
   const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):(result==='Strike'&&detail==='heart'?'StrikeHeart':result);
   if(result==='Ball'&&Number.isInteger(detail)&&detail>=1&&detail<=4){
     const calls={1:['BALL ONE! JUST MISSES THE ZONE!','THAT IS BALL ONE!'],2:['BALL TWO! HE IS WORKING THE COUNT!','TWO BALLS NOW! THAT ONE MISSES!'],3:['BALL THREE! ONE MORE AND HE GETS A FREE PASS!','THREE BALLS! THE PRESSURE IS ON THE PITCHER!'],4:['BALL FOUR! HE DRAWS THE WALK!','THAT IS BALL FOUR! TAKE YOUR BASE!']};
@@ -1888,7 +1910,7 @@ function updateDerbyClock(){
 function startHomeRunDerby(){
   gameMode='derby';
   applyDerbyStadium();
-  derbyPlayerScore=0;derbyCpuScore=0;derbyCpuTargetScore=0;derbyCpuAwardedThisRound=0;
+  derbyPlayerScore=0;derbyCpuScore=0;derbyCpuTargetScore=0;derbyCpuAwardedThisRound=0;lastDerbyCommentaryAt=0;
   batterScore=0;pitcherScore=0;
   ballsCount=0;strikesCount=0;atBatNumber=1;
   document.getElementById('derbyHud').classList.remove('hidden');
@@ -2003,6 +2025,10 @@ function beginDerbyPhase(phase){
   const stadiumLabel=document.getElementById('derbyStadiumName');
   if(stadiumLabel)stadiumLabel.textContent=journeyStadiums[derbyStadiumIndex]||journeyStadiums[0];
   if(note)note.textContent=phase==='player'?'70–80 MPH FASTBALLS · SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
+  const needed=derbyNeededToWin(phase);
+  announceDerbyCommentary(phase==='player'
+    ?(derbyPlayerScore>derbyCpuScore?'You are in the lead. Keep the home runs coming!':`You need ${needed} ${needed===1?'home run':'home runs'} to take the lead. Let's go!`)
+    :(derbyCpuScore>derbyPlayerScore?'The CPU has the lead. Can you catch up?':`The CPU needs ${needed} ${needed===1?'home run':'home runs'} to take the lead. The pressure is on!`),true);
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
@@ -2118,6 +2144,7 @@ function endDerbyPhase(){
     const clock=document.getElementById('derbyClock');
     if(round)round.textContent='ROUND BREAK';
     if(note)note.textContent=next==='cpu'?'CPU IS UP NEXT':'YOU ARE UP NEXT';
+    announceDerbyCommentary(next==='cpu'?'That is the end of your round! The CPU is stepping up next.':'The CPU is done! Now it is your turn to swing for the fences.',true);
     if(clock)clock.textContent='0:02';
     derbyTransitionTimeout=setTimeout(()=>{
       derbyTransitionTimeout=null;
@@ -2136,6 +2163,7 @@ function finishHomeRunDerby(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
   const won=derbyPlayerScore>derbyCpuScore;
+  announceDerbyCommentary(won?'You have won the Home Run Derby! What a performance!':derbyPlayerScore===derbyCpuScore?'It is a tie in the Home Run Derby! What a showdown!':'The CPU wins the Home Run Derby! The CPU takes the crown!',true);
   $('gameOverTitle').textContent=won?'YOU WIN!':derbyPlayerScore===derbyCpuScore?'IT’S A TIE!':'YOU LOSE!';
   $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - CPU ${derbyCpuScore}`;
   $('gameOverScreen').classList.remove('hidden');
@@ -2928,6 +2956,7 @@ function animate(now){
             derbyCpuAwardedThisRound++;
           }
           updateDuelScore();
+          announceDerbyCommentary(derbyPhase==='cpu'?'The CPU goes deep! Another home run for the CPU!':'That ball is gone! You add another home run!',false);
           playCrowdCheer(1);
           pendingOutcomeCall=null;
           pendingHitResult=null;
