@@ -787,7 +787,16 @@ function launchSelectedGame(){
   try{updateDuelScore();}catch(error){console.warn('Score display setup failed:',error);}
   try{message('PLAY BALL!');}catch(error){console.warn('Play-ball message failed:',error);}
   try{
-    if(!playRecordedCommentary(playBallBuffer,1.15))speakCall('Play ball!',.82,.75);
+    const playBallAnnouncement=()=>{
+      if(!playRecordedCommentary(playBallBuffer,1.15))speakCall('Play ball!',.82,.75);
+    };
+    if(playBallBuffer){
+      playBallAnnouncement();
+    }else{
+      loadRealAudioAssets().then(playBallAnnouncement).catch(()=>{
+        speakCall('Play ball!',.82,.75);
+      });
+    }
   }catch(error){console.warn('Play-ball announcement failed:',error);}
   try{scheduleNextPitch(2800);}catch(error){console.error('Opening pitch could not be scheduled:',error);}
 }
@@ -1156,10 +1165,8 @@ function tone(frequency,duration=.12,volume=.07,type='sine',delay=0){
 
 const umpireCallFiles={
   strike:'./assets/audio/umpire-strike.mp3',
-  ball:'./assets/audio/umpire-ball.mp3',
   strike3:'./assets/audio/umpire-strike-3.mp3',
-  strikeout:'./assets/audio/umpire-strike-3.mp3',
-  walk:'./assets/audio/umpire-walk.mp3'
+  strikeout:'./assets/audio/umpire-strike-3.mp3'
 };
 
 let umpireCallsLoading=null;
@@ -1218,6 +1225,8 @@ function umpireSay(call){
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
   const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!',foul:'Foul ball!'};
+  if(key==='ball'&&playRecordedCommentary(ballCallBuffer,1.15))return;
+  if(key==='walk'&&playRecordedCommentary(walkCallBuffer,1.15))return;
   // Prefer the original recorded umpire calls. The strike-three recording
   // contains the classic strike/you're-out call and is also the strikeout cue.
   const recordedKey=key==='strikeout'?'strike3':key;
@@ -1394,7 +1403,7 @@ function playCallSound(type){
     sayStrikeCall();
   }else{
     organicImpact(.16,.12,65);
-    umpireSay('Ball!');
+    if(!playRecordedCommentary(ballCallBuffer,1.15))umpireSay('Ball!');
   }
 }
 
@@ -2186,7 +2195,6 @@ function announceResult(text,commentaryDetail){
   }
   message(isFoulCall?'FOUL!':text.toUpperCase());
   if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
-  if(text==='Walk')umpireSay('Walk');
   if(text==='Home Run'){
     playRecordedCommentary(homeRunBuffer,1.25);
   }else if(text==='Walk'){
