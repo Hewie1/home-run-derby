@@ -729,7 +729,7 @@ let lastDerbyStadiumIndex=-1;
 let derbyStadiumIndex=0;
 const journeyPitchers=['rucker','kikuchi','valdez','gray','yamamoto','chapman','skenes','randy'];
 const journeyNames=['MICHAEL RUKER','YUSEI KIKUJI','FRAMBERT VALDEZ','SONNY GREY','YOSHINOBU YAMAMATO','AROLDIS CHAPMEN','PAUL SKAINES','RANDY JONSON'];
-const journeyStadiums=['WRIGLEY PARK · CHICAGO','ANGEL PARK · ANAHEIM','MINUTE HOUSE PARK · HOUSTON','TARGET PARK · MINNEAPOLIS','KYOSERA DOME · OSAKA','GREAT AMERICAN BALLPARK · CINCINNATI','PNC BALLPARK · PITTSBURGH','CHASE PARK · ARIZONA'];
+const journeyStadiums=['WRIGLEY FIELD PARK · CHICAGO','ANGEL STADIUM PARK · ANAHEIM','MINUTE MAID GROUNDS · HOUSTON','TARGET FIELD PARK · MINNEAPOLIS','KYOCERA DOME PARK · OSAKA','GREAT AMERICAN PARK · CINCINNATI','PNC PARK FIELD · PITTSBURGH','CHASE FIELD PARK · ARIZONA'];
 const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0xd89b70,fog:0x684c43,wall:0x9b2638,stands:0xb23b48,roof:0x642c35,light:0xffdfb0},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
