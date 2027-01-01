@@ -658,6 +658,7 @@ let derbyCpuInterval=null;
 let derbyTransitionTimeout=null;
 let derbyWatchdogInterval=null;
 let derbyPitchStartedAt=0;
+let derbyPitchWaitUntil=0;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
 let derbyCpuTargetScore=0;
@@ -1815,6 +1816,8 @@ function launchHitResultWillClearFence(contactQuality){
 function scheduleNextPitch(delay){
   if(gameOver)return;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  // Enforce the Derby post-miss pause across every caller, including the watchdog.
+  const enforcedDelay=gameMode==='derby'?Math.max(delay,derbyPitchWaitUntil-Date.now()):delay;
   const token=++nextPitchToken;
   nextPitchTimeout=setTimeout(()=>{
     nextPitchTimeout=null;
@@ -1827,7 +1830,7 @@ function scheduleNextPitch(delay){
       return;
     }
     pitch();
-  },delay);
+  },Math.max(0,enforcedDelay));
 }
 
 const playByPlayLines={
@@ -2072,6 +2075,7 @@ function beginDerbyPhase(phase){
   if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
   pendingHitResult=null;pendingOutcomeCall=null;
   derbyPhase=phase;
+  derbyPitchWaitUntil=0;
   if(phase==='player'){
     // Return the player's PCI to the center after the CPU has used its own aim point.
     pciX=innerWidth*.5;pciY=innerHeight*.49;
@@ -2262,9 +2266,9 @@ function swingHomeRunDerby(now){
   if(timingError>.13||pciError>1.05){
     playMissSound();
     active=false;ball.visible=false;
-    // An early Derby swing needs a clear reset before the next pitch arrives.
-    const earlySwing=pitchProgress<.94;
-    scheduleNextPitch(gameMode==='derby'?(earlySwing?3800:2200):420);
+    // Every Derby swing-and-miss gets a full five-second pause before another pitch.
+    if(gameMode==='derby')derbyPitchWaitUntil=Date.now()+5000;
+    scheduleNextPitch(gameMode==='derby'?5000:420);
     return;
   }
   // Even imperfect edge contact remains a live batted ball when contact is made.
