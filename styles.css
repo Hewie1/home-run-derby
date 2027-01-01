@@ -1471,3 +1471,104 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   transform:translateY(-6px) scale(.985);
   transform-origin:center center;
 }
+
+
+/* Restore the original compact Batter Quest map card from before the full-screen redesign. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
+  position:absolute!important;inset:auto!important;left:50%!important;right:auto!important;top:112px!important;
+  transform:translateX(-50%)!important;width:min(360px,calc(100vw - 28px))!important;
+  height:min(650px,calc(100vh - 128px))!important;max-height:none!important;
+  box-sizing:border-box!important;padding:13px 14px 15px!important;
+  border:1px solid rgba(255,224,151,.72)!important;border-radius:22px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;z-index:30010!important;
+  pointer-events:auto!important;
+  background:linear-gradient(155deg,rgba(20,57,42,.97),rgba(7,27,30,.96) 72%)!important;
+  box-shadow:0 16px 42px #0008,inset 0 1px 0 #ffffff25!important;color:#fff8df!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud:before{
+  background:radial-gradient(circle at 85% 12%,#f7d47722,transparent 32%),radial-gradient(circle at 8% 90%,#6bca7b20,transparent 34%)!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading{gap:3px!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{
+  font:900 24px "Barlow Condensed"!important;line-height:normal!important;letter-spacing:.08em!important;
+  color:#ffe39b!important;text-shadow:0 2px 10px #0008!important;transform:none!important;animation:none!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker{font-size:8px!important;color:#a9d9a0!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-subtitle{font-size:8px!important;letter-spacing:.14em!important;color:#d6e7c6!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout{
+  max-width:none!important;margin:12px 5px 0!important;padding:8px 11px!important;
+  border:1px solid #f4d28b55!important;border-radius:12px!important;background:#071b1ccc!important;
+  box-shadow:none!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout:before{content:none!important;display:none!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout span{font-size:8px!important;color:#f4c875!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout strong{font-size:15px!important;color:#fff!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{
+  width:100%!important;height:205px!important;margin:2px 0 0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art:before{content:none!important;display:none!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-shadow{stroke:#07130e!important;stroke-width:21!important;opacity:.65!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-base{stroke:#d5b36d!important;stroke-width:15!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-dashes{stroke:#fff0b0!important;stroke-width:2.5!important;stroke-dasharray:3 10!important;animation:none!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button{
+  appearance:none!important;cursor:pointer!important;pointer-events:auto!important;
+  width:27px!important;height:27px!important;min-width:0!important;padding:0!important;
+  border:2px solid #fff0c2!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#f6d28b,#b86a36)!important;
+  box-shadow:0 3px 8px #0009!important;color:#332311!important;
+  font:900 13px "Barlow Condensed"!important;transform:translate(-50%,-50%)!important;
+  animation:none!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:after{
+  left:31px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;
+  padding:4px 7px!important;border:1px solid #fff2c34a!important;border-radius:7px!important;
+  background:#10271fef!important;color:#f7f1d8!important;font:800 8px Inter,sans-serif!important;
+  letter-spacing:.06em!important;white-space:nowrap!important;box-shadow:0 2px 6px #0005!important;
+  content:attr(data-name)!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(3n):after,
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(4n):after{left:auto!important;right:31px!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.done{
+  background:linear-gradient(145deg,#c8f38b,#4b9c50)!important;border-color:#e7ffd1!important;color:#17351b!important;
+  box-shadow:0 3px 8px #0009!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.current{
+  width:35px!important;height:35px!important;background:linear-gradient(145deg,#fff0a0,#ef9c36)!important;
+  border:3px solid #fff8ce!important;color:#3d2510!important;
+  box-shadow:0 0 0 5px #f5c65c55,0 0 22px #f5c65c88,0 3px 10px #000b!important;
+  font-size:17px!important;animation:journey-stop-pulse 2s ease-in-out infinite!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.locked,
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:disabled{
+  background:linear-gradient(145deg,#65717a,#303a43)!important;border-color:#8c969e!important;color:#e4e9ed!important;
+  box-shadow:0 2px 8px #0009!important;opacity:1!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.locked:after{content:"LOCKED"!important;background:#26313a!important;color:#c4cbd1!important;border-color:#aab4bc55!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer{
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  font:800 7px Inter,sans-serif!important;gap:4px!important;color:#e9e3c4!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer b{font-size:7px!important;color:#a8d99a!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{display:none!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card{
+  max-width:none!important;margin:10px 2px 0!important;padding:11px 12px!important;
+  border:1px solid #f4d28b66!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#071b1cef,#142c27f2)!important;color:#f6f0d8!important;
+  box-shadow:0 5px 18px #0004!important;animation:none!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-mode-action{margin-top:10px!important}
+@media(max-width:700px){
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{top:78px!important;width:min(340px,calc(100vw - 20px))!important;height:calc(100vh - 90px)!important;padding:10px!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{height:174px!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button{width:21px!important;height:21px!important;font-size:10px!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:after{left:24px!important;padding:3px 4px!important;font-size:6px!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(3n):after,
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(4n):after{right:24px!important;left:auto!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.current{width:27px!important;height:27px!important;font-size:13px!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer,
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer b{font-size:5px!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card{padding:9px!important}
+}
