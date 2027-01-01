@@ -693,7 +693,7 @@ let journeyUnlockedIndex=0;
 let lastDerbyStadiumIndex=-1;
 let derbyStadiumIndex=0;
 const journeyPitchers=['rucker','kikuchi','valdez','gray','yamamoto','chapman','skenes','randy'];
-const journeyNames=['MICHAEL RUCKER','YUSEI KIKUCHI','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JOHNSON'];
+const journeyNames=['MICHAEL RUKER','YUSEI KIKUCHI','FRAMBER VALDEZ','SONNY GREY','YOSHINOBU YAMAMATO','AROLDIS CHAPMEN','PAUL SKAINES','RANDY JONSON'];
 const journeyStadiums=['WRIGLEY PARK · CHICAGO','ANGEL PARK · ANAHEIM','MINUTE HOUSE PARK · HOUSTON','TARGET PARK · MINNEAPOLIS','KYOSERA DOME · OSAKA','GREAT AMERICAN BALLPARK · CINCINNATI','PNC BALLPARK · PITTSBURGH','CHASE PARK · ARIZONA'];
 const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0xd89b70,fog:0x684c43,wall:0x9b2638,stands:0xb23b48,roof:0x642c35,light:0xffdfb0},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
 
@@ -2366,7 +2366,7 @@ function updateJourneyMap(){
     stop.setAttribute('aria-label',unlocked?('Level '+(index+1)+': '+journeyNames[index]+(index<journeyUnlockedIndex?' completed, click to replay':' current pitcher, click to play')):('Level '+(index+1)+': locked'));
     stop.setAttribute('aria-disabled',String(!unlocked));
     stop.textContent=unlocked?String(index+1):'🔒';
-    stop.dataset.name=unlocked?(index===journeyPitchers.length-1?'FINAL BOSS · RANDY JOHNSON':journeyNames[index]):'';
+    stop.dataset.name=unlocked?(index===journeyPitchers.length-1?'FINAL BOSS · RANDY JONSON':journeyNames[index]):'';
     stop.disabled=!unlocked;
     stop.title=unlocked?(index<journeyUnlockedIndex?'Replay '+journeyNames[index]:'Face '+journeyNames[index]):'Beat the current pitcher to unlock this level';
   });
@@ -2448,7 +2448,7 @@ function checkGameOver(){
   const bossVictory=Boolean(won&&journeyMode&&journeyIndex===journeyPitchers.length-1);
   $('gameOverScreen').classList.toggle('boss-victory',bossVictory);
   $('gameOverTitle').textContent=bossVictory?'YOU ARE THE CHAMPION!':won?(journeyMode?'QUEST COMPLETE!':'YOU WIN!'):'YOU LOSE!';
-  $('gameOverMessage').textContent=bossVictory?'YOU CONQUERED THE FINAL BOSS · RANDY JOHNSON!':journeyMode?(won?'YOU DEFEATED THE FINAL BOSS!':`QUEST ENDED AT ${journeyNames[journeyIndex]}`):`Batter ${batterScore} · Pitcher ${pitcherScore}`;
+  $('gameOverMessage').textContent=bossVictory?'YOU CONQUERED THE FINAL BOSS · RANDY JONSON!':journeyMode?(won?'YOU DEFEATED THE FINAL BOSS!':`QUEST ENDED AT ${journeyNames[journeyIndex]}`):`Batter ${batterScore} · Pitcher ${pitcherScore}`;
   $('gameOverScreen').classList.remove('hidden');
   $('game').classList.remove('game-active');
   playEndMusic(won);
