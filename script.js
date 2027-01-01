@@ -1441,9 +1441,9 @@ function pitch(){
   if(gameMode==='derby')pitchKind='4-SEAM FASTBALL';else{const entries=Object.entries(p.pitchUsage||{});const total=entries.reduce((sum,item)=>sum+item[1],0)||1;let roll=Math.random()*total;pitchKind=entries[0]?.[0]||p.pitches[0];for(const [kind,weight] of entries){roll-=weight;if(roll<=0){pitchKind=kind;break;}}}
   const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+Math.round(Math.random()*2-1);
   // Derby fastballs use a shorter flight at higher speeds, while staying centered.
-  duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.54;
+  duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(p.velo-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
   const releaseHeight=getPitcherThrowingHandPosition().y;
-  const preferredZone=Math.random()<(p.zoneRate??.5);let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(preferredZone?(Math.random()*2-1)*.40:(Math.random()<.5?-1:1)*(.48+Math.random()*.26));
+  const preferredZone=Math.random()<Math.max(p.zoneRate??.5,.64);let targetX=gameMode==='derby'?(Math.random()<.90?(Math.random()*2-1)*.34:(Math.random()*2-1)*.62):(preferredZone?(Math.random()*2-1)*.40:(Math.random()<.5?-1:1)*(.48+Math.random()*.26));
   let targetY=gameMode==='derby'?1.52+Math.random()*.48:(Math.random()<(p.highRate??.22)?2.05+Math.random()*.48:1.12+Math.random()*1.05);
   if(gameMode!=='derby'&&ballsCount>=3){
     // At 3 balls, aim every pitch well inside the zone after its pitch-specific break/drop.
@@ -1604,7 +1604,7 @@ function resolveSwingMiss(){
       // Let the batter complete the full 900ms swing and follow-through
       // before finishAtBat resets the pose for the between-at-bats walk.
       const swingRemaining=Math.max(0,900-(performance.now()-(batter.userData.swingStart||0)));
-      setTimeout(()=>finishAtBat({pitcherPoints:1,delay:3600}),swingRemaining);
+      setTimeout(()=>finishAtBat({pitcherPoints:2,delay:3600}),swingRemaining);
       announceResult('Strikeout','swinging');
     }else{
       message('STRIKE!');
@@ -1639,7 +1639,7 @@ function swing(){
   const timingError=Math.abs(p-.94);
   // Contact is deliberately unforgiving: the swing must arrive in a narrow
   // timing window around the plate, not merely somewhere during the pitch.
-  if(p<.865 || p>1.015){resolveSwingMiss();return;}
+  if(p<.82 || p>1.06){resolveSwingMiss();return;}
 
   const inZone=isPitchInZone();
   if(!inZone){resolveSwingMiss();return;}
@@ -1661,7 +1661,7 @@ function swing(){
   // flight and landing position determine whether it is fair or foul.
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
-  if(timingError>.075 || pciError>.62){
+  if(timingError>.12 || pciError>.90){
     resolveSwingMiss();
     return;
   }
@@ -1673,7 +1673,7 @@ function swing(){
   setPitchInfoVisible(true);
   // Save the actual pitch-ball position before hiding the incoming pitch.
   const contactOrigin=ball.position.clone();
-  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.35-timingError*7.5,.12,1);
+  const contactQuality=THREE.MathUtils.clamp(1-pciError*1.05-timingError*5.2,.22,1);
   playHitSound(contactQuality);
   active=false;
   ball.visible=false;
@@ -2145,7 +2145,7 @@ function updateJourneyMap(){
     stop.setAttribute('aria-label',unlocked?('Level '+(index+1)+': '+journeyNames[index]+(index<journeyUnlockedIndex?' completed, click to replay':' current pitcher, click to play')):('Level '+(index+1)+': locked'));
     stop.setAttribute('aria-disabled',String(!unlocked));
     stop.textContent=unlocked?String(index+1):'🔒';
-    stop.dataset.name=unlocked?journeyNames[index]:'';
+    stop.dataset.name=unlocked?(index===journeyPitchers.length-1?'FINAL BOSS · RANDY JOHNSON':journeyNames[index]):'';
     stop.disabled=!unlocked;
     stop.title=unlocked?(index<journeyUnlockedIndex?'Replay '+journeyNames[index]:'Face '+journeyNames[index]):'Beat the current pitcher to unlock this level';
   });
