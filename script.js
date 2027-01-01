@@ -1450,9 +1450,9 @@ function pitch(){
   // Each unlocked quest stage raises pitch speed, movement, and location difficulty.
   // The first matchup is deliberately forgiving; the final boss is the toughest.
   const questVelocityAdjustment=questDifficulty*1.3-4;
-  const displayedVelocity=gameMode==='derby'?60+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
+  const displayedVelocity=gameMode==='derby'?70+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
   // Derby fastballs use a shorter flight at higher speeds, while staying centered.
-  duration=gameMode==='derby'?930-(displayedVelocity-60)*13:(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
+  duration=gameMode==='derby'?930-(displayedVelocity-70)*13:(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
   const releaseHeight=getPitcherThrowingHandPosition().y;
   const preferredZoneChance=THREE.MathUtils.clamp(.78-questDifficulty*.045,.42,.78);
   const preferredZone=Math.random()<preferredZoneChance;
@@ -1894,8 +1894,8 @@ function startHomeRunDerby(){
   document.getElementById('pitcherScoreLabel').textContent='CPU';
   document.getElementById('pitcherName').textContent='DERBY PITCHER';
   document.getElementById('cardName').textContent='DERBY PITCHER';
-  document.getElementById('pitchRepertoire').textContent='60–70 MPH FASTBALL · MOSTLY DOWN THE MIDDLE';
-  $('veloRating').textContent='60–70';
+  document.getElementById('pitchRepertoire').textContent='70–80 MPH FASTBALL · MOSTLY DOWN THE MIDDLE';
+  $('veloRating').textContent='70–80';
   $('controlRating').textContent='99';
   $('breakRating').textContent='0';
   updateDuelScore();
@@ -1995,7 +1995,7 @@ function beginDerbyPhase(phase){
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
   const stadiumLabel=document.getElementById('derbyStadiumName');
   if(stadiumLabel)stadiumLabel.textContent=journeyStadiums[derbyStadiumIndex]||journeyStadiums[0];
-  if(note)note.textContent=phase==='player'?'60–70 MPH FASTBALLS · SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
+  if(note)note.textContent=phase==='player'?'70–80 MPH FASTBALLS · SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
