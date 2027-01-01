@@ -2016,7 +2016,12 @@ function beginDerbyPhase(phase){
   // 7–10 home runs per minute, earned gradually rather than relying on
   // random 3D ball physics that could leave the CPU score at zero.
   if(phase==='cpu'){
-    derbyCpuTargetScore=7+Math.floor(Math.random()*4);
+    // Draw a fresh score for every CPU round. A bell-shaped distribution
+    // keeps most rounds competitive (around 8–9 HR), while allowing rare
+    // unusually low or high totals instead of a fixed score band.
+    const u1=Math.max(1e-9,Math.random()),u2=Math.random();
+    const normal=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+    derbyCpuTargetScore=Math.max(0,Math.min(18,Math.round(8.5+normal*2.7)));
     derbyCpuAwardedThisRound=0;
     const awardCpuProgress=()=>{
       if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
