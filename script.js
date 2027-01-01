@@ -1919,7 +1919,7 @@ function startHomeRunDerby(){
   document.getElementById('pitcherScoreLabel').textContent='CPU';
   document.getElementById('pitcherName').textContent='DERBY PITCHER';
   document.getElementById('cardName').textContent='DERBY PITCHER';
-  document.getElementById('pitchRepertoire').textContent='70–80 MPH FASTBALL · MOSTLY DOWN THE MIDDLE';
+  document.getElementById('pitchRepertoire').textContent='FASTBALL · MOSTLY DOWN THE MIDDLE';
   $('veloRating').textContent='70–80';
   $('controlRating').textContent='99';
   $('breakRating').textContent='0';
@@ -2024,7 +2024,7 @@ function beginDerbyPhase(phase){
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
   const stadiumLabel=document.getElementById('derbyStadiumName');
   if(stadiumLabel)stadiumLabel.textContent=journeyStadiums[derbyStadiumIndex]||journeyStadiums[0];
-  if(note)note.textContent=phase==='player'?'70–80 MPH FASTBALLS · SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
+  if(note)note.textContent=phase==='player'?'SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
   const needed=derbyNeededToWin(phase);
   announceDerbyCommentary(phase==='player'
     ?(derbyPlayerScore>derbyCpuScore?'You are in the lead. Keep the home runs coming!':`You need ${needed} ${needed===1?'home run':'home runs'} to take the lead. Let's go!`)
