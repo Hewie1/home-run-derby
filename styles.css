@@ -1144,3 +1144,68 @@
   #derbySetupScreen .derby-rules div span{font-size:clamp(9px,2.3vw,11px)}
   #derbySetupScreen .derby-rules div small{font-size:clamp(6px,1.55vw,8px)}
 }
+
+
+/* Straight, gently floating welcome card; preserve motion without the tilt. */
+.welcome-content{transform:none;animation:welcome-card-float 5s ease-in-out infinite}
+@keyframes welcome-card-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* Viewport-first layout and mobile touch support. */
+html,body,#game{width:100%;height:100%;height:100dvh;overflow:hidden}
+#viewport,#viewport canvas{touch-action:none}
+.start-screen{height:100vh;height:100dvh;min-height:0;overflow:hidden!important;overscroll-behavior:none}
+.start-screen .start-card{max-height:calc(100dvh - 20px);overflow:hidden}
+#derbySetupScreen .derby-menu-card{
+  min-height:0!important;height:min(760px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+  margin:16px auto;padding-top:clamp(44px,6vh,70px);padding-bottom:clamp(12px,2vh,24px);
+}
+#derbySetupScreen .derby-rules{margin:clamp(8px,1.8vh,18px) 0;gap:clamp(6px,1vw,12px)}
+#derbySetupScreen .derby-rules div{min-height:clamp(58px,10vh,104px);padding:clamp(5px,1vh,10px) 7px}
+#derbySetupScreen .derby-trophy-stage{height:clamp(72px,14vh,142px)}
+#derbySetupScreen .derby-trophy{font-size:clamp(60px,11vh,104px)}
+@media(max-width:650px){
+  .welcome-content{width:calc(100% - 28px);padding:22px 15px 18px;border-width:4px;border-radius:20px}
+  .welcome-logo{font-size:clamp(38px,11vw,64px)}
+  .welcome-content h1{font-size:clamp(26px,7vw,38px);margin-top:10px}
+  .welcome-content p{font-size:11px;margin:8px 0 14px}
+  #enterBallparkButton{padding:12px 22px;font-size:21px}
+  .welcome-footer{margin-top:14px}
+  #derbySetupScreen .derby-menu-card{width:calc(100% - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);margin:8px auto;padding:48px 12px 10px}
+  #derbySetupScreen .derby-main-title{font-size:clamp(43px,12vw,68px)}
+  #derbySetupScreen .derby-trophy-stage{height:clamp(58px,11vh,94px);margin-top:2px}
+  #derbySetupScreen .derby-trophy{font-size:clamp(48px,9vh,76px)}
+  #derbySetupScreen .derby-rules{margin:7px 0;gap:5px}
+  #derbySetupScreen .derby-rules div{min-height:clamp(52px,9vh,72px);padding:5px 3px}
+  #derbySetupScreen .derby-rules div small{font-size:clamp(6px,1.45vw,8px)}
+  .top-hud{grid-template-columns:112px minmax(0,1fr);height:43px}
+  .brand{padding-left:10px;font-size:19px}
+  .matchup{padding-top:5px}.matchup strong{font-size:14px}
+  .duel-hud{top:48px;height:43px;grid-template-columns:minmax(58px,1fr) 48px minmax(70px,1.25fr) 42px;max-width:calc(100% - 16px)}
+  .duel-score,.at-bat{gap:4px}
+  .duel-score span,.at-bat span{font-size:7px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .duel-score b,.at-bat b{font-size:21px}
+  .count{padding:0 5px;font-size:10px}
+  .bottom-panel{height:76px;grid-template-columns:minmax(0,1fr) 104px}
+  .pitcher-card{grid-template-columns:40px minmax(0,1fr);padding:5px 8px;min-width:0}
+  .pitcher-card .number{width:34px;height:42px;font-size:23px}
+  .pitcher-card strong{font-size:17px}
+  .pitcher-card #pitchRepertoire{font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #swingButton{margin:8px 8px;font-size:18px;min-width:0}
+  #swingButton b{font-size:23px}#swingButton small{font-size:7px}
+  #contactMessage{font-size:clamp(30px,9vw,46px);width:95%;line-height:1}
+  .derby-hud{top:96px;left:8px;right:8px;transform:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;white-space:normal;padding:7px 9px}
+  .derby-round{font-size:9px;overflow-wrap:anywhere}
+  .derby-stadium-label{font-size:7px;grid-column:1}
+  .derby-clock{grid-column:2;grid-row:1;font-size:22px}
+  .derby-hud-note{grid-column:1/-1;font-size:8px}
+}
+@media(max-height:620px){
+  #derbySetupScreen .derby-menu-card{padding-top:39px;padding-bottom:6px}
+  #derbySetupScreen .lobby-topline{margin-bottom:4px}
+  #derbySetupScreen .derby-trophy-stage{height:54px}
+  #derbySetupScreen .derby-trophy{font-size:46px}
+  #derbySetupScreen .derby-rules{margin:5px 0}
+  #derbySetupScreen .derby-rules div{min-height:48px}
+  #derbySetupScreen .derby-footer-stamp{margin-top:3px}
+}
+@media(prefers-reduced-motion:reduce){.welcome-content{animation:none!important}}
