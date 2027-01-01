@@ -620,6 +620,8 @@ let derbyCpuScore=0;
 let journeyMode=true;
 let journeyIndex=0;
 let journeyUnlockedIndex=0;
+let lastDerbyStadiumIndex=-1;
+let derbyStadiumIndex=0;
 const journeyPitchers=['rucker','imanaga','valdez','gray','yamamoto','chapman','skenes','randy'];
 const journeyNames=['MICHAEL RUCKER','SHOTA IMANAGA','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JOHNSON'];
 const journeyStadiums=['WRIGLEY FIELD · CHICAGO','TOKYO DOME · TOKYO','MINUTE MAID PARK · HOUSTON','TARGET FIELD · MINNEAPOLIS','KYOCERA DOME · OSAKA','GREAT AMERICAN BALL PARK · CINCINNATI','PNC PARK · PITTSBURGH','CHASE FIELD · ARIZONA'];
@@ -1843,6 +1845,7 @@ function updateDerbyClock(){
 }
 function startHomeRunDerby(){
   gameMode='derby';
+  applyDerbyStadium();
   derbyPlayerScore=0;derbyCpuScore=0;
   batterScore=0;pitcherScore=0;
   ballsCount=0;strikesCount=0;atBatNumber=1;
@@ -1945,6 +1948,8 @@ function beginDerbyPhase(phase){
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
+  const stadiumLabel=document.getElementById('derbyStadiumName');
+  if(stadiumLabel)stadiumLabel.textContent=journeyStadiums[derbyStadiumIndex]||journeyStadiums[0];
   if(note)note.textContent=phase==='player'?'60–70 MPH FASTBALLS · SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
@@ -2070,8 +2075,8 @@ function swingHomeRunDerby(now){
 }
 
 
-function applyJourneyStadium(){
-  const palette=journeyStadiumPalettes[journeyIndex]||journeyStadiumPalettes[0];
+function applyStadiumPalette(index){
+  const palette=journeyStadiumPalettes[index]||journeyStadiumPalettes[0];
   scene.background.setHex(palette.sky);scene.fog.color.setHex(palette.fog);
   scene.traverse(object=>{
     if(!object.isMesh||object.position.y<1.5||(object.position.z>-25&&Math.abs(object.position.x)<40))return;
@@ -2083,6 +2088,16 @@ function applyJourneyStadium(){
   });
   stadiumFill.color.setHex(palette.light);
   warmRim.color.setHex(palette.light);
+}
+function applyJourneyStadium(){applyStadiumPalette(journeyIndex);}
+function applyDerbyStadium(){
+  // A new Derby session gets a new ballpark, but both timed rounds share it.
+  let next= Math.floor(Math.random()*journeyStadiumPalettes.length);
+  if(journeyStadiumPalettes.length>1&&next===lastDerbyStadiumIndex)next=(next+1+Math.floor(Math.random()*(journeyStadiumPalettes.length-1)))%journeyStadiumPalettes.length;
+  derbyStadiumIndex=next;lastDerbyStadiumIndex=next;
+  applyStadiumPalette(derbyStadiumIndex);
+  const label=document.getElementById('derbyStadiumName');
+  if(label)label.textContent=journeyStadiums[derbyStadiumIndex];
 }
 
 function updateJourneyMap(){
