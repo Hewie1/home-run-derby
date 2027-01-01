@@ -2305,6 +2305,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 }
 
 
+/* Slightly reduce only the Choose Your Game card. */
+#startScreen .mode-card{width:min(804px,calc(100% - 26px))!important;padding:29px 36px 27px!important}
+
 /* CINEMATIC OPENING: premium night-game presentation for both opening screens. */
 #welcomeScreen{
  isolation:isolate!important;
