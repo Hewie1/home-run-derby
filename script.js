@@ -643,7 +643,7 @@ function launchSelectedGame(){
   // Audio and presentation effects are optional: none may prevent the game itself from opening.
   try{ensureAudio();}catch(error){console.warn('Audio setup failed; launching without audio:',error);}
   if(gameMode==='live'){
-    if(journeyMode){journeyIndex=0;current=journeyPitchers[0];}
+    if(journeyMode){journeyIndex=0;current=journeyPitchers[0];const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL 1 OF ${journeyPitchers.length}`;const currentName=document.getElementById('journeyCurrentName');if(currentName)currentName.textContent=journeyNames[0];}
     try{applySelectedPitcher();}catch(error){console.warn('Pitcher appearance setup failed:',error);}
   }
   gameStarted=true;
@@ -2140,7 +2140,7 @@ function checkGameOver(){
     applySelectedPitcher();updateDuelScore();updateCount();
     const progress=document.getElementById('journeyProgress');
     if(progress)Array.from(progress.querySelectorAll('span')).forEach((stop,index)=>{stop.classList.toggle('done',index<journeyIndex);stop.classList.toggle('current',index===journeyIndex);stop.setAttribute('aria-label',`Level ${index+1}: ${journeyNames[index]}`);});
-    const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'NEXT CHALLENGE';
+    const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'PITCHER QUEST';const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL ${journeyIndex+1} OF ${journeyPitchers.length}`;const currentName=document.getElementById('journeyCurrentName');if(currentName)currentName.textContent=journeyNames[journeyIndex];
     message(journeyIndex===journeyPitchers.length-1?'FINAL BOSS: RANDY JOHNSON!':`LEVEL ${journeyIndex+1}: ${journeyNames[journeyIndex]}!`,true);
     scheduleNextPitch(2600);return;
   }
