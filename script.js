@@ -637,13 +637,14 @@ gameElement.classList.remove('game-active');
 // Mode screens are transitioned by the early, 3D-independent menu controller in index.html.
 window.addEventListener('diamond-mode-selected',event=>{
   if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
+  if(event.detail?.mode==='live')updateJourneyMap();
 });
 function launchSelectedGame(){
   if(gameStarted)return;
   // Audio and presentation effects are optional: none may prevent the game itself from opening.
   try{ensureAudio();}catch(error){console.warn('Audio setup failed; launching without audio:',error);}
   if(gameMode==='live'){
-    if(journeyMode){journeyIndex=0;current=journeyPitchers[0];const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL 1 OF ${journeyPitchers.length}`;const currentName=document.getElementById('journeyCurrentName');if(currentName)currentName.textContent=journeyNames[0];}
+    if(journeyMode){journeyIndex=0;current=journeyPitchers[0];updateJourneyMap();const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL 1 OF ${journeyPitchers.length}`;const currentName=document.getElementById('journeyCurrentName');if(currentName)currentName.textContent=journeyNames[0];}
     try{applySelectedPitcher();}catch(error){console.warn('Pitcher appearance setup failed:',error);}
   }
   gameStarted=true;
@@ -2103,6 +2104,20 @@ function swingHomeRunDerby(now){
   }
 }
 
+function updateJourneyMap(){
+  const progress=document.getElementById('journeyProgress');
+  if(!progress)return;
+  Array.from(progress.querySelectorAll('span')).forEach((stop,index)=>{
+    const unlocked=index<=journeyIndex;
+    stop.classList.toggle('done',index<journeyIndex);
+    stop.classList.toggle('current',index===journeyIndex);
+    stop.classList.toggle('locked',!unlocked);
+    stop.setAttribute('aria-label','Level '+(index+1)+': '+journeyNames[index]+' - '+(unlocked?(index===journeyIndex?'current':'completed'):'locked'));
+    stop.setAttribute('aria-disabled',String(!unlocked));
+    stop.textContent=unlocked?String(index+1):'🔒';
+  });
+}
+
 function updateDuelScore(){
   if(document.getElementById('batterScore'))$('batterScore').textContent=batterScore;
   if(document.getElementById('pitcherScore'))$('pitcherScore').textContent=pitcherScore;
@@ -2140,7 +2155,7 @@ function checkGameOver(){
     batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
     applySelectedPitcher();updateDuelScore();updateCount();
     const progress=document.getElementById('journeyProgress');
-    if(progress)Array.from(progress.querySelectorAll('span')).forEach((stop,index)=>{stop.classList.toggle('done',index<journeyIndex);stop.classList.toggle('current',index===journeyIndex);stop.setAttribute('aria-label',`Level ${index+1}: ${journeyNames[index]}`);});
+    updateJourneyMap();
     const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'PITCHER QUEST';const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL ${journeyIndex+1} OF ${journeyPitchers.length}`;const currentName=document.getElementById('journeyCurrentName');if(currentName)currentName.textContent=journeyNames[journeyIndex];
     message(journeyIndex===journeyPitchers.length-1?'FINAL BOSS: RANDY JOHNSON!':`LEVEL ${journeyIndex+1}: ${journeyNames[journeyIndex]}!`,true);
     scheduleNextPitch(2600);return;
