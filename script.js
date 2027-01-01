@@ -618,6 +618,8 @@ let derbyWatchdogInterval=null;
 let derbyPitchStartedAt=0;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
+let derbyCpuTargetScore=0;
+let derbyCpuAwardedThisRound=0;
 let journeyMode=true;
 let journeyIndex=0;
 let journeyUnlockedIndex=0;
@@ -1885,7 +1887,7 @@ function updateDerbyClock(){
 function startHomeRunDerby(){
   gameMode='derby';
   applyDerbyStadium();
-  derbyPlayerScore=0;derbyCpuScore=0;
+  derbyPlayerScore=0;derbyCpuScore=0;derbyCpuTargetScore=0;derbyCpuAwardedThisRound=0;
   batterScore=0;pitcherScore=0;
   ballsCount=0;strikesCount=0;atBatNumber=1;
   document.getElementById('derbyHud').classList.remove('hidden');
@@ -2010,20 +2012,25 @@ function beginDerbyPhase(phase){
       endDerbyPhase();
     }
   },100);
-  // The CPU gets a full simulated derby turn: roughly 25 swings per minute,
-  // with a realistic home-run rate that averages about 5–7 points.
-  // This score simulation is independent of the 3D swing/physics animation.
+  // Give the CPU a complete, independent simulated round. Its target is
+  // 7–10 home runs per minute, earned gradually rather than relying on
+  // random 3D ball physics that could leave the CPU score at zero.
   if(phase==='cpu'){
-    derbyCpuInterval=setInterval(()=>{
+    derbyCpuTargetScore=7+Math.floor(Math.random()*4);
+    derbyCpuAwardedThisRound=0;
+    const awardCpuProgress=()=>{
       if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
-      if(Date.now()>=derbyPhaseEnd)return;
-      if(simulateCpuHomeRunAttempt()){
+      const elapsed=Math.max(0,Math.min(60000,Date.now()-(derbyPhaseEnd-60000)));
+      const due=Math.floor((elapsed/60000)*derbyCpuTargetScore);
+      while(derbyCpuAwardedThisRound<due){
+        derbyCpuAwardedThisRound++;
         pitcherScore++;
         derbyCpuScore=pitcherScore;
         updateDuelScore();
         playCrowdCheer(.85);
       }
-    },2400);
+    };
+    derbyCpuInterval=setInterval(awardCpuProgress,500);
   }
   const skipButton=document.getElementById('derbySkipCpu');
   if(skipButton)skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));
@@ -2065,7 +2072,12 @@ function skipCpuDerbyRound(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-  // Skipping ends the CPU turn at its earned score. No phantom home runs.
+  // Skipping completes the CPU simulation so its full round score is retained.
+  const remaining=Math.max(0,derbyCpuTargetScore-derbyCpuAwardedThisRound);
+  derbyCpuAwardedThisRound+=remaining;
+  pitcherScore+=remaining;
+  derbyCpuScore=pitcherScore;
+  updateDuelScore();
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
@@ -2076,7 +2088,13 @@ function endDerbyPhase(){
   if(derbyPhase==='player'){
     derbyPlayerScore=batterScore;
   }else{
+    // Ensure the CPU receives its complete simulated score even if the
+    // final scoring tick and round timer happen on the same frame.
+    const remaining=Math.max(0,derbyCpuTargetScore-derbyCpuAwardedThisRound);
+    derbyCpuAwardedThisRound+=remaining;
+    pitcherScore+=remaining;
     derbyCpuScore=pitcherScore;
+    updateDuelScore();
   }
   const next=derbyOrder[0]==='player'?'cpu':'player';
   if(derbyPhase!==next){
