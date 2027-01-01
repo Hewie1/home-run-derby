@@ -2530,6 +2530,22 @@ function checkGameOver(){
   if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
   if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
   if(organTimer){clearInterval(organTimer);organTimer=null;}
+  // A failed Batter Quest level is a retry, not the end of the journey.
+  // Keep the player on the same pitcher and reset only this level's match.
+  if(journeyMode&&!won){
+    gameOver=false;
+    gameStarted=true;
+    active=false;
+    current=journeyPitchers[journeyIndex]||journeyPitchers[0];
+    batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
+    pendingHitResult=null;pendingOutcomeCall=null;hitPhysics=null;
+    applySelectedPitcher();updateDuelScore();updateCount();updateJourneyMap();
+    gameElement.classList.add('game-active');
+    try{startOrgan();}catch(error){console.warn('Quest retry organ could not start:',error);}
+    message('TRY AGAIN · LEVEL '+(journeyIndex+1));
+    scheduleNextPitch(1800);
+    return;
+  }
   const bossVictory=Boolean(won&&journeyMode&&journeyIndex===journeyPitchers.length-1);
   $('gameOverScreen').classList.toggle('boss-victory',bossVictory);
   $('gameOverTitle').textContent=bossVictory?'YOU ARE THE CHAMPION!':won?(journeyMode?'QUEST COMPLETE!':'YOU WIN!'):'YOU LOSE!';
