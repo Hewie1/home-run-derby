@@ -1282,3 +1282,57 @@ html,body,#game{width:100%;height:100%;height:100dvh;overflow:hidden}
   .derby-hud{width:calc(100% - 16px);max-width:none;gap:7px;padding:8px}
   .derby-skip{width:100%;min-height:44px;padding:11px 10px;font-size:14px;letter-spacing:.06em}
 }
+
+
+/* Roomier Derby title screen: remove the trophy-overlap slogan and enlarge the key elements. */
+#derbySetupScreen>.derby-menu-card>.derby-tagline{display:none!important}
+#derbySetupScreen .derby-menu-card{
+  width:min(1080px,calc(100% - 40px))!important;
+  min-height:min(820px,calc(100dvh - 28px))!important;
+  padding:clamp(58px,7vh,88px) clamp(28px,5.5vw,72px) clamp(28px,4vh,42px)!important;
+}
+#derbySetupScreen .lobby-topline{font-size:clamp(11px,1.2vw,14px)!important;margin-bottom:clamp(12px,2vh,22px)!important}
+#derbySetupScreen .derby-main-title{font-size:clamp(68px,10vw,124px)!important}
+#derbySetupScreen .derby-logo-small{font-size:clamp(13px,1.3vw,16px)!important}
+#derbySetupScreen .derby-championship{font-size:clamp(12px,1.2vw,15px)!important}
+#derbySetupScreen .derby-trophy-stage{width:min(390px,78%)!important;height:clamp(150px,21vh,205px)!important;margin:clamp(8px,1.5vh,16px) auto 0!important}
+#derbySetupScreen .derby-trophy{font-size:clamp(112px,15vw,158px)!important}
+#derbySetupScreen .derby-trophy-plinth{height:36px!important}
+#derbySetupScreen .derby-trophy-plinth span{font-size:12px!important}
+#derbySetupScreen .derby-rules{gap:clamp(12px,1.5vw,18px)!important;margin:clamp(16px,2.4vh,26px) 0!important}
+#derbySetupScreen .derby-rules div{
+  min-height:clamp(128px,17vh,164px)!important;
+  padding:clamp(15px,2vh,22px) 12px!important;
+  gap:10px!important;
+}
+#derbySetupScreen .derby-rules div b{width:48px!important;height:48px!important;font-size:27px!important}
+#derbySetupScreen .derby-rules div span{font-size:clamp(17px,1.8vw,22px)!important}
+#derbySetupScreen .derby-rules div small{max-width:230px!important;font-size:clamp(10px,1.05vw,12px)!important;line-height:1.4!important}
+#derbySetupScreen #startDerbyButton{width:min(500px,100%)!important;min-height:72px!important;font-size:clamp(27px,3.2vw,36px)!important}
+#derbySetupScreen .derby-footer-stamp{font-size:11px!important;margin-top:clamp(12px,1.8vh,20px)!important}
+@media(max-width:650px){
+  #derbySetupScreen .derby-menu-card{
+    width:calc(100% - 16px)!important;min-height:0!important;height:calc(100dvh - 16px)!important;
+    padding:48px 13px 14px!important;justify-content:space-evenly!important;
+  }
+  #derbySetupScreen .lobby-topline{font-size:9px!important;margin-bottom:7px!important}
+  #derbySetupScreen .derby-main-title{font-size:clamp(54px,15vw,82px)!important}
+  #derbySetupScreen .derby-logo-small{font-size:11px!important}
+  #derbySetupScreen .derby-championship{font-size:10px!important;margin-top:8px!important}
+  #derbySetupScreen .derby-trophy-stage{width:76%!important;height:clamp(88px,14vh,120px)!important;margin:3px auto 0!important}
+  #derbySetupScreen .derby-trophy{font-size:clamp(66px,11vh,92px)!important}
+  #derbySetupScreen .derby-trophy-plinth{height:25px!important}
+  #derbySetupScreen .derby-trophy-plinth span{font-size:9px!important}
+  #derbySetupScreen .derby-rules{gap:6px!important;margin:8px 0!important}
+  #derbySetupScreen .derby-rules div{min-height:clamp(88px,12vh,108px)!important;padding:8px 4px!important;gap:6px!important}
+  #derbySetupScreen .derby-rules div b{width:34px!important;height:34px!important;font-size:19px!important}
+  #derbySetupScreen .derby-rules div span{font-size:clamp(11px,3vw,14px)!important}
+  #derbySetupScreen .derby-rules div small{font-size:clamp(7px,1.9vw,9px)!important;line-height:1.25!important}
+  #derbySetupScreen #startDerbyButton{min-height:54px!important;font-size:22px!important;padding:10px 16px!important}
+  #derbySetupScreen .derby-footer-stamp{font-size:8px!important;margin-top:6px!important}
+}
+@media(max-height:650px) and (min-width:651px){
+  #derbySetupScreen .derby-menu-card{min-height:calc(100dvh - 20px)!important;padding-top:48px!important;padding-bottom:14px!important}
+  #derbySetupScreen .derby-trophy-stage{height:clamp(100px,16vh,145px)!important}
+  #derbySetupScreen .derby-rules div{min-height:clamp(92px,14vh,118px)!important}
+}
