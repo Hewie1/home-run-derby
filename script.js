@@ -489,18 +489,18 @@ const pitchers={
 };
 
 const derbyLegends=[
-{name:'Hank Aaron',skin:0x75452f,hair:0x171313,uniform:0x263b70},
-{name:'Willie Mays',skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
-{name:'Babe Ruth',skin:0xe0b994,hair:0x493326,uniform:0x263b70},
-{name:'Ken Griffey Jr.',skin:0x75452f,hair:0x171313,uniform:0x153c70},
-{name:'Derek Jeter',skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
-{name:'Jackie Robinson',skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
-{name:'Mickey Mantle',skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
-{name:'Barry Bonds',skin:0x75452f,hair:0x171313,uniform:0x263b70},
-{name:'Albert Pujols',skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
-{name:'David Ortiz',skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
-{name:'Roberto Clemente',skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
-{name:'Ted Williams',skin:0xe0b994,hair:0x75452d,uniform:0x172b50}
+{name:'Hank Aaron',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{name:'Willie Mays',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+{name:'Babe Ruth',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
+{name:'Ken Griffey Jr.',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
+{name:'Derek Jeter',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+{name:'Jackie Robinson',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+{name:'Mickey Mantle',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+{name:'Barry Bonds',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{name:'Albert Pujols',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
+{name:'David Ortiz',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+{name:'Roberto Clemente',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
+{name:'Ted Williams',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50}
 ];
 function applyDerbyBatterAppearance(asOpponent){
   const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
@@ -2085,7 +2085,7 @@ function beginDerbyPhase(phase){
     // unusually low or high totals instead of a fixed score band.
     const u1=Math.max(1e-9,Math.random()),u2=Math.random();
     const normal=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
-    derbyCpuTargetScore=Math.max(0,Math.min(18,Math.round(8.5+normal*2.7)));
+    derbyCpuTargetScore=Math.max(0,Math.min(18,Math.round(8.5+((derbyOpponent?.rating||90)-90)*.16+normal*2.7)));
     derbyCpuAwardedThisRound=0;
     const awardCpuProgress=()=>{
       if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
