@@ -1114,15 +1114,15 @@
 #derbySetupScreen>.derby-menu-card>.derby-tagline{
   width:min(100%,680px);
   max-width:100%;
-  margin:clamp(7px,1.2vh,13px) auto 0;
-  padding:0 8px;
+  margin:clamp(14px,2.1vh,24px) auto clamp(8px,1.2vh,14px);
+  padding:6px 12px;
   text-align:center;
   white-space:normal;
   text-wrap:balance;
   overflow-wrap:normal;
   font-size:clamp(10px,1.45vw,14px);
   letter-spacing:clamp(.045em,.13vw,.11em);
-  line-height:1.35;
+  line-height:1.55;
 }
 #derbySetupScreen .derby-rules div span{
   line-height:1.15;
@@ -1135,10 +1135,11 @@
 @media(max-width:650px){
   #derbySetupScreen>.derby-menu-card>.derby-tagline{
     width:100%;
-    padding:0 5px;
+    margin:12px auto 8px;
+    padding:7px 6px;
     font-size:clamp(9px,2.5vw,12px);
     letter-spacing:.045em;
-    line-height:1.4;
+    line-height:1.5;
   }
   #derbySetupScreen .derby-rules div span{font-size:clamp(9px,2.3vw,11px)}
   #derbySetupScreen .derby-rules div small{font-size:clamp(6px,1.55vw,8px)}
