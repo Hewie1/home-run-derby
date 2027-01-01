@@ -611,6 +611,7 @@ let gameMode='live';
 let derbyPhase=null;
 let derbyOrder=[];
 let derbyPhaseEnd=0;
+let derbyPhaseTimeExpired=false;
 let derbyClockInterval=null;
 let derbyCpuInterval=null;
 let derbyWatchdogInterval=null;
@@ -1743,7 +1744,15 @@ function scheduleNextPitch(delay){
   const token=++nextPitchToken;
   nextPitchTimeout=setTimeout(()=>{
     nextPitchTimeout=null;
-    if(token===nextPitchToken && !gameOver)pitch();
+    if(token!==nextPitchToken||gameOver)return;
+    // If the clock expired during a swing, finish resolving that swing before
+    // the phase changes. Never start another pitch after time has expired.
+    if(gameMode==='derby'&&derbyPhaseTimeExpired){
+      if(hitPhysics||pendingHitResult||pendingOutcomeCall||(active&&pitchResultLocked))return;
+      endDerbyPhase();
+      return;
+    }
+    pitch();
   },delay);
 }
 
@@ -1963,6 +1972,7 @@ function beginDerbyPhase(phase){
     if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
   }
   derbyPhaseEnd=Date.now()+60000;
+  derbyPhaseTimeExpired=false;
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
@@ -1974,6 +1984,12 @@ function beginDerbyPhase(phase){
     updateDerbyClock();
     if(Date.now()>=derbyPhaseEnd){
       clearInterval(derbyClockInterval);derbyClockInterval=null;
+      // A swing started before zero owns the rest of its play: let the ball
+      // reach its result and score before ending the timed round.
+      if(hitPhysics||pendingHitResult||pendingOutcomeCall||(active&&pitchResultLocked)){
+        derbyPhaseTimeExpired=true;
+        return;
+      }
       endDerbyPhase();
     }
   },100);
