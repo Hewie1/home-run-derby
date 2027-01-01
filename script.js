@@ -488,6 +488,29 @@ const pitchers={
   randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0xa71930,team:'Arizona Diamondbacks',teamAccent:0xe3d4ad,skin:0xf0c6a5,hair:0x33251d}
 };
 
+const derbyLegends=[
+{name:'Hank Aaron',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{name:'Willie Mays',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+{name:'Babe Ruth',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
+{name:'Ken Griffey Jr.',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
+{name:'Derek Jeter',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+{name:'Jackie Robinson',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+{name:'Mickey Mantle',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+{name:'Barry Bonds',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{name:'Albert Pujols',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
+{name:'David Ortiz',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+{name:'Roberto Clemente',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
+{name:'Ted Williams',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50}
+];
+function applyDerbyBatterAppearance(asOpponent){
+  const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
+  batter.children.filter(child=>child.isMesh&&child.geometry?.type==='SphereGeometry'&&(child.position.y===2.35||child.position.y===2.82)).forEach(mesh=>mesh.material.color.setHex(look.uniform));
+  const head=batter.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
+  if(head)head.material.color.setHex(look.skin);
+  batter.children.filter(child=>child.userData.personArm).forEach(arm=>arm.traverse(part=>{if(part.isMesh&&part.geometry?.type==='CylinderGeometry')part.material.color.setHex(look.skin);}));
+  const hair=batter.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.72);
+  if(hair)hair.material.color.setHex(look.hair);
+}
 function applyPitcherAppearance(){
   const p=pitchers[current];
   pitcher.children.filter(child=>child.userData.pitcherAppearance).forEach(child=>pitcher.remove(child));
@@ -621,6 +644,8 @@ let derbyPlayerScore=0;
 let derbyCpuScore=0;
 let derbyCpuTargetScore=0;
 let derbyCpuAwardedThisRound=0;
+let derbyOpponent=null;
+let lastDerbyPitcherKey=null;
 let lastDerbyCommentaryAt=0;
 let journeyMode=true;
 let journeyIndex=0;
@@ -1454,9 +1479,9 @@ function pitch(){
   // Each unlocked quest stage raises pitch speed, movement, and location difficulty.
   // The first matchup is deliberately forgiving; the final boss is the toughest.
   const questVelocityAdjustment=questDifficulty*1.3-4;
-  const displayedVelocity=gameMode==='derby'?70+Math.floor(Math.random()*11):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
-  // Derby fastballs use a shorter flight at higher speeds, while staying centered.
-  duration=gameMode==='derby'?930-(displayedVelocity-70)*13:(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
+  const displayedVelocity=gameMode==='derby'?(p.pitchVelos?.['4-SEAM FASTBALL']??p.velo):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
+  // Derby pitch speed and timing now follow the randomly selected pitcher's fastball.
+  duration=gameMode==='derby'?Math.max(620,1120-(displayedVelocity-70)*10):(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
   const releaseHeight=getPitcherThrowingHandPosition().y;
   const preferredZoneChance=THREE.MathUtils.clamp(.78-questDifficulty*.045,.42,.78);
   const preferredZone=Math.random()<preferredZoneChance;
@@ -1480,7 +1505,7 @@ function pitch(){
   targetY=Math.min(targetY,releaseHeight-.08);
   pitchLocation={x:targetX,y:targetY};
   pitchReadoutVelocity=displayedVelocity;
-  // Preserve live-mode velocity adjustment; Derby has its own 70–80 MPH timing.
+  // Preserve the live-mode velocity adjustment; Derby timing follows its selected pitcher.
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
   // Give both Derby batters the same full, visible pitcher windup and delivery.
@@ -1909,6 +1934,12 @@ function updateDerbyClock(){
 }
 function startHomeRunDerby(){
   gameMode='derby';
+  const pitcherKeys=Object.keys(pitchers).filter(key=>key!==lastDerbyPitcherKey);
+  current=pitcherKeys[Math.floor(Math.random()*pitcherKeys.length)]||Object.keys(pitchers)[0];
+  lastDerbyPitcherKey=current;
+  derbyOpponent=derbyLegends[Math.floor(Math.random()*derbyLegends.length)];
+  applySelectedPitcher();
+  applyDerbyBatterAppearance(false);
   applyDerbyStadium();
   derbyPlayerScore=0;derbyCpuScore=0;derbyCpuTargetScore=0;derbyCpuAwardedThisRound=0;lastDerbyCommentaryAt=0;
   batterScore=0;pitcherScore=0;
@@ -1916,13 +1947,14 @@ function startHomeRunDerby(){
   document.getElementById('derbyHud').classList.remove('hidden');
   document.getElementById('game').classList.add('derby-active');
   document.getElementById('batterScoreLabel').textContent='YOU';
-  document.getElementById('pitcherScoreLabel').textContent='CPU';
-  document.getElementById('pitcherName').textContent='DERBY PITCHER';
-  document.getElementById('cardName').textContent='DERBY PITCHER';
-  document.getElementById('pitchRepertoire').textContent='FASTBALL · MOSTLY DOWN THE MIDDLE';
-  $('veloRating').textContent='—';
-  $('controlRating').textContent='99';
-  $('breakRating').textContent='0';
+  document.getElementById('pitcherScoreLabel').textContent=derbyOpponent.name.toUpperCase();
+  document.getElementById('batterScoreLabel').textContent='YOU';
+  document.getElementById('pitcherName').textContent=pitchers[current].name;
+  document.getElementById('cardName').textContent=pitchers[current].name;
+  document.getElementById('pitchRepertoire').textContent=pitchers[current].pitches.join(' · ');
+  $('veloRating').textContent=pitchers[current].velo;
+  $('controlRating').textContent=pitchers[current].control;
+  $('breakRating').textContent=pitchers[current].break;
   updateDuelScore();
   derbyOrder=Math.random()<.5?['player','cpu']:['cpu','player'];
   beginDerbyPhase(derbyOrder[0]);
@@ -2021,14 +2053,15 @@ function beginDerbyPhase(phase){
   derbyPhaseTimeExpired=false;
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
-  if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':'CPU 60-SECOND DERBY';
+  applyDerbyBatterAppearance(phase==='cpu');
+  if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':`${derbyOpponent.name} · 60-SECOND DERBY`;
   const stadiumLabel=document.getElementById('derbyStadiumName');
   if(stadiumLabel)stadiumLabel.textContent=journeyStadiums[derbyStadiumIndex]||journeyStadiums[0];
-  if(note)note.textContent=phase==='player'?'SWING FOR THE FENCES':'CPU BATTING · WATCH THE SWINGS';
+  if(note)note.textContent=phase==='player'?'SWING FOR THE FENCES':`${derbyOpponent.name.toUpperCase()} BATTING · WATCH THE SWINGS`;
   const needed=derbyNeededToWin(phase);
   announceDerbyCommentary(phase==='player'
     ?(derbyPlayerScore>derbyCpuScore?'You are in the lead. Keep the home runs coming!':`You need ${needed} ${needed===1?'home run':'home runs'} to take the lead. Let's go!`)
-    :(derbyCpuScore>derbyPlayerScore?'The CPU has the lead. Can you catch up?':`The CPU needs ${needed} ${needed===1?'home run':'home runs'} to take the lead. The pressure is on!`),true);
+    :(derbyCpuScore>derbyPlayerScore?`${derbyOpponent.name} has the lead. Can you catch up?`:`${derbyOpponent.name} needs ${needed} ${needed===1?'home run':'home runs'} to take the lead. The pressure is on!`),true);
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
@@ -2052,7 +2085,7 @@ function beginDerbyPhase(phase){
     // unusually low or high totals instead of a fixed score band.
     const u1=Math.max(1e-9,Math.random()),u2=Math.random();
     const normal=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
-    derbyCpuTargetScore=Math.max(0,Math.min(18,Math.round(8.5+normal*2.7)));
+    derbyCpuTargetScore=Math.max(0,Math.min(18,Math.round(8.5+((derbyOpponent?.rating||90)-90)*.16+normal*2.7)));
     derbyCpuAwardedThisRound=0;
     const awardCpuProgress=()=>{
       if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
@@ -2069,7 +2102,7 @@ function beginDerbyPhase(phase){
     derbyCpuInterval=setInterval(awardCpuProgress,500);
   }
   const skipButton=document.getElementById('derbySkipCpu');
-  if(skipButton)skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));
+  if(skipButton){skipButton.textContent=`SKIP ${derbyOpponent.name.toUpperCase()} ROUND »`;skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));}
   // Watchdog keeps the Derby pitch loop alive if a collision, animation, or
   // delayed callback fails to schedule the next pitch.
   if(derbyWatchdogInterval)clearInterval(derbyWatchdogInterval);
@@ -2143,8 +2176,8 @@ function endDerbyPhase(){
     const note=document.getElementById('derbyHudNote');
     const clock=document.getElementById('derbyClock');
     if(round)round.textContent='ROUND BREAK';
-    if(note)note.textContent=next==='cpu'?'CPU IS UP NEXT':'YOU ARE UP NEXT';
-    announceDerbyCommentary(next==='cpu'?'That is the end of your round! The CPU is stepping up next.':'The CPU is done! Now it is your turn to swing for the fences.',true);
+    if(note)note.textContent=next==='cpu'?`${derbyOpponent.name.toUpperCase()} IS UP NEXT`:'YOU ARE UP NEXT';
+    announceDerbyCommentary(next==='cpu'?`That is the end of your round! ${derbyOpponent.name} is stepping up next.`:`${derbyOpponent.name} is done! Now it is your turn to swing for the fences.`,true);
     if(clock)clock.textContent='0:02';
     derbyTransitionTimeout=setTimeout(()=>{
       derbyTransitionTimeout=null;
@@ -2163,9 +2196,9 @@ function finishHomeRunDerby(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
   const won=derbyPlayerScore>derbyCpuScore;
-  announceDerbyCommentary(won?'You have won the Home Run Derby! What a performance!':derbyPlayerScore===derbyCpuScore?'It is a tie in the Home Run Derby! What a showdown!':'The CPU wins the Home Run Derby! The CPU takes the crown!',true);
-  $('gameOverTitle').textContent=won?'YOU WIN!':derbyPlayerScore===derbyCpuScore?'IT’S A TIE!':'YOU LOSE!';
-  $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - CPU ${derbyCpuScore}`;
+  announceDerbyCommentary(won?'You have won the Home Run Derby! What a performance!':derbyPlayerScore===derbyCpuScore?'It is a tie in the Home Run Derby! What a showdown!':`${derbyOpponent.name} wins the Home Run Derby and takes the crown!`,true);
+  $('gameOverTitle').textContent=won?'YOU WIN!':derbyPlayerScore===derbyCpuScore?'IT’S A TIE!':`${derbyOpponent.name.toUpperCase()} WINS!`;
+  $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - ${derbyOpponent.name.toUpperCase()} ${derbyCpuScore}`;
   $('gameOverScreen').classList.remove('hidden');
   $('game').classList.remove('game-active','derby-active');
   playEndMusic(won);
@@ -2956,7 +2989,7 @@ function animate(now){
             derbyCpuAwardedThisRound++;
           }
           updateDuelScore();
-          announceDerbyCommentary(derbyPhase==='cpu'?'The CPU goes deep! Another home run for the CPU!':'That ball is gone! You add another home run!',false);
+          announceDerbyCommentary(derbyPhase==='cpu'?`${derbyOpponent.name} goes deep! Another home run for the legend!`:'That ball is gone! You add another home run!',false);
           playCrowdCheer(1);
           pendingOutcomeCall=null;
           pendingHitResult=null;
