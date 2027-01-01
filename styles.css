@@ -526,3 +526,6 @@
 /* Keep the Pitcher Quest route on the pre-game map only, not over live gameplay. */
 #game.game-active #journeyHud,
 #game.game-active .journey-hud{display:none!important;}
+
+/* Remove the decorative BALLPARK TOUR badge from the Pitcher Quest map. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art:before{content:none!important;display:none!important;}
