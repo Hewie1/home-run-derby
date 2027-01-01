@@ -1561,6 +1561,8 @@ document.addEventListener('keydown',e=>{
 function pitch(){
   if(!gameStarted || active || gameOver || pendingHitResult || pendingOutcomeCall)return;
   if(gameMode==='derby'&&derbyPhase!=='player'&&derbyPhase!=='cpu')return;
+  // Hard stop at the exact deadline, even if the 100ms clock interval has not fired yet.
+  if(gameMode==='derby'&&Date.now()>=derbyPhaseEnd){endDerbyPhase();return;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   if(hitPhysics){
     hitBall.visible=false;
@@ -1790,6 +1792,10 @@ function resolveSwingMiss(){
 
 function swing(){
   if(!gameStarted || gameOver)return;
+  if(gameMode==='derby'&&derbyPhase==='player'&&Date.now()>=derbyPhaseEnd){
+    if(!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!(active&&pitchResultLocked))endDerbyPhase();
+    return;
+  }
   ensureAudio();
   // Space/click is a swing input only; pitch timing stays with game flow.
   if(!active)return;
@@ -1936,7 +1942,13 @@ const playByPlayLines={
   'Home Run':[
     'IT IS OUTTA HERE!!! WHAT A SHOT!!! A NO-DOUBTER INTO THE NIGHT! THAT IS A HOME RUN!!!',
     'WAY BACK! WAY UP! GONE!!! HE ABSOLUTELY DESTROYED THAT BASEBALL!!!',
-    'YOU CAN FORGET ABOUT IT!!! A MONSTER BLAST! THE CROWD IS ON ITS FEET!!!'
+    'YOU CAN FORGET ABOUT IT!!! A MONSTER BLAST! THE CROWD IS ON ITS FEET!!!',
+    'THAT BALL IS STILL CLIMBING! WAY BACK AT THE TRACK... AND IT IS GONE! A HUGE HOME RUN!',
+    'HE GOT EVERY BIT OF THAT ONE! HIGH, DEEP, AND OUT OF HERE! WHAT A SWING!',
+    'WELCOME TO THE SHOW! THAT BASEBALL JUST LEFT THE BUILDING! ABSOLUTE AUTHORITY!',
+    'THE BAT FLIPS THE STORY! A TOWERING DRIVE TO CENTER... GOODBYE! THAT IS A ROCKET!',
+    'OH, HE BARRELED THAT ONE! THE OUTFIELDER CAN ONLY WATCH! TWO THUMBS UP FOR THAT BLAST!',
+    'THAT IS A STATEMENT SWING! LAUNCH ANGLE, DISTANCE, AND GONE! PUT IT ON THE BOARD!'
   ],
   'Triple':[
     'ABSOLUTELY RIPPED INTO THE GAP!!! HE IS FLYING AROUND SECOND!!! HE IS IN AT THIRD!!! WHAT AN UNBELIEVABLE TRIPLE!!!',
@@ -1991,8 +2003,12 @@ const playByPlayLines={
   'Simulate':['SIMULATING THE CPU ROUND! LET US SEE THAT SCORE!!!']
 };
 function hypeLine(line){
+  const intros=['LISTEN TO THIS CROWD!!!','HERE IT COMES!!!','HE UNLEASHED THAT ONE!!!','WHAT A MOMENT!!!','THE BALLPARK IS ELECTRIC!!!','YOU HAVE GOT TO BE KIDDING!!!','ABSOLUTELY UNREAL!!!'];
+  const outros=['LET’S GO!!!','PUT THAT ON THE HIGHLIGHT REEL!!!','THAT IS PURE POWER!!!','THE ROOF ALMOST CAME OFF!!!','WHAT A BLAST!!!','HE IS PUTTING ON A SHOW!!!'];
   const words=String(line||'').toUpperCase();
-  return `OH MY GOODNESS!!! ${words} LET’S GO!!!`;
+  const intro=intros[Math.floor(Math.random()*intros.length)];
+  const outro=outros[Math.floor(Math.random()*outros.length)];
+  return `${intro} ${words} ${outro}`;
 }
 function announceDerbyCommentary(line,force=false){
   if(gameMode!=='derby'||soundMuted||!('speechSynthesis' in window)||!line)return;
@@ -2307,6 +2323,7 @@ function simulateCpuDerbyRound(){
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
+  if(gameMode!=='derby'||gameOver)return;
   // The player's round is strictly time-based: never end it before 60 seconds.
   // If a swing is still resolving at zero, scheduleNextPitch() calls this again
   // after the ball result has been awarded.
@@ -2314,8 +2331,10 @@ function endDerbyPhase(){
   if(derbyPhase==='player'&&!derbyPhaseTimeExpired&&Date.now()<derbyPhaseEnd+100)return;
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
   nextPitchToken++;
-  active=false;ball.visible=false;
+  active=false;ball.visible=false;pitchResultLocked=false;
   if(derbyPhase==='player'){
     derbyPlayerScore=batterScore;
   }else{
@@ -2368,6 +2387,7 @@ function finishHomeRunDerby(){
 }
 function swingHomeRunDerby(now){
   if(pitchResultLocked||!active)return;
+  if(Date.now()>=derbyPhaseEnd){endDerbyPhase();return;}
   pitchResultLocked=true;
   clearTimeout(pitchTimeout);clearTimeout(pitchSfxTimeout);
   swingUntil=now+1050;
