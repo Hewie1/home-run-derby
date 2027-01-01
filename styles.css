@@ -1455,3 +1455,94 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     letter-spacing:.045em!important;
   }
 }
+
+
+/* Global game-wide typography and legibility refresh. */
+#game{
+  --dl-ink:#f7fbff;
+  --dl-muted:#d1dde7;
+  --dl-gold:#ffdc91;
+  --dl-cyan:#7be8ef;
+  color:var(--dl-ink);
+  font-family:Inter,Arial,sans-serif!important;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+#game button,#game input,#game select,#game textarea{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:.035em;
+}
+#game button{
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}
+#game :is(h1,h2,h3,.brand,.matchup strong,.start-brand,.welcome-logo,.welcome-content h1,.game-over-card h1){
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:900!important;
+  letter-spacing:.035em;
+  text-shadow:0 2px 0 rgba(0,0,0,.34),0 4px 14px rgba(0,0,0,.28);
+}
+#game :is(p,label,.matchup span,.start-card p,.pitcher-card small,.ratings span,.derby-rules small,.mode-choices button small,.journey-map-subtitle,.journey-map-kicker,.welcome-footer){
+  font-family:Inter,Arial,sans-serif!important;
+  font-weight:600!important;
+  color:#e0eaf2!important;
+  line-height:1.45!important;
+}
+#game :is(.top-hud,.bottom-panel,.duel-hud,.derby-hud,.pitch-info,.pitch-readout,.call-loader,.opponents button){
+  text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+#game :is(.brand,.matchup strong,.pitcher-card strong,.opponents button b,.opponents button span,.derby-clock,.derby-round,.derby-hud-note,.derby-rules span,.journey-map-heading b,.pitcher-choices button span,.mode-choices button span){
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:900!important;
+  color:#fff!important;
+  letter-spacing:.045em!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.72)!important;
+}
+#game :is(.matchup span,.pitcher-card small,.ratings span,.derby-stadium-label,.derby-rules small,.journey-map-kicker,.journey-map-subtitle){
+  font-size:clamp(10px,1vw,13px)!important;
+  letter-spacing:.07em!important;
+}
+#game :is(.pitch-info span,.pitch-readout,.call-loader,.back-menu-button){
+  font-size:clamp(13px,1.15vw,16px)!important;
+}
+#game :is(.start-card,.mode-card,.pitcher-menu-card,.derby-menu-card,.game-over-card,.welcome-content){
+  border-width:2px!important;
+  box-shadow:0 18px 45px rgba(0,0,0,.48),0 0 24px rgba(99,213,220,.12)!important;
+}
+#game :is(.mode-choices button,.pitcher-choices button,.opponents button){
+  border-width:2px!important;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease,filter .16s ease!important;
+}
+#game :is(.mode-choices button,.pitcher-choices button,.opponents button):hover{
+  filter:brightness(1.16);
+  border-color:#ffdc91!important;
+}
+#game :is(#startButton,#startDerbyButton,#enterBallparkButton,#playAgainButton,#swingButton){
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:900!important;
+  letter-spacing:.07em!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.24)!important;
+}
+#game .duel-hud .duel-score span{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:900!important;
+  letter-spacing:.055em!important;
+}
+#game .duel-hud .duel-score b{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:900!important;
+}
+#game :is(.derby-rules,.derby-hud,.derby-pitch-sequence,.derby-pitch-box){
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+}
+@media(max-width:700px){
+  #game :is(.matchup span,.pitcher-card small,.ratings span,.derby-stadium-label,.derby-rules small,.journey-map-kicker,.journey-map-subtitle){
+    font-size:10px!important;
+  }
+  #game :is(.pitch-info span,.pitch-readout,.call-loader,.back-menu-button){
+    font-size:13px!important;
+  }
+  #game :is(.mode-choices button span,.pitcher-choices button span){
+    line-height:1.05!important;
+  }
+}
