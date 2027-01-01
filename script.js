@@ -479,11 +479,10 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8))
 
 const pitchers={
   rucker:{name:'Michael Rucker',hand:'R',number:'59',velo:94,control:83,break:82,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':94,SLIDER:85,CURVEBALL:79,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':42,SLIDER:29,CURVEBALL:17,CHANGEUP:12},zoneRate:.48,highRate:.25,windup:1550,uniform:0x243b59,skin:0xc58e6b,hair:0x241c18},
-  thornton:{name:'Zac Thornton',hand:'R',number:'46',velo:93,control:84,break:83,pitches:['4-SEAM FASTBALL','SINKER','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':93,SINKER:91,SLIDER:84,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':38,SINKER:24,SLIDER:25,CHANGEUP:13},zoneRate:.49,highRate:.22,windup:1500,uniform:0x315b43,skin:0xe0b28e,hair:0x3b2b20},
   imanaga:{name:'Shota Imanaga',hand:'L',number:'18',velo:91,control:91,break:93,pitches:['4-SEAM FASTBALL','SPLITTER','SWEEPER','CURVEBALL'],pitchVelos:{'4-SEAM FASTBALL':91,SPLITTER:83,SWEEPER:80,CURVEBALL:72},pitchUsage:{'4-SEAM FASTBALL':50,SPLITTER:35,SWEEPER:12,CURVEBALL:3},zoneRate:.56,highRate:.30,windup:1650,uniform:0x183b72,skin:0xe8c3a5,hair:0x171717},
   valdez:{name:'Framber Valdez',hand:'L',number:'59',velo:95,control:88,break:94,pitches:['SINKER','CURVEBALL','CHANGEUP','CUTTER'],pitchVelos:{SINKER:95,CURVEBALL:80,CHANGEUP:86,CUTTER:89},pitchUsage:{SINKER:46,CURVEBALL:25,CHANGEUP:16,CUTTER:13},zoneRate:.53,highRate:.12,windup:1750,uniform:0x153c2d,skin:0x9b674d,hair:0x171313},
   gray:{name:'Sonny Gray',hand:'R',number:'54',velo:92,control:94,break:97,pitches:['SINKER','SWEEPER','CURVEBALL','4-SEAM FASTBALL','CUTTER','CHANGEUP'],pitchVelos:{SINKER:92,SWEEPER:85,CURVEBALL:80,'4-SEAM FASTBALL':92,CUTTER:88,CHANGEUP:86},pitchUsage:{SINKER:20,SWEEPER:21,CURVEBALL:18,'4-SEAM FASTBALL':21,CUTTER:12,CHANGEUP:8},zoneRate:.48,highRate:.20,windup:1550,uniform:0x253d65,skin:0xd7a47e,hair:0x75452d},
-  sanchez:{name:'Cristopher Sanchez',hand:'L',number:'61',velo:96,control:89,break:91,pitches:['SINKER','CHANGEUP','4-SEAM FASTBALL','CURVEBALL'],pitchVelos:{SINKER:96,CHANGEUP:86,'4-SEAM FASTBALL':95,CURVEBALL:81},pitchUsage:{SINKER:46,CHANGEUP:37,'4-SEAM FASTBALL':11,CURVEBALL:6},zoneRate:.52,highRate:.14,windup:1600,uniform:0xe8e8e5,skin:0x9c6a4e,hair:0x161313},
+  yamamoto:{name:'Yoshinobu Yamamoto',hand:'R',number:'18',velo:96,control:94,break:96,pitches:['SPLITTER','4-SEAM FASTBALL','CUTTER','CURVEBALL','SINKER','SLIDER'],pitchVelos:{SPLITTER:92,'4-SEAM FASTBALL':96,CUTTER:92,CURVEBALL:77,SINKER:94,SLIDER:85},pitchUsage:{SPLITTER:26.6,'4-SEAM FASTBALL':26.2,CUTTER:14.9,CURVEBALL:13.2,SINKER:13.1,SLIDER:6.1},zoneRate:.49,highRate:.24,windup:1750,uniform:0x315b43,skin:0xe5bd9e,hair:0x171717},
   skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER','CURVEBALL'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87,CURVEBALL:82},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:25,SLIDER:14,CURVEBALL:6},zoneRate:.51,highRate:.34,windup:1900,uniform:0xf2c500,skin:0xf3d0b2,hair:0xc9a36a},
   chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:101,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91},pitchUsage:{'4-SEAM FASTBALL':72,SLIDER:18,SPLITTER:10},zoneRate:.45,highRate:.42,windup:2600,uniform:0xc62828,skin:0x75452f,hair:0x241a16},
   randy:{name:'Randy Johnson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0x102a56,skin:0xf0c6a5,hair:0x33251d}
@@ -575,7 +574,7 @@ function applyPitcherAppearance(){
   );
   capBrim.name='pitcher-baseball-cap-brim';
   capBrim.scale.set(1.08,.09,.72);
-  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72,rucker:.75,thornton:.75,imanaga:.74,valdez:.77,gray:.73,sanchez:.76};
+  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72,rucker:.75,imanaga:.74,valdez:.77,gray:.73,yamamoto:.75};
   pitcher.scale.set(scales[current],scales[current],scales[current]);
   if(current==='randy'){
     [-.34,.34].forEach(x=>{
@@ -619,8 +618,8 @@ let derbyPlayerScore=0;
 let derbyCpuScore=0;
 let journeyMode=true;
 let journeyIndex=0;
-const journeyPitchers=['rucker','thornton','imanaga','valdez','gray','sanchez','skenes','chapman','randy'];
-const journeyNames=['MICHAEL RUCKER','ZAC THORNTON','SHOTA IMANAGA','FRAMBER VALDEZ','SONNY GRAY','CHRISTOPHER SANCHEZ','PAUL SKENES','AROLDIS CHAPMAN','RANDY JOHNSON'];
+const journeyPitchers=['rucker','imanaga','valdez','gray','yamamoto','chapman','skenes','randy'];
+const journeyNames=['MICHAEL RUCKER','SHOTA IMANAGA','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JOHNSON'];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
