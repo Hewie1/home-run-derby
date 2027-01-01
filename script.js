@@ -2105,8 +2105,8 @@ function applyJourneyStadium(){
   const palette=journeyStadiumPalettes[journeyIndex]||journeyStadiumPalettes[0];
   scene.background.setHex(palette.sky);scene.fog.color.setHex(palette.fog);
   scene.traverse(object=>{
-    if(!object.isMesh||object.position.z>-25||object.position.y<1.5)return;
-    const material=object.material;if(!material||!material.color)return;
+    if(!object.isMesh||object.position.y<1.5||(object.position.z>-25&&Math.abs(object.position.x)<40))return;
+    const material=object.material;if(!material||!material.color||!material.isMeshStandardMaterial)return;
     const y=object.position.y;
     if(y<4.5)material.color.setHex(palette.wall);
     else if(y<15.2)material.color.setHex(palette.stands);
@@ -2119,7 +2119,7 @@ function applyJourneyStadium(){
 function updateJourneyMap(){
   const progress=document.getElementById('journeyProgress');
   if(!progress)return;
-  Array.from(progress.querySelectorAll('span')).forEach((stop,index)=>{
+  Array.from(progress.querySelectorAll('button.journey-stop')).forEach((stop,index)=>{
     const unlocked=index<=journeyIndex;
     stop.classList.toggle('done',index<journeyIndex);
     stop.classList.toggle('current',index===journeyIndex);
