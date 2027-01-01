@@ -2238,8 +2238,10 @@ function checkGameOver(){
   if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
   if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
   if(organTimer){clearInterval(organTimer);organTimer=null;}
-  $('gameOverTitle').textContent=won?(journeyMode?'QUEST COMPLETE!':'YOU WIN!'):'YOU LOSE!';
-  $('gameOverMessage').textContent=journeyMode?(won?'YOU DEFEATED THE FINAL BOSS!':`QUEST ENDED AT ${journeyNames[journeyIndex]}`):`Batter ${batterScore} · Pitcher ${pitcherScore}`;
+  const bossVictory=Boolean(won&&journeyMode&&journeyIndex===journeyPitchers.length-1);
+  $('gameOverScreen').classList.toggle('boss-victory',bossVictory);
+  $('gameOverTitle').textContent=bossVictory?'YOU ARE THE CHAMPION!':won?(journeyMode?'QUEST COMPLETE!':'YOU WIN!'):'YOU LOSE!';
+  $('gameOverMessage').textContent=bossVictory?'YOU CONQUERED THE FINAL BOSS · RANDY JOHNSON!':journeyMode?(won?'YOU DEFEATED THE FINAL BOSS!':`QUEST ENDED AT ${journeyNames[journeyIndex]}`):`Batter ${batterScore} · Pitcher ${pitcherScore}`;
   $('gameOverScreen').classList.remove('hidden');
   $('game').classList.remove('game-active');
   playEndMusic(won);
