@@ -99,17 +99,27 @@ field.rotation.x=-Math.PI/2;field.position.z=-18;field.receiveShadow=true;scene.
 const infield=new THREE.Mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:0xffffff,...dirtPBR}));
 infield.rotation.x=-Math.PI/2;infield.position.set(0,.012,-4);scene.add(infield);
 
-// Restore the two chalk foul lines; these are separate from the strike-zone marker.
+// Thick, bright chalk markings are built as narrow ground strips because
+// WebGL line widths are effectively fixed at one pixel on most devices.
+function createGroundChalkLine(from,to,width,color=0xf3e8a6,y=.055){
+  const dx=to.x-from.x,dz=to.z-from.z;
+  const length=Math.hypot(dx,dz);
+  const strip=new THREE.Mesh(
+    new THREE.BoxGeometry(length,.025,width),
+    new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.16,roughness:.82})
+  );
+  strip.position.set((from.x+to.x)*.5,y,(from.z+to.z)*.5);
+  strip.rotation.y=Math.atan2(-dz,dx);
+  strip.receiveShadow=false;
+  scene.add(strip);
+  return strip;
+}
+// Both foul lines are clearly visible from home plate through the outfield.
 const foulLines=[
-  [new THREE.Vector3(-.15,.04,18),new THREE.Vector3(-35,.04,-30)],
-  [new THREE.Vector3(.15,.04,18),new THREE.Vector3(35,.04,-30)]
+  [new THREE.Vector3(-.15,.055,18),new THREE.Vector3(-35,.055,-30)],
+  [new THREE.Vector3(.15,.055,18),new THREE.Vector3(35,.055,-30)]
 ];
-foulLines.forEach(points=>{
-  scene.add(new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(points),
-    new THREE.LineBasicMaterial({color:0xf3e8a6})
-  ));
-});
+foulLines.forEach(([from,to])=>createGroundChalkLine(from,to,.19,0xfff2bd,.055));
 
 // First and third base sit directly on their matching foul-line paths.
 // At z=0, each foul line crosses x=+/-13.21875.
@@ -128,8 +138,21 @@ plateShape.lineTo(-1.05,-.72);
 plateShape.closePath();
 const plateGeometry=new THREE.ShapeGeometry(plateShape);
 plateGeometry.rotateX(-Math.PI/2);
-const plate=new THREE.Mesh(plateGeometry,mat(0xf2f0df,.35));
-plate.position.set(0,.075,17.95);
+// A slightly larger warm-white backing creates a clear outline against the dirt.
+const plateBacking=new THREE.Mesh(
+  plateGeometry.clone(),
+  new THREE.MeshStandardMaterial({color:0xffd77a,emissive:0xffc85a,emissiveIntensity:.28,roughness:.72})
+);
+plateBacking.scale.set(1.22,1,1.22);
+plateBacking.position.set(0,.065,17.95);
+scene.add(plateBacking);
+// Brighten and subtly enlarge the plate itself so it reads clearly at game distance.
+const plate=new THREE.Mesh(
+  plateGeometry,
+  new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x777777,emissiveIntensity:.22,roughness:.48})
+);
+plate.scale.set(1.12,1,1.12);
+plate.position.set(0,.085,17.95);
 plate.receiveShadow=true;
 scene.add(plate);
 
@@ -468,10 +491,9 @@ const zonePoints=[new THREE.Vector3(-.72,1.12,18.43),new THREE.Vector3(.72,1.12,
 scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...zonePoints,zonePoints[0]]),new THREE.LineBasicMaterial({color:0xf2fff5,transparent:true,opacity:.62})));
 
 function batterBoxLine(from,to){
-  const geometry=new THREE.BufferGeometry().setFromPoints([from,to]);
-  scene.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95})));
+  createGroundChalkLine(from,to,.13,0xffffff,.065);
 }
-// Original chalk batter-box outlines around the plate-side batter position.
+// Bright, thicker chalk batter-box outlines around the plate-side batter position.
 batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-5.9,.03,21.8));
 batterBoxLine(new THREE.Vector3(-2.7,.03,15.7),new THREE.Vector3(-2.7,.03,21.8));
 batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-2.7,.03,15.7));
