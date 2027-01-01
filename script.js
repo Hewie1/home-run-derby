@@ -696,6 +696,29 @@ let derbyPitchStartedAt=0;
 let derbyPitchWaitUntil=0;
 let derbyPlayerScore=0;
 let derbyCpuScore=0;
+let derbyPitchSequence=[];
+function addDerbyPitchBox(){
+  const strip=document.getElementById('derbyPitchSequence');
+  if(!strip)return;
+  const box=document.createElement('span');
+  box.className='derby-pitch-box';
+  box.setAttribute('aria-label','Pitch, no home run');
+  strip.appendChild(box);
+  derbyPitchSequence.push(box);
+  while(derbyPitchSequence.length>48){const removed=derbyPitchSequence.shift();removed?.remove();}
+  strip.scrollLeft=strip.scrollWidth;
+}
+function markDerbyHomeRun(){
+  const box=derbyPitchSequence[derbyPitchSequence.length-1];
+  if(box){box.classList.add('home-run');box.textContent='HR';box.setAttribute('aria-label','Home run');}
+}
+function addSimulatedDerbySequence(homeRuns){
+  const count=Math.max(12,homeRuns+Math.max(4,Math.round(homeRuns*.55)));
+  for(let i=0;i<count;i++){
+    addDerbyPitchBox();
+    if(i<homeRuns)markDerbyHomeRun();
+  }
+}
 let derbyCpuTargetScore=0;
 let derbyCpuAwardedThisRound=0;
 let derbyOpponent=null;
@@ -1549,7 +1572,7 @@ function pitch(){
   pitchMarkerUntil=0;
   pitcherFacingPlate=false;
   active=true;
-  if(gameMode==='derby')derbyPitchStartedAt=Date.now();
+  if(gameMode==='derby'){derbyPitchStartedAt=Date.now();addDerbyPitchBox();}
   const p=pitchers[current];
   // Each pitch uses its own realistic velocity; slightly lengthen flight time for a more readable game pace.
   if(gameMode==='derby')pitchKind='4-SEAM FASTBALL';else{const entries=Object.entries(p.pitchUsage||{});const total=entries.reduce((sum,item)=>sum+item[1],0)||1;let roll=Math.random()*total;pitchKind=entries[0]?.[0]||p.pitches[0];for(const [kind,weight] of entries){roll-=weight;if(roll<=0){pitchKind=kind;break;}}}
@@ -2047,6 +2070,7 @@ function startHomeRunDerby(){
   applyDerbyBatterAppearance(false);
   applyDerbyStadium();
   derbyPlayerScore=0;derbyCpuScore=0;derbyCpuTargetScore=0;derbyCpuAwardedThisRound=0;lastDerbyCommentaryAt=0;
+  derbyPitchSequence=[];const sequenceStrip=document.getElementById('derbyPitchSequence');if(sequenceStrip)sequenceStrip.innerHTML='';
   batterScore=0;pitcherScore=0;
   ballsCount=0;strikesCount=0;atBatNumber=1;
   document.getElementById('derbyHud').classList.remove('hidden');
@@ -2262,6 +2286,7 @@ function simulateCpuDerbyRound(){
   pitcherScore+=remaining;
   derbyCpuScore=pitcherScore;
   updateDuelScore();
+  addSimulatedDerbySequence(derbyCpuTargetScore);
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
@@ -3112,6 +3137,7 @@ function animate(now){
             derbyCpuAwardedThisRound++;
           }
           updateDuelScore();
+          markDerbyHomeRun();
           const cpuHomeRunCalls=[
             'He goes deep! That one is outta here!',
             'Way back! Gone! Another one for the board!',
