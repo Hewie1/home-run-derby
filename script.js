@@ -830,9 +830,9 @@ function startScreenMusic(){
   const playPhrase=()=>{
     if(soundMuted||gameStarted||audio.state!=='running'||!welcomeScreen||welcomeScreen.classList.contains('hidden'))return;
     const now=audio.currentTime,note=melody[index%melody.length];
-    playLobbyNote(audio,note,'triangle',.052,.19,now);
-    playLobbyNote(audio,note*1.5,'sine',.018,.14,now);
-    playLobbyNote(audio,bass[Math.floor(index/4)%bass.length],'triangle',.035,.28,now);index++;
+    playLobbyNote(audio,note,'triangle',.075,.19,now);
+    playLobbyNote(audio,note*1.5,'sine',.026,.14,now);
+    playLobbyNote(audio,bass[Math.floor(index/4)%bass.length],'triangle',.05,.28,now);index++;
   };
   playPhrase();startMusicTimer=setInterval(playPhrase,210);
 }
@@ -853,9 +853,9 @@ function startPitcherMenuMusic(){
   const playPhrase=()=>{
     if(soundMuted||gameStarted||audio.state!=='running'||!isLobbyMenuVisible())return;
     const now=audio.currentTime,note=riff[index%riff.length];
-    playLobbyNote(audio,note,'sawtooth',.027,.17,now);
-    playLobbyNote(audio,note*2,'square',.009,.10,now);
-    if(index%2===0)playLobbyNote(audio,bass[Math.floor(index/2)%bass.length],'triangle',.055,.28,now);
+    playLobbyNote(audio,note,'sawtooth',.04,.17,now);
+    playLobbyNote(audio,note*2,'square',.014,.10,now);
+    if(index%2===0)playLobbyNote(audio,bass[Math.floor(index/2)%bass.length],'triangle',.075,.28,now);
     index++;
   };
   playPhrase();startMusicTimer=setInterval(playPhrase,175);
