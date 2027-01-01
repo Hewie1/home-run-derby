@@ -1920,7 +1920,7 @@ function startHomeRunDerby(){
   document.getElementById('pitcherName').textContent='DERBY PITCHER';
   document.getElementById('cardName').textContent='DERBY PITCHER';
   document.getElementById('pitchRepertoire').textContent='FASTBALL · MOSTLY DOWN THE MIDDLE';
-  $('veloRating').textContent='70–80';
+  $('veloRating').textContent='—';
   $('controlRating').textContent='99';
   $('breakRating').textContent='0';
   updateDuelScore();
