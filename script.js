@@ -637,6 +637,7 @@ gameElement.classList.remove('game-active');
 // Mode screens are transitioned by the early, 3D-independent menu controller in index.html.
 window.addEventListener('diamond-mode-selected',event=>{
   if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
+  if(event.detail?.mode==='live')updateJourneyMap();
 });
 function launchSelectedGame(){
   if(gameStarted)return;
