@@ -1543,9 +1543,9 @@ function pitch(){
   },releaseDelay+duration*1.35);
 }
 
-function message(text,force=false){
+function message(text,force=false,duration=null){
   if(gameMode==='derby'&&!force)return;
-  const el=$('contactMessage');el.textContent=text;el.className='';void el.offsetWidth;el.classList.add('show-message');
+  const el=$('contactMessage');el.textContent=text;el.style.animationDuration=duration?`${duration}ms`:'';el.className='';void el.offsetWidth;el.classList.add('show-message');
 }
 
 function resolveSwingMiss(){
@@ -1736,8 +1736,8 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
       pendingOutcomeCall=null;
       hitBall.userData.foul=false;
       pitchResultLocked=false;
-      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(180);
-    },650);
+      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(100);
+    },420);
   }
 }
 function launchHitResultWillClearFence(contactQuality){
@@ -1843,7 +1843,12 @@ function announceResult(text,commentaryDetail){
   // A foul result can be reached by more than one landing/update path; call it once per ball.
   if(isFoulCall && hitBall.userData.foulAnnounced)return;
   if(isFoulCall)hitBall.userData.foulAnnounced=true;
-  message(isFoulCall?'FOUL!':text.toUpperCase(),isFoulCall&&gameMode==='derby');
+  // Derby fouls get only a brief on-screen indicator: no umpire audio or play-by-play.
+  if(isFoulCall&&gameMode==='derby'){
+    message('FOUL!',true,420);
+    return;
+  }
+  message(isFoulCall?'FOUL!':text.toUpperCase());
   if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
   if(text==='Walk')umpireSay('Walk');
   if(!isFoulCall&&gameMode!=='derby')announcePlayByPlay(text,commentaryDetail);
