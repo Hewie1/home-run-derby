@@ -713,3 +713,24 @@
 #derbySetupScreen #startDerbyButton{min-width:0;padding:13px 20px;font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){#derbySetupScreen .derby-hero-ball{animation:none}}
+
+/* Put both mode-switch controls in the same top-left navigation position. */
+.journey-game-modes-button{left:16px;right:auto;top:14px}
+#derbySetupScreen .derby-game-modes-button{position:absolute;z-index:30;top:14px;left:16px;right:auto;padding:9px 14px;border:2px solid #f5d98d;border-radius:10px;background:linear-gradient(145deg,#164e4a,#092d38);color:#fff0bd;font:900 13px "Barlow Condensed";letter-spacing:.08em;box-shadow:0 4px 0 #061d28;cursor:pointer}
+#derbySetupScreen .derby-game-modes-button:hover{background:linear-gradient(145deg,#28705d,#124451);transform:translateY(-2px)}
+#derbySetupScreen .derby-menu-card{padding-top:clamp(52px,6vw,76px);position:relative;overflow:hidden}
+#derbySetupScreen .derby-menu-card:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;background:radial-gradient(ellipse at 50% 115%,rgba(87,190,104,.3),transparent 44%),linear-gradient(180deg,transparent 60%,rgba(3,17,27,.25))}
+#derbySetupScreen .lobby-topline{position:relative;z-index:2;border-bottom:1px solid rgba(255,218,144,.25);padding-bottom:13px}
+#derbySetupScreen .derby-hero-ball{filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}
+#derbySetupScreen .start-brand span{background:linear-gradient(90deg,#fff0ad,#ffbf50 55%,#f58b3f);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 5px 0 rgba(104,55,28,.75),0 12px 25px #0009}
+#derbySetupScreen .derby-rules div{position:relative;overflow:hidden}
+#derbySetupScreen .derby-rules div:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#f2a34a,#ffe6a2,#4eaa78)}
+#derbySetupScreen .setup-actions{justify-content:center;margin-top:8px}
+#derbySetupScreen #startDerbyButton{min-width:min(340px,100%);padding:18px 38px;border-radius:14px;letter-spacing:.13em;font-weight:1000;text-shadow:0 1px rgba(255,255,255,.25)}
+#derbySetupScreen .derby-game-modes-button{background:linear-gradient(145deg,#7a422b,#38252a);border-color:#ffcf78;color:#fff0c4;box-shadow:0 4px 0 #241a20,0 0 18px rgba(255,184,83,.16)}
+#derbySetupScreen .derby-game-modes-button:hover{background:linear-gradient(145deg,#a75b32,#57302b)}
+@media(max-width:650px){
+ .journey-game-modes-button{left:8px;right:auto;top:8px;padding:6px 8px;font-size:10px}
+ #derbySetupScreen .derby-game-modes-button{top:8px;left:8px;padding:6px 8px;font-size:10px}
+ #derbySetupScreen .derby-menu-card{padding-top:52px}
+}
