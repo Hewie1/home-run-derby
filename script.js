@@ -664,6 +664,8 @@ let derbyCpuTargetScore=0;
 let derbyCpuAwardedThisRound=0;
 let derbyOpponent=null;
 let lastDerbyPitcherKey=null;
+let derbyPitcherName='';
+const derbyRandomPitcherNames=['Ethan Brooks','Mason Carter','Logan Hayes','Noah Bennett','Caleb Foster','Ryan Mitchell','Owen Parker','Luke Sullivan','Jack Morgan','Eli Turner','Aiden Cooper','Wyatt Reed','Nolan Price','Gavin Ross','Dylan Ward','Cameron Ellis','Blake Murphy','Connor James','Tyler Grant','Jordan Wells'];
 let lastDerbyCommentaryAt=0;
 let journeyMode=true;
 let journeyIndex=0;
@@ -1575,7 +1577,7 @@ function pitch(){
         ball.visible=false;
         // A taken Derby pitch must not leave the game waiting forever.
         // If no swing/contact already scheduled the next pitch, restart promptly.
-        scheduleNextPitch(500);
+        scheduleNextPitch(2200);
         return;
       }
       const inZone=isPitchInZone();
@@ -1796,7 +1798,7 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
       pendingOutcomeCall=null;
       hitBall.userData.foul=false;
       pitchResultLocked=false;
-      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(100);
+      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(gameMode==='derby'?2200:100);
     },420);
   }
 }
@@ -1956,6 +1958,7 @@ function startHomeRunDerby(){
   const pitcherKeys=Object.keys(pitchers).filter(key=>key!==lastDerbyPitcherKey);
   current=pitcherKeys[Math.floor(Math.random()*pitcherKeys.length)]||Object.keys(pitchers)[0];
   lastDerbyPitcherKey=current;
+  derbyPitcherName=derbyRandomPitcherNames[Math.floor(Math.random()*derbyRandomPitcherNames.length)];
   derbyOpponent=derbyLegends[Math.floor(Math.random()*derbyLegends.length)];
   applySelectedPitcher();
   applyDerbyBatterAppearance(false);
@@ -1968,8 +1971,8 @@ function startHomeRunDerby(){
   document.getElementById('batterScoreLabel').textContent='YOU';
   document.getElementById('pitcherScoreLabel').textContent=derbyOpponent.name.toUpperCase();
   document.getElementById('batterScoreLabel').textContent='YOU';
-  document.getElementById('pitcherName').textContent=pitchers[current].name;
-  document.getElementById('cardName').textContent=pitchers[current].name;
+  document.getElementById('pitcherName').textContent=derbyPitcherName;
+  document.getElementById('cardName').textContent=derbyPitcherName;
   document.getElementById('pitchRepertoire').textContent=pitchers[current].pitches.join(' · ');
   $('veloRating').textContent=pitchers[current].velo;
   $('controlRating').textContent=pitchers[current].control;
@@ -2148,12 +2151,12 @@ function beginDerbyPhase(phase){
       pendingHitResult=null;pendingOutcomeCall=null;pitchResultLocked=false;
     }
     if(!active&&!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!nextPitchTimeout){
-      scheduleNextPitch(250);
+      scheduleNextPitch(2200);
     }
   },1000);
   // CPU points and commentary are awarded only by the single live ball's fence-crossing event.
   // Both rounds use the same real pitcher animation and live pitch flight.
-  scheduleNextPitch(650);
+  scheduleNextPitch(2200);
 }
 function skipCpuDerbyRound(){
   if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||derbyOrder[0]!=='cpu')return;
@@ -2248,7 +2251,7 @@ function swingHomeRunDerby(now){
   if(timingError>.13||pciError>1.05){
     playMissSound();
     active=false;ball.visible=false;
-    scheduleNextPitch(420);
+    scheduleNextPitch(gameMode==='derby'?2200:420);
     return;
   }
   // Even imperfect edge contact remains a live batted ball when contact is made.
@@ -3047,7 +3050,7 @@ function animate(now){
             if(strikesCount<2)strikesCount++;
             updateCount();
           }
-          scheduleNextPitch(gameMode==='derby'?700:4400);
+          scheduleNextPitch(gameMode==='derby'?2200:4400);
         }else{
           const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0,hitPhysics?.exitVelocityMps??0);
           const result=hitLocation;
@@ -3056,7 +3059,7 @@ function animate(now){
           if(result==='Ground Out'||result==='Pop Up'||result==='Fly Out')outsCount++;
           if(gameMode==='derby'){
             // Derby fair-ball outcomes are shown by the ball flight only; no text or calls.
-            scheduleNextPitch(420);
+            scheduleNextPitch(gameMode==='derby'?2200:420);
           }else{
             finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
             announceResult(result);
@@ -3075,7 +3078,7 @@ function animate(now){
         // Record the distance only once the ball reaches the field, using its
         // actual landing coordinates rather than a launch-speed prediction.
         showHomeRunDistance(hitBall.position.clone());
-        if(gameMode==='derby')scheduleNextPitch(500);
+        if(gameMode==='derby')scheduleNextPitch(gameMode==='derby'?2200:500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
