@@ -2437,3 +2437,180 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @media(prefers-reduced-motion:reduce){
  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{animation:none!important;transition:none!important}
 }
+
+
+/* CINEMATIC OPENING: premium night-game presentation for both opening screens. */
+#welcomeScreen{
+ isolation:isolate!important;
+ background:
+  radial-gradient(ellipse at 50% 78%,rgba(255,183,88,.2),transparent 35%),
+  linear-gradient(180deg,#06182d 0%,#102d49 46%,#1b3548 72%,#091a2b 100%)!important;
+ color:#fff!important;
+}
+#welcomeScreen:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 12% 22%,rgba(107,196,255,.18),transparent 32%),
+  radial-gradient(ellipse at 88% 20%,rgba(255,194,111,.16),transparent 34%),
+  linear-gradient(180deg,transparent 55%,rgba(2,10,20,.55));
+}
+#welcomeScreen:after{
+ content:"";position:absolute;z-index:2;inset:0;pointer-events:none;opacity:.22;
+ background:repeating-linear-gradient(115deg,transparent 0 9%,rgba(255,255,255,.06) 9.1%,transparent 9.35% 18%);
+ mask-image:linear-gradient(180deg,#000,transparent 74%);
+}
+#welcomeScreen .welcome-sky{z-index:0}
+#welcomeScreen .cartoon-cloud{opacity:.13;background:#b8dcf4;filter:blur(2px);box-shadow:30px 5px 0 -5px #b8dcf4,-28px 9px 0 -7px #b8dcf4}
+#welcomeScreen .welcome-star{z-index:2;color:#ffe3a0;text-shadow:0 0 16px #ffc66b,0 0 32px #ff9d4a}
+#welcomeScreen .welcome-stadium{
+ height:55%!important;bottom:-4%!important;overflow:visible!important;
+ filter:drop-shadow(0 -12px 28px rgba(255,183,94,.12));
+}
+#welcomeScreen .stadium-stands{
+ inset:4% 0 18% 0!important;
+ background:
+  repeating-linear-gradient(90deg,rgba(255,194,105,.2) 0 2px,transparent 2px 34px),
+  repeating-linear-gradient(0deg,#182e47 0 13px,#25425b 13px 17px,#10253c 17px 28px)!important;
+ border-top:3px solid #f3c77d!important;
+ clip-path:polygon(0 26%,50% 0,100% 26%,100% 100%,0 100%)!important;
+ box-shadow:inset 0 18px 28px rgba(0,0,0,.35),0 -8px 30px rgba(255,202,125,.12);
+}
+#welcomeScreen .stadium-lights{
+ top:5%!important;left:4%!important;right:4%!important;height:10px!important;
+ background:repeating-linear-gradient(90deg,#fff8dc 0 5px,transparent 5px 17px)!important;
+ filter:drop-shadow(0 0 7px #fff1c2) drop-shadow(0 0 20px #ffcf80)!important;
+}
+#welcomeScreen .welcome-stadium:before,
+#welcomeScreen .welcome-stadium:after{
+ content:"";position:absolute;z-index:1;top:-5%;width:38%;height:90%;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,246,211,.28),rgba(255,218,153,.08) 46%,transparent 100%);
+ filter:blur(13px);opacity:.8;
+}
+#welcomeScreen .welcome-stadium:before{left:3%;transform:skewX(-20deg);transform-origin:top left}
+#welcomeScreen .welcome-stadium:after{right:3%;transform:skewX(20deg);transform-origin:top right}
+#welcomeScreen .welcome-field{
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 9%,transparent 9% 18%),linear-gradient(180deg,#3b9c68,#12603f 76%,#0c3a32)!important;
+ border-top:8px solid #f1d69b!important;
+ box-shadow:inset 0 18px 35px rgba(0,0,0,.18);
+}
+#welcomeScreen .field-diamond{
+ background:linear-gradient(135deg,#c58a50,#e1b779)!important;
+ border-color:#fff0c7!important;
+ box-shadow:0 0 0 5px #286b4a,0 0 36px rgba(255,221,158,.4)!important;
+}
+#welcomeScreen .welcome-content{
+ z-index:4!important;
+ width:min(790px,calc(100% - 34px))!important;
+ margin-top:-3vh!important;
+ padding:clamp(28px,4vw,48px) clamp(22px,4vw,54px) clamp(24px,3vw,38px)!important;
+ border:1px solid rgba(255,231,185,.82)!important;
+ border-radius:26px!important;
+ background:linear-gradient(145deg,rgba(8,27,47,.94),rgba(13,43,66,.93) 55%,rgba(27,43,55,.94))!important;
+ box-shadow:0 0 0 7px rgba(255,220,160,.08),0 24px 80px rgba(0,0,0,.56),0 0 70px rgba(255,187,103,.14),inset 0 1px rgba(255,255,255,.2)!important;
+ transform:none!important;
+}
+#welcomeScreen .welcome-content:before{
+ content:"";position:absolute;inset:8px;border:1px solid rgba(255,218,153,.2);border-radius:19px;pointer-events:none;
+}
+#welcomeScreen .welcome-kicker{
+ color:#ffd58d!important;letter-spacing:.3em!important;text-shadow:0 0 18px rgba(255,196,112,.28);
+}
+#welcomeScreen .welcome-logo{
+ color:#fff4d9!important;
+ text-shadow:0 3px 0 #87542c,0 7px 24px rgba(0,0,0,.5)!important;
+ letter-spacing:.015em!important;
+}
+#welcomeScreen .welcome-logo em{
+ color:#ffbd65!important;
+ text-shadow:0 3px 0 #91452d,0 0 24px rgba(255,157,79,.25)!important;
+}
+#welcomeScreen .welcome-content h1{
+ color:#fff!important;text-shadow:0 3px 0 rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.25)!important;
+}
+#welcomeScreen .welcome-content h1 strong{color:#ffd17d!important}
+#welcomeScreen .welcome-content p{color:#d6e6ef!important}
+#welcomeScreen .welcome-ball{
+ border-color:#fff!important;box-shadow:0 8px 25px rgba(0,0,0,.4),0 0 24px rgba(255,226,176,.3)!important;
+}
+#welcomeScreen #enterBallparkButton{
+ border:1px solid #ffe6ae!important;
+ background:linear-gradient(110deg,#ffcf78,#f18a43 58%,#d9563d)!important;
+ color:#172638!important;
+ box-shadow:0 6px 0 #8e422c,0 12px 28px rgba(241,139,67,.3),0 0 28px rgba(255,196,112,.2)!important;
+}
+#welcomeScreen #enterBallparkButton:hover{
+ filter:brightness(1.12)!important;box-shadow:0 9px 0 #8e422c,0 16px 34px rgba(241,139,67,.38)!important;
+}
+#welcomeScreen .welcome-footer{color:#b5cbd8!important;letter-spacing:.13em!important}
+
+/* The game-mode screen gets its own dramatic, illuminated championship stadium. */
+#startScreen{
+ isolation:isolate!important;
+ background:
+  radial-gradient(ellipse at 50% 105%,rgba(255,166,75,.27),transparent 38%),
+  radial-gradient(ellipse at 50% 2%,rgba(80,173,226,.23),transparent 42%),
+  linear-gradient(180deg,#06172a 0%,#0a243a 54%,#101b2c 100%)!important;
+}
+#startScreen .menu-sparks{opacity:.78!important;filter:drop-shadow(0 0 14px rgba(255,196,112,.5))}
+#startScreen .mode-card{
+ position:relative!important;isolation:isolate!important;
+ border:1px solid rgba(255,218,154,.7)!important;
+ border-radius:24px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(60,133,168,.2),transparent 52%),
+  linear-gradient(150deg,rgba(7,25,43,.98),rgba(10,20,35,.98) 62%,rgba(29,26,34,.98))!important;
+ box-shadow:0 0 0 7px rgba(255,209,135,.055),0 28px 90px rgba(0,0,0,.72),0 0 65px rgba(73,177,216,.12),inset 0 1px rgba(255,255,255,.17)!important;
+}
+#startScreen .mode-card:before{
+ content:"";position:absolute;inset:9px;z-index:-1;border:1px solid rgba(255,220,164,.17);border-radius:17px;pointer-events:none;
+}
+#startScreen .mode-card .lobby-topline{color:#c0d3df!important}
+#startScreen .mode-card .lobby-topline>span:first-child{color:#ffda99!important}
+#startScreen .mode-card .start-brand{
+ color:#fff!important;text-shadow:0 5px 0 #243b50,0 12px 32px rgba(0,0,0,.5)!important;
+}
+#startScreen .mode-card .start-brand span{
+ color:#ffd17b!important;text-shadow:0 4px 0 #89502c,0 0 28px rgba(255,190,104,.22)!important;
+}
+#startScreen .mode-card>p{color:#b6d8e5!important;letter-spacing:.2em!important}
+#startScreen .mode-choices button{
+ position:relative!important;overflow:hidden!important;
+ border:1px solid rgba(255,224,177,.36)!important;
+ border-radius:16px!important;
+ background:linear-gradient(145deg,rgba(28,65,88,.98),rgba(9,25,43,.99) 72%)!important;
+ box-shadow:0 10px 25px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.13)!important;
+}
+#startScreen .mode-choices button:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.1) 48%,transparent 72%);
+ transform:translateX(-120%);transition:transform .65s ease;
+}
+#startScreen .mode-choices button:hover:before{transform:translateX(120%)}
+#startScreen .mode-choices button:hover{
+ transform:translateY(-6px)!important;border-color:#ffdb9b!important;
+ box-shadow:0 16px 34px rgba(0,0,0,.48),0 0 26px rgba(255,192,112,.14)!important;
+}
+#startScreen .mode-choices button:first-child{border-top:3px solid #62d6ce!important}
+#startScreen .mode-choices button:last-child{border-top:3px solid #ffad65!important;background:linear-gradient(145deg,rgba(83,46,48,.96),rgba(28,24,37,.99) 72%)!important}
+#startScreen .mode-choices button>b{
+ filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));font-size:clamp(38px,4vw,54px)!important;
+}
+#startScreen .mode-choices button span{color:#fff4dd!important;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+#startScreen .mode-choices button small{color:#c6d6e0!important}
+#startScreen .mode-choices button em{color:#ffd18b!important}
+#startScreen .mode-card .lobby-bottom{
+ color:#b9cbd7!important;border-top:1px solid rgba(255,218,154,.18);padding-top:16px!important;
+}
+@media(max-width:700px){
+ #welcomeScreen .welcome-stadium{height:43%!important}
+ #welcomeScreen .welcome-content{width:calc(100% - 24px)!important;padding:25px 16px 21px!important;border-radius:19px!important}
+ #welcomeScreen .welcome-logo{font-size:clamp(38px,10vw,64px)!important}
+ #welcomeScreen .welcome-content h1{font-size:clamp(28px,7vw,42px)!important}
+ #welcomeScreen .welcome-ball{width:48px!important;height:48px!important;right:6%!important;top:7%!important}
+ #welcomeScreen .welcome-footer{font-size:clamp(10px,2.8vw,13px)!important}
+ #startScreen .mode-card{border-radius:18px!important}
+ #startScreen .mode-choices button{border-radius:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #welcomeScreen *,#startScreen *{animation:none!important;transition:none!important}
+}
