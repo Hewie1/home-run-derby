@@ -1990,7 +1990,7 @@ const playByPlayLines={
 };
 function hypeLine(line){
   const words=String(line||'').toUpperCase();
-  return `OH MY GOODNESS!!! ${words} LET’S GOOOOOO!!!`;
+  return `OH MY GOODNESS!!! ${words} LET’S GO!!!`;
 }
 function announceDerbyCommentary(line,force=false){
   if(gameMode!=='derby'||soundMuted||!('speechSynthesis' in window)||!line)return;
