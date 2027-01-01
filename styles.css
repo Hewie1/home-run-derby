@@ -1336,3 +1336,42 @@ html,body,#game{width:100%;height:100%;height:100dvh;overflow:hidden}
   #derbySetupScreen .derby-trophy-stage{height:clamp(100px,16vh,145px)!important}
   #derbySetupScreen .derby-rules div{min-height:clamp(92px,14vh,118px)!important}
 }
+
+
+/* Keep the Derby score strip clear of the larger timer / round controls. */
+#game.derby-active .duel-hud{
+  display:grid!important;
+  z-index:100!important;
+  top:210px!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(360px,calc(100% - 20px))!important;
+  max-width:calc(100% - 20px)!important;
+  min-height:68px!important;
+  height:68px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  background:rgba(246,248,243,.98)!important;
+  border:2px solid #e7bd6a!important;
+  box-shadow:0 5px 20px rgba(0,0,0,.6)!important;
+}
+#game.derby-active .duel-hud .duel-score{
+  display:flex!important;
+  min-width:0!important;
+  overflow:visible!important;
+  padding:0 7px!important;
+}
+#game.derby-active .duel-hud .duel-score b{font-size:42px!important}
+@media(max-width:600px){
+  #game.derby-active .duel-hud{
+    top:210px!important;
+    width:calc(100% - 20px)!important;
+    max-width:calc(100% - 20px)!important;
+    height:58px!important;
+    min-height:58px!important;
+  }
+  #game.derby-active .duel-hud .duel-score b{font-size:34px!important}
+}
+@media(max-height:520px){
+  #game.derby-active .duel-hud{top:190px!important}
+}
