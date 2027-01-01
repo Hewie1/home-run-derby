@@ -632,3 +632,11 @@
 
 /* Keep the pitch-speed badge fully visible at every edge of the viewport. */
 .pitch-readout{box-sizing:border-box;min-width:max-content;max-width:calc(100vw - 16px);padding:5px 9px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;text-align:center;transform:translateX(0)}
+
+
+/* Keep the mode switch separate from the journey footer and scoring rules. */
+.journey-mode-action{position:relative;z-index:5;display:flex;justify-content:center;margin:9px auto 0;pointer-events:auto}
+.journey-mode-action #switchGameModeFromJourney{padding:7px 13px;border:1px solid #f5d98d99;border-radius:999px;background:linear-gradient(135deg,#164e4a,#0a2c35);color:#fff1bd;font:900 11px "Barlow Condensed";letter-spacing:.09em;box-shadow:0 3px 0 #061d24;pointer-events:auto}
+.journey-mode-action #switchGameModeFromJourney:hover{background:linear-gradient(135deg,#28705d,#124451);transform:translateY(-1px)}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-mode-action{margin-top:10px}
+@media(max-width:700px){.journey-mode-action{margin-top:5px}.journey-mode-action #switchGameModeFromJourney{padding:6px 10px;font-size:10px}}
