@@ -1216,6 +1216,7 @@ function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
 }
 
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
+  hideHomeRunDistanceCallout();
   // Favor hard, low-line-drive contact so well-timed swings produce more scorching balls in play.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
   // MLB-like batted-ball speed: ordinary contact is softer, while elite
@@ -1898,7 +1899,14 @@ function simulateCpuHomeRunAttempt(){
   const fairBoundary=35*(18-wallZ)/48;
   return y>2.7&&Math.abs(x)<=fairBoundary;
 }
-function showHomeRunDistance(landingPosition,origin){
+function hideHomeRunDistanceCallout(){
+  const label=document.getElementById('homeRunDistanceCallout');
+  if(!label)return;
+  label.style.opacity='0';
+  label.style.transform='translate(-50%,-75%) scale(1.08)';
+  label.dataset.worldX='';
+}
+function showHomeRunDistance(landingPosition){
   const viewportEl=document.getElementById('viewport');
   if(!viewportEl)return;
   let label=document.getElementById('homeRunDistanceCallout');
@@ -1908,14 +1916,15 @@ function showHomeRunDistance(landingPosition,origin){
     Object.assign(label.style,{position:'absolute',zIndex:'30',pointerEvents:'none',padding:'9px 15px',borderRadius:'999px',background:'linear-gradient(135deg,rgba(7,19,34,.94),rgba(25,48,75,.88))',border:'1px solid rgba(255,226,155,.85)',color:'#fff4d2',font:'900 20px/1.1 system-ui,sans-serif',letterSpacing:'1.1px',textShadow:'0 2px 8px rgba(0,0,0,.7)',boxShadow:'0 8px 28px rgba(0,0,0,.32)',whiteSpace:'nowrap',opacity:'0',transform:'translate(-50%,-50%) scale(.82)',transition:'opacity 240ms ease, transform 300ms cubic-bezier(.2,.8,.2,1)'});
     viewportEl.appendChild(label);
   }
-  // Measure the actual horizontal distance from contact to the ball's first
-  // ground-touch position. Do not estimate from launch velocity or clamp short
-  // home runs to an artificial 350-foot minimum.
-  const dx=landingPosition.x-origin.x;
-  const dz=landingPosition.z-origin.z;
-  const feet=Math.round(Math.hypot(dx,dz)*8.25);
+  // The modeled home plate is at (0, 18.44). Measure straight-line carry
+  // from home plate to the ball's first landing point, then keep the requested
+  // MLB-style display range. A deeper landing always produces a longer call.
+  const dx=landingPosition.x;
+  const dz=18.44-landingPosition.z;
+  const rawFeet=Math.hypot(dx,dz)*8.25;
+  const feet=THREE.MathUtils.clamp(Math.round(rawFeet),350,490);
   label.textContent=feet+' FT';
-  label.dataset.expires=String(performance.now()+1550);
+  label.dataset.expires=String(performance.now()+1900);
   label.dataset.worldX=String(landingPosition.x);
   label.dataset.worldY=String(landingPosition.y+.9);
   label.dataset.worldZ=String(landingPosition.z);
@@ -1928,9 +1937,7 @@ function updateHomeRunDistanceCallout(){
   if(!label||!viewportEl||!label.dataset.worldX)return;
   const now=performance.now();
   if(now>=Number(label.dataset.expires)){
-    label.style.opacity='0';
-    label.style.transform='translate(-50%,-75%) scale(1.08)';
-    label.dataset.worldX='';
+    hideHomeRunDistanceCallout();
     return;
   }
   const point=new THREE.Vector3(Number(label.dataset.worldX),Number(label.dataset.worldY),Number(label.dataset.worldZ)).project(camera);
@@ -2875,7 +2882,7 @@ function animate(now){
       if(hitBall.userData.homeRunCalled){
         // Record the distance only once the ball reaches the field, using its
         // actual landing coordinates rather than a launch-speed prediction.
-        showHomeRunDistance(hitBall.position.clone(),hitPhysics.origin.clone());
+        showHomeRunDistance(hitBall.position.clone());
         if(gameMode==='derby')scheduleNextPitch(500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
@@ -2907,7 +2914,7 @@ function animate(now){
         hitPhysics.velocity.z*=rollFriction;
         if(Math.hypot(hitPhysics.velocity.x,hitPhysics.velocity.z)<.35 || rollElapsed>1.2)resolveLandedBall();
       }
-    }else if(flightElapsed>9000 || (hitBall.userData.homeRunCalled && flightElapsed>3500)){
+    }else if(flightElapsed>9000){
       resolveLandedBall();
     }
   }
