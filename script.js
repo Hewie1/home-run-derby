@@ -1535,11 +1535,12 @@ function pitch(){
   // Preserve the live-mode velocity adjustment; Derby timing follows its selected pitcher.
   if(gameMode!=='derby')duration*=THREE.MathUtils.clamp(1+(97-displayedVelocity)*.006,.88,1.10);
   // Chapman gets a deliberately slower, longer windup; schedule enough lead-in so the full motion is visible.
-  // Derby pitchers use a quick, casual toss with no leg lift or full windup.
+  // Derby pitchers use a slightly more deliberate casual toss, without a full leg-lift windup.
   // Live mode keeps each pitcher's full individual delivery.
   const setTurnDuration=gameMode==='derby'?0:420;
-  const windupDelay=gameMode==='derby'?280:(p.windup||1550)+setTurnDuration+Math.random()*160;
-  pitchWindupDuration=gameMode==='derby'?280:(p.windup||1550);
+  const derbyWindupDuration=400;
+  const windupDelay=gameMode==='derby'?derbyWindupDuration:(p.windup||1550)+setTurnDuration+Math.random()*160;
+  pitchWindupDuration=gameMode==='derby'?derbyWindupDuration:(p.windup||1550);
   // Skenes first faces the plate for the glove-to-face routine, then turns
   // side-on into his set position before the actual windup begins.
   const skenesGlovePrep=gameMode!=='derby'&&current==='skenes'?320:0;
