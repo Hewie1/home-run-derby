@@ -1637,3 +1637,127 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     padding:14px 12px!important;
   }
 }
+
+
+/* Gameplay typography pass: clearer broadcast-style text in both Derby and Batter Quest. */
+#game.game-active .top-hud .brand{
+  font:900 clamp(22px,2.4vw,30px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.07em!important;
+}
+#game.game-active .top-hud .matchup span{
+  font:900 clamp(13px,1.5vw,17px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.16em!important;color:#f0f6f8!important;
+}
+#game.game-active .top-hud .matchup strong{
+  font:900 clamp(24px,3vw,34px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.045em!important;color:#fff!important;
+  text-shadow:0 2px 9px #000,0 0 13px #fff4!important;
+}
+#game.game-active .duel-hud .duel-score span,
+#game.game-active .duel-hud .at-bat span{
+  font:900 clamp(14px,1.5vw,19px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.09em!important;color:#263642!important;
+}
+#game.game-active .duel-hud .duel-score b,
+#game.game-active .duel-hud .at-bat b{
+  font:900 clamp(36px,4.2vw,48px)/.95 "Barlow Condensed",Impact,sans-serif!important;
+  color:#101923!important;
+}
+#game.game-active .duel-hud .count{
+  font:900 clamp(17px,1.8vw,22px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.08em!important;
+}
+#game.game-active .duel-hud .count b{
+  font:900 clamp(27px,3vw,36px)/1 "Barlow Condensed",Impact,sans-serif!important;
+}
+#game.game-active .pitcher-card .number{
+  font:900 clamp(34px,3.5vw,42px)/1 "Barlow Condensed",Impact,sans-serif!important;
+}
+#game.game-active .pitcher-card small{
+  font:800 clamp(11px,1.1vw,14px)/1.15 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.1em!important;color:#d0dbe1!important;
+}
+#game.game-active .pitcher-card strong{
+  font:900 clamp(24px,2.7vw,32px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.025em!important;color:#fff!important;
+  text-shadow:0 2px 6px #000!important;
+}
+#game.game-active .pitcher-card #pitchRepertoire{
+  font:800 clamp(11px,1.15vw,14px)/1.1 "Barlow Condensed",Impact,sans-serif!important;
+  color:#8de8e8!important;
+}
+#game.game-active .ratings span{
+  font:800 clamp(11px,1.1vw,14px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  color:#f2f6f7!important;letter-spacing:.08em!important;
+}
+#game.game-active .ratings b{
+  font:900 clamp(23px,2.5vw,30px)/1 "Barlow Condensed",Impact,sans-serif!important;
+}
+#game.game-active #swingButton b{
+  font:900 clamp(28px,3vw,36px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.06em!important;text-shadow:0 2px 3px #0005!important;
+}
+#game.game-active #swingButton small{
+  font:900 clamp(11px,1.2vw,14px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.12em!important;
+}
+#game.game-active .pitch-readout{
+  font:900 clamp(16px,1.8vw,21px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  padding:6px 9px!important;letter-spacing:.07em!important;
+}
+#game.game-active .pitch-info span{
+  font:900 clamp(15px,1.6vw,19px)/1 "Barlow Condensed",Impact,sans-serif!important;
+}
+#game.game-active .pitch-info b{
+  font:900 clamp(27px,3vw,34px)/1 "Barlow Condensed",Impact,sans-serif!important;
+}
+#game.game-active #contactMessage{
+  font:900 clamp(48px,7vw,76px)/.95 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.025em!important;
+}
+#game.derby-active .derby-skip{
+  font:900 clamp(13px,1.4vw,17px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.08em!important;
+}
+#game.derby-active .derby-pitch-sequence{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+}
+#game.derby-active .derby-pitch-box{
+  font-size:clamp(13px,1.3vw,16px)!important;font-weight:900!important;
+}
+#game.game-active .game-over-card h1,
+#game.game-active .quest-victory-card h1{
+  font:900 clamp(48px,6vw,68px)/.95 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.025em!important;
+}
+#game.game-active .game-over-card p,
+#game.game-active .quest-victory-card p,
+#game.game-active .quest-victory-score{
+  font:900 clamp(20px,2.3vw,27px)/1.15 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.045em!important;
+}
+#game.game-active .quest-victory-kicker,
+#game.game-active .quest-victory-stamp{
+  font:900 clamp(15px,1.7vw,20px)/1.1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.12em!important;
+}
+#game.game-active #playAgainButton,
+#game.game-active #questContinueButton{
+  font:900 clamp(22px,2.5vw,29px)/1 "Barlow Condensed",Impact,sans-serif!important;
+  letter-spacing:.07em!important;
+}
+@media(max-width:700px){
+  #game.game-active .top-hud .brand{font-size:clamp(19px,5vw,24px)!important}
+  #game.game-active .top-hud .matchup span{font-size:clamp(10px,2.8vw,13px)!important}
+  #game.game-active .top-hud .matchup strong{font-size:clamp(19px,5.2vw,25px)!important}
+  #game.game-active .duel-hud .duel-score span,
+  #game.game-active .duel-hud .at-bat span{font-size:clamp(12px,3.4vw,16px)!important}
+  #game.game-active .duel-hud .duel-score b,
+  #game.game-active .duel-hud .at-bat b{font-size:clamp(30px,8vw,39px)!important}
+  #game.game-active .duel-hud .count{font-size:clamp(14px,3.8vw,18px)!important}
+  #game.game-active .duel-hud .count b{font-size:clamp(23px,6vw,29px)!important}
+  #game.game-active .pitcher-card strong{font-size:clamp(20px,5vw,26px)!important}
+  #game.game-active .pitcher-card small{font-size:clamp(10px,2.7vw,12px)!important}
+  #game.game-active #swingButton b{font-size:clamp(23px,6vw,29px)!important}
+  #game.game-active #swingButton small{font-size:11px!important}
+}
