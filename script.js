@@ -2384,10 +2384,17 @@ function swingHomeRunDerby(now){
   // Derby uses a forgiving contact window. Timing controls pull/opposite-field spray.
   if(timingError>.13||pciError>1.05){
     playMissSound();
-    active=false;ball.visible=false;
-    // Every Derby swing-and-miss gets a full five-second pause before another pitch.
-    if(gameMode==='derby')derbyPitchWaitUntil=Date.now()+5000;
-    scheduleNextPitch(gameMode==='derby'?5000:420);
+    // Keep the pitch live after a miss so the ball visibly completes its trip
+    // to home plate. The swing is already locked, so no second swing can register.
+    const timeToPlate=Math.max(0,duration-(now-startTime));
+    pitchTimeout=setTimeout(()=>{
+      if(gameMode!=='derby'||gameOver)return;
+      active=false;
+      ball.visible=false;
+      // Start the full post-miss pause only after the ball reaches the plate.
+      derbyPitchWaitUntil=Date.now()+5000;
+      scheduleNextPitch(5000);
+    },timeToPlate+140);
     return;
   }
   // Even imperfect edge contact remains a live batted ball when contact is made.
