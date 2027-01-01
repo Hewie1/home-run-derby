@@ -1199,8 +1199,9 @@ function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
 function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timingOffset=0,contactOrigin=null){
   // Favor hard, low-line-drive contact so well-timed swings produce more scorching balls in play.
   const quality=THREE.MathUtils.clamp(contactQuality,0,1);
-  // Slightly lower exit velocity across all contact qualities while preserving their relative spread.
-  const exitVelocityMps=THREE.MathUtils.clamp((40+quality*35+(Math.random()-.5)*12)*.96,32,80);
+  // MLB-like batted-ball speed: ordinary contact is softer, while elite
+  // squared-up contact can still reach the low-110s mph.
+  const exitVelocityMps=THREE.MathUtils.clamp(34+quality*13+(Math.random()-.5)*7,29,53);
   const timingQuality=1-THREE.MathUtils.clamp(Math.abs(timingOffset),0,1);
   // Heavily favor low, hard-hit contact across the full range of bat-to-ball outcomes.
   const launchAngleDeg=THREE.MathUtils.clamp(
@@ -1218,7 +1219,7 @@ function launchHit(contactQuality,outcome,contactOffsetX=0,contactOffsetY=0,timi
   const sprayDeg=THREE.MathUtils.clamp(rawSpray,-sprayLimit,sprayLimit);
   const angle=THREE.MathUtils.degToRad(sprayDeg);
   const launch=THREE.MathUtils.degToRad(launchAngleDeg);
-  const speed=exitVelocityMps*(gameMode==='derby'?1.18:1.05)*(.88+quality*.18)*(.92+timingQuality*.08);
+  const speed=exitVelocityMps*(.96+quality*.07)*(.94+timingQuality*.06);
   const launchOrigin=contactOrigin ? contactOrigin.clone() : (ball.visible?ball.position.clone():new THREE.Vector3(-.15,1.35,17.9));
   const contactTime=performance.now();
   hitPhysics={
@@ -1904,7 +1905,7 @@ function showHomeRunDistance(worldPosition,velocity,origin){
   if(!label){
     label=document.createElement('div');
     label.id='homeRunDistanceCallout';
-    Object.assign(label.style,{position:'absolute',zIndex:'30',pointerEvents:'none',padding:'9px 15px',borderRadius:'999px',background:'linear-gradient(135deg,rgba(7,19,34,.94),rgba(25,48,75,.88))',border:'1px solid rgba(255,226,155,.85)',color:'#fff4d2',font:'900 20px/1.1 system-ui,sans-serif',letterSpacing:'1.1px',textShadow:'0 2px 8px rgba(0,0,0,.7)',boxShadow:'0 8px 28px rgba(0,0,0,.32)',whiteSpace:'nowrap',opacity:'0',transform:'translate(-50%,-50%) scale(.82)',transition:'opacity 420ms ease, transform 520ms cubic-bezier(.2,.8,.2,1)'});
+    Object.assign(label.style,{position:'absolute',zIndex:'30',pointerEvents:'none',padding:'9px 15px',borderRadius:'999px',background:'linear-gradient(135deg,rgba(7,19,34,.94),rgba(25,48,75,.88))',border:'1px solid rgba(255,226,155,.85)',color:'#fff4d2',font:'900 20px/1.1 system-ui,sans-serif',letterSpacing:'1.1px',textShadow:'0 2px 8px rgba(0,0,0,.7)',boxShadow:'0 8px 28px rgba(0,0,0,.32)',whiteSpace:'nowrap',opacity:'0',transform:'translate(-50%,-50%) scale(.82)',transition:'opacity 240ms ease, transform 300ms cubic-bezier(.2,.8,.2,1)'});
     viewportEl.appendChild(label);
   }
   const dx=worldPosition.x-origin.x,dz=worldPosition.z-origin.z;
@@ -1914,7 +1915,7 @@ function showHomeRunDistance(worldPosition,velocity,origin){
   const range=Math.hypot(velocity.x*flightTime,velocity.z*flightTime);
   const feet=Math.max(1,Math.round(range*8.25));
   label.textContent=feet+' FT';
-  label.dataset.expires=String(performance.now()+3200);
+  label.dataset.expires=String(performance.now()+1550);
   label.dataset.worldX=String(worldPosition.x);
   label.dataset.worldY=String(worldPosition.y+.9);
   label.dataset.worldZ=String(worldPosition.z);
