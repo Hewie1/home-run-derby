@@ -521,7 +521,7 @@ const derbyLegends=[
 
 {legend:true,name:'Ichiro Suzuky',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
 {legend:true,name:'Alex Rodriquez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
-{legend:true,name:'Miguel Cabrera',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
+{legend:true,name:'Miguel Cabreraa',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
 {legend:true,name:'Adrian Beltre',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
 {legend:true,name:'Frank Thomaz',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
 {legend:true,name:'Manny Ramirezz',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
@@ -529,7 +529,7 @@ const derbyLegends=[
 {legend:true,name:'Sammy Sossa',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
 {legend:true,name:'Mark McGuire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
 {legend:true,name:'Cal Ripken Jr',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
-{legend:true,name:'Nolan Arenado',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x0c2340},
+{legend:true,name:'Nolan Arenadoh',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x0c2340},
 
 ];
 const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true);
