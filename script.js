@@ -842,10 +842,7 @@ let crowdIntensity=0;
 let lastPressureCheer=0;
 let soundMuted=false;
 let hitSampleBuffer=null;
-let hitFullSampleBuffer=null;
-let hitImpactSampleBuffer=null;
 let catchSampleBuffer=null;
-let catchFullSampleBuffer=null;
 let sampleLoading=false;
 const umpireCallBuffers=new Map();
 let organStarted=false;
@@ -1046,27 +1043,13 @@ async function loadAudioSample(url){
 }
 
 async function loadImpactSamples(){
-  if(sampleLoading || (hitSampleBuffer && hitFullSampleBuffer && hitImpactSampleBuffer && catchSampleBuffer && catchFullSampleBuffer))return;
+  if(sampleLoading || (hitSampleBuffer && catchSampleBuffer))return;
   sampleLoading=true;
   try{
-    const [
-      hitImpactOnContact,
-      hitFull,
-      hitImpact,
-      catchOnContact,
-      catchFull
-    ]=await Promise.all([
+    [hitSampleBuffer,catchSampleBuffer]=await Promise.all([
       loadAudioSample('./assets/audio/baseball-hit-impact-oncontact.mp3'),
-      loadAudioSample('./assets/audio/baseball-hit.mp3'),
-      loadAudioSample('./assets/audio/baseball-hit-impact.mp3'),
-      loadAudioSample('./assets/audio/baseball-catch-oncontact.mp3'),
-      loadAudioSample('./assets/audio/baseball-catch.mp3')
+      loadAudioSample('./assets/audio/baseball-catch-oncontact.mp3')
     ]);
-    hitSampleBuffer=hitImpactOnContact;
-    hitFullSampleBuffer=hitFull;
-    hitImpactSampleBuffer=hitImpact;
-    catchSampleBuffer=catchOnContact;
-    catchFullSampleBuffer=catchFull;
   }catch(error){
     console.error('Unable to load baseball impact samples',error);
   }finally{
@@ -1360,17 +1343,15 @@ function playMissSound(){
 
 function playHitSound(contactQuality=.75){
   if(crowdIntensity>=.42)playCrowdCheer(.35+crowdIntensity*.65);
-  if(!hitSampleBuffer || !hitFullSampleBuffer || !hitImpactSampleBuffer){
+  if(!hitSampleBuffer){
     loadImpactSamples();
     return;
   }
-  const buffer=contactQuality>=.88?hitFullSampleBuffer:contactQuality>=.58?hitSampleBuffer:hitImpactSampleBuffer;
-  playImpactSample(buffer,buffer===hitFullSampleBuffer?1.15:.80,buffer===hitFullSampleBuffer?2.6:3.5);
+  playImpactSample(hitSampleBuffer,.80,3.5);
 }
 
 function playCatchSound(){
-  const buffer=catchFullSampleBuffer||catchSampleBuffer;
-  playImpactSample(buffer,.55,buffer===catchFullSampleBuffer?2.15:1.85);
+  playImpactSample(catchSampleBuffer,.55,2.15);
 }
 
 function playCrowdCheer(intensity=0.65){
@@ -2650,7 +2631,6 @@ let endMusicTimer=null;
 function playEndMusic(won){
   const audio=ensureAudio();
   if(!audio)return;
-  if(won&&applauseBuffer)playRecordedCommentary(applauseBuffer,.75);
   const notes=won?[523.25,659.25,783.99,1046.5]:[196,185,174.61,130.81];
   notes.forEach((frequency,index)=>{
     const oscillator=audio.createOscillator();
