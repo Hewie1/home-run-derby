@@ -479,7 +479,7 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8))
 
 const pitchers={
   rucker:{name:'Michael Rucker',hand:'R',number:'59',velo:94,control:83,break:82,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':94,SLIDER:85,CURVEBALL:79,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':42,SLIDER:29,CURVEBALL:17,CHANGEUP:12},zoneRate:.48,highRate:.25,windup:1550,uniform:0x0c2c56,team:'Seattle Mariners',teamAccent:0x005c5c,skin:0xc58e6b,hair:0x241c18},
-  imanaga:{name:'Shota Imanaga',hand:'L',number:'18',velo:91,control:91,break:93,pitches:['4-SEAM FASTBALL','SPLITTER','SWEEPER','CURVEBALL'],pitchVelos:{'4-SEAM FASTBALL':91,SPLITTER:83,SWEEPER:80,CURVEBALL:72},pitchUsage:{'4-SEAM FASTBALL':50,SPLITTER:35,SWEEPER:12,CURVEBALL:3},zoneRate:.56,highRate:.30,windup:1650,uniform:0x003278,team:'Texas Rangers',teamAccent:0xc0111f,skin:0xe8c3a5,hair:0x171717},
+   kikuchi:{name:'Yusei Kikuchi',hand:'L',number:'16',velo:95,control:86,break:88,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':95,SLIDER:85,CURVEBALL:78,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':48,SLIDER:29,CURVEBALL:13,CHANGEUP:10},zoneRate:.49,highRate:.27,windup:1650,uniform:0xba0021,team:'Los Angeles Angels',teamAccent:0x003263,skin:0xe8c3a5,hair:0x171717},
   valdez:{name:'Framber Valdez',hand:'L',number:'59',velo:95,control:88,break:94,pitches:['SINKER','CURVEBALL','CHANGEUP','CUTTER'],pitchVelos:{SINKER:95,CURVEBALL:80,CHANGEUP:86,CUTTER:89},pitchUsage:{SINKER:46,CURVEBALL:25,CHANGEUP:16,CUTTER:13},zoneRate:.53,highRate:.12,windup:1750,uniform:0x0c2340,team:'Detroit Tigers',teamAccent:0xfa4616,skin:0x9b674d,hair:0x171313},
   gray:{name:'Sonny Gray',hand:'R',number:'54',velo:92,control:94,break:97,pitches:['SINKER','SWEEPER','CURVEBALL','4-SEAM FASTBALL','CUTTER','CHANGEUP'],pitchVelos:{SINKER:92,SWEEPER:85,CURVEBALL:80,'4-SEAM FASTBALL':92,CUTTER:88,CHANGEUP:86},pitchUsage:{SINKER:20,SWEEPER:21,CURVEBALL:18,'4-SEAM FASTBALL':21,CUTTER:12,CHANGEUP:8},zoneRate:.48,highRate:.20,windup:1550,uniform:0x0c2340,team:'Boston Red Sox',teamAccent:0xbd3039,skin:0xd7a47e,hair:0x75452d},
   yamamoto:{name:'Yoshinobu Yamamoto',hand:'R',number:'18',velo:96,control:94,break:96,pitches:['SPLITTER','4-SEAM FASTBALL','CUTTER','CURVEBALL','SINKER','SLIDER'],pitchVelos:{SPLITTER:92,'4-SEAM FASTBALL':96,CUTTER:92,CURVEBALL:77,SINKER:94,SLIDER:85},pitchUsage:{SPLITTER:26.6,'4-SEAM FASTBALL':26.2,CUTTER:14.9,CURVEBALL:13.2,SINKER:13.1,SLIDER:6.1},zoneRate:.49,highRate:.24,windup:1750,uniform:0x005a9c,team:'Los Angeles Dodgers',teamAccent:0xffffff,skin:0xe5bd9e,hair:0x171717},
@@ -615,7 +615,7 @@ function applyPitcherAppearance(){
   );
   capBrim.name='pitcher-baseball-cap-brim';
   capBrim.scale.set(1.08,.09,.72);
-  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72,rucker:.75,imanaga:.74,valdez:.77,gray:.73,yamamoto:.75};
+  const scales={randy:.78,skenes:.76,chapman:.74,clemens:.72,rucker:.75,kikuchi:.74,valdez:.77,gray:.73,yamamoto:.75};
   pitcher.scale.set(scales[current],scales[current],scales[current]);
   if(current==='randy'){
     [-.34,.34].forEach(x=>{
@@ -670,10 +670,10 @@ let journeyIndex=0;
 let journeyUnlockedIndex=0;
 let lastDerbyStadiumIndex=-1;
 let derbyStadiumIndex=0;
-const journeyPitchers=['rucker','imanaga','valdez','gray','yamamoto','chapman','skenes','randy'];
-const journeyNames=['MICHAEL RUCKER','SHOTA IMANAGA','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JOHNSON'];
-const journeyStadiums=['WRIGLEY FIELD · CHICAGO','TOKYO DOME · TOKYO','MINUTE MAID PARK · HOUSTON','TARGET FIELD · MINNEAPOLIS','KYOCERA DOME · OSAKA','GREAT AMERICAN BALL PARK · CINCINNATI','PNC PARK · PITTSBURGH','CHASE FIELD · ARIZONA'];
-const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0x9b8fc7,fog:0x423b69,wall:0x394e9a,stands:0x4c61ad,roof:0x252c62,light:0xd6e3ff},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
+const journeyPitchers=['rucker','kikuchi','valdez','gray','yamamoto','chapman','skenes','randy'];
+const journeyNames=['MICHAEL RUCKER','YUSEI KIKUCHI','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JOHNSON'];
+const journeyStadiums=['WRIGLEY FIELD · CHICAGO','ANGEL STADIUM · ANAHEIM','MINUTE MAID PARK · HOUSTON','TARGET FIELD · MINNEAPOLIS','KYOCERA DOME · OSAKA','GREAT AMERICAN BALL PARK · CINCINNATI','PNC PARK · PITTSBURGH','CHASE FIELD · ARIZONA'];
+const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0xd89b70,fog:0x684c43,wall:0x9b2638,stands:0xb23b48,roof:0x642c35,light:0xffdfb0},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
 const startButton=document.getElementById('startButton');
