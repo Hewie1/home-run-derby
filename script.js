@@ -2203,20 +2203,27 @@ function checkGameOver(){
   if(gameMode==='derby'||gameOver||(batterScore<10&&pitcherScore<10))return;
   const won=batterScore>=10&&batterScore>pitcherScore;
   if(journeyMode&&won&&journeyIndex<journeyPitchers.length-1){
-    // Replaying a completed pitcher never advances the campaign or removes progress.
-    if(journeyIndex>=journeyUnlockedIndex){
-      journeyUnlockedIndex=Math.min(journeyPitchers.length-1,journeyIndex+1);
-      journeyIndex=journeyUnlockedIndex;
-    }
-    current=journeyPitchers[journeyIndex];gameOver=false;active=false;nextPitchToken++;
+    // Celebrate the win before showing the unlocked next stop on the journey map.
+    const clearedIndex=journeyIndex;
+    const nextIndex=clearedIndex+1;
+    if(clearedIndex>=journeyUnlockedIndex)journeyUnlockedIndex=Math.min(journeyPitchers.length-1,nextIndex);
+    active=false;nextPitchToken++;
     if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-    batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
-    applySelectedPitcher();updateDuelScore();updateCount();
-    updateJourneyMap();
-    const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'CHAMPIONSHIP ROUND':'PITCHER QUEST';
+    if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+    if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
     gameStarted=false;gameOver=false;gameElement.classList.remove('game-active');
-    hideAllStartScreens();pitcherScreen.classList.remove('hidden');
-    try{stopOrgan();}catch(error){console.warn('Organ could not stop between quest levels:',error);}
+    hideAllStartScreens();
+    const victoryScreen=document.getElementById('questVictoryScreen');
+    const victoryTitle=document.getElementById('questVictoryTitle');
+    const victoryMessage=document.getElementById('questVictoryMessage');
+    const victoryScore=document.getElementById('questVictoryScore');
+    const continueButton=document.getElementById('questContinueButton');
+    if(victoryTitle)victoryTitle.textContent='LEVEL '+(clearedIndex+1)+' CLEARED!';
+    if(victoryMessage)victoryMessage.textContent='YOU DEFEATED '+journeyNames[clearedIndex]+'!';
+    if(victoryScore)victoryScore.textContent='FINAL SCORE  '+batterScore+' - '+pitcherScore;
+    if(continueButton)continueButton.textContent='CONTINUE TO LEVEL '+(journeyUnlockedIndex+1)+'  ➜';
+    if(victoryScreen)victoryScreen.classList.remove('hidden');
+    try{stopOrgan();}catch(error){console.warn('Organ could not stop after level win:',error);}
     return;
   }
   gameOver=true;
@@ -3020,6 +3027,19 @@ function applySelectedPitcher(){
 
 
 $('playAgainButton').addEventListener('click',()=>location.reload());
+const questContinueButton=document.getElementById('questContinueButton');
+if(questContinueButton)questContinueButton.addEventListener('click',()=>{
+  const victoryScreen=document.getElementById('questVictoryScreen');
+  victoryScreen?.classList.add('hidden');
+  journeyIndex=journeyUnlockedIndex;
+  current=journeyPitchers[journeyIndex];
+  batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
+  applySelectedPitcher();updateDuelScore();updateCount();updateJourneyMap();
+  const title=document.getElementById('journeyTitle');
+  if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'CHAMPIONSHIP ROUND':'PITCHER QUEST';
+  pitcherScreen.classList.remove('hidden');
+  try{startOrgan();}catch(error){console.warn('Quest map organ could not start:',error);}
+});
 
 // Start-screen music and navigation are owned by the independent controller in index.html.
 

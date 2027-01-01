@@ -535,3 +535,24 @@
 #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(8):before{content:'👑';position:absolute;left:50%;top:-29px;transform:translateX(-50%);font-size:clamp(19px,2vw,25px);filter:drop-shadow(0 2px 3px #38200b)}
 #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(8):after{content:'FINAL BOSS · RANDY JOHNSON';background:linear-gradient(100deg,#4a1c13,#8b3418);border:2px solid #ffd66f;color:#fff1b5;font-size:clamp(9px,1vw,12px);font-weight:1000;letter-spacing:.09em;box-shadow:0 4px 12px #0008}
 @media(max-width:700px){#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(8){width:54px;height:54px;font-size:24px}#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:nth-child(8):before{top:-23px;font-size:17px}}
+
+/* Pitcher Quest level-clear celebration */
+.quest-victory-screen{position:absolute;z-index:230;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#255d50f2 0%,#102d31f5 48%,#061018fa 100%);animation:quest-victory-in .45s ease-out both}
+.quest-victory-screen.hidden{display:none}
+.quest-victory-card{position:relative;z-index:2;width:min(560px,calc(100% - 30px));padding:clamp(24px,5vw,48px) 24px;text-align:center;border:3px solid #ffe18b;border-radius:25px;background:linear-gradient(155deg,#174b40 0%,#0a2028 72%);box-shadow:0 0 0 7px #f9d36c28,0 24px 90px #000b;animation:quest-victory-card-pop .65s cubic-bezier(.2,1.5,.4,1) both}
+.quest-victory-kicker{font:900 10px Inter,sans-serif;letter-spacing:.24em;color:#b9edbd}
+.quest-victory-trophy{font-size:clamp(54px,10vw,82px);line-height:1.25;filter:drop-shadow(0 8px 9px #0008);animation:quest-trophy-bounce 1.4s ease-in-out infinite}
+.quest-victory-card h1{margin:4px 0 8px;font:900 clamp(42px,8vw,68px)/.95 "Barlow Condensed";letter-spacing:.035em;color:#ffe58b;text-shadow:0 4px 0 #8e4b22,0 8px 22px #0009}
+.quest-victory-card p{margin:14px 0 8px;font:900 clamp(14px,2.5vw,19px) "Barlow Condensed";letter-spacing:.08em;color:#fff}
+.quest-victory-card>strong{display:block;margin:0 0 20px;color:#c7f4bf;font:900 13px Inter,sans-serif;letter-spacing:.12em}
+.quest-victory-stamp{display:inline-block;margin:0 auto 22px;padding:8px 13px;border:1px solid #b7ef9b;border-radius:999px;background:#8ed66a22;color:#d7ffad;font:900 10px Inter,sans-serif;letter-spacing:.13em}
+#questContinueButton{display:block;width:100%;padding:16px 18px;border:0;border-radius:13px;background:linear-gradient(180deg,#ffe69a,#f2a83f);color:#38200d;font:900 clamp(16px,3vw,21px) "Barlow Condensed";letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 0 #985322,0 10px 22px #0005;transition:transform .15s,filter .15s}
+#questContinueButton:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.quest-victory-sparks{position:absolute;inset:0;pointer-events:none}
+.quest-victory-sparks span{position:absolute;color:#ffe18b;font-size:clamp(22px,4vw,42px);text-shadow:0 3px 12px #f6b94a99;animation:quest-spark-float 2.4s ease-in-out infinite}
+.quest-victory-sparks span:nth-child(1){left:12%;top:18%}.quest-victory-sparks span:nth-child(2){left:20%;bottom:17%;animation-delay:.3s}.quest-victory-sparks span:nth-child(3){right:15%;top:20%;animation-delay:.7s}.quest-victory-sparks span:nth-child(4){right:19%;bottom:15%;animation-delay:1s}.quest-victory-sparks span:nth-child(5){left:50%;top:8%;animation-delay:.5s}
+@keyframes quest-victory-in{from{opacity:0}to{opacity:1}}
+@keyframes quest-victory-card-pop{from{opacity:0;transform:translateY(35px) scale(.82)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes quest-trophy-bounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+@keyframes quest-spark-float{0%,100%{transform:translateY(0) rotate(-10deg);opacity:.55}50%{transform:translateY(-17px) rotate(15deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.quest-victory-screen,.quest-victory-card,.quest-victory-trophy,.quest-victory-sparks span{animation:none!important}}
