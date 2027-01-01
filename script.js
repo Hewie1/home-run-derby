@@ -1585,7 +1585,7 @@ function pitch(){
         ball.visible=false;
         // A taken Derby pitch must not leave the game waiting forever.
         // If no swing/contact already scheduled the next pitch, restart promptly.
-        scheduleNextPitch(2200);
+        scheduleNextPitch(1600);
         return;
       }
       const inZone=isPitchInZone();
@@ -1806,7 +1806,7 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
       pendingOutcomeCall=null;
       hitBall.userData.foul=false;
       pitchResultLocked=false;
-      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(gameMode==='derby'?2200:100);
+      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(gameMode==='derby'?1600:100);
     },420);
   }
 }
@@ -2172,12 +2172,12 @@ function beginDerbyPhase(phase){
       pendingHitResult=null;pendingOutcomeCall=null;pitchResultLocked=false;
     }
     if(!active&&!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!nextPitchTimeout){
-      scheduleNextPitch(2200);
+      scheduleNextPitch(1600);
     }
   },1000);
   // CPU points and commentary are awarded only by the single live ball's fence-crossing event.
   // Both rounds use the same real pitcher animation and live pitch flight.
-  scheduleNextPitch(2200);
+  scheduleNextPitch(1600);
 }
 function skipCpuDerbyRound(){
   if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||derbyOrder[0]!=='cpu')return;
@@ -3082,7 +3082,7 @@ function animate(now){
             if(strikesCount<2)strikesCount++;
             updateCount();
           }
-          scheduleNextPitch(gameMode==='derby'?2200:4400);
+          scheduleNextPitch(gameMode==='derby'?1600:4400);
         }else{
           const hitLocation=classifyHitByLocation(hitBall.position,hitPhysics?.launchAngleDeg??0,hitPhysics?.exitVelocityMps??0);
           const result=hitLocation;
@@ -3091,7 +3091,7 @@ function animate(now){
           if(result==='Ground Out'||result==='Pop Up'||result==='Fly Out')outsCount++;
           if(gameMode==='derby'){
             // Derby fair-ball outcomes are shown by the ball flight only; no text or calls.
-            scheduleNextPitch(gameMode==='derby'?2200:420);
+            scheduleNextPitch(gameMode==='derby'?1600:420);
           }else{
             finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
             announceResult(result);
@@ -3110,7 +3110,7 @@ function animate(now){
         // Record the distance only once the ball reaches the field, using its
         // actual landing coordinates rather than a launch-speed prediction.
         showHomeRunDistance(hitBall.position.clone());
-        if(gameMode==='derby')scheduleNextPitch(gameMode==='derby'?2200:500);
+        if(gameMode==='derby')scheduleNextPitch(gameMode==='derby'?1600:500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
