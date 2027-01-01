@@ -3139,7 +3139,7 @@ if(questContinueButton)questContinueButton.addEventListener('click',()=>{
   batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
   applySelectedPitcher();updateDuelScore();updateCount();updateJourneyMap();
   const title=document.getElementById('journeyTitle');
-  if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'CHAMPIONSHIP ROUND':'PITCHER QUEST';
+  if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'CHAMPIONSHIP ROUND':'BATTER QUEST';
   pitcherScreen.classList.remove('hidden');
   try{startOrgan();}catch(error){console.warn('Quest map organ could not start:',error);}
 });
