@@ -3059,7 +3059,7 @@ function animate(now){
           if(result==='Ground Out'||result==='Pop Up'||result==='Fly Out')outsCount++;
           if(gameMode==='derby'){
             // Derby fair-ball outcomes are shown by the ball flight only; no text or calls.
-            scheduleNextPitch(420);
+            scheduleNextPitch(gameMode==='derby'?2200:420);
           }else{
             finishAtBat({batterPoints:points,pitcherPoints,delay:5000});
             announceResult(result);
@@ -3078,7 +3078,7 @@ function animate(now){
         // Record the distance only once the ball reaches the field, using its
         // actual landing coordinates rather than a launch-speed prediction.
         showHomeRunDistance(hitBall.position.clone());
-        if(gameMode==='derby')scheduleNextPitch(500);
+        if(gameMode==='derby')scheduleNextPitch(gameMode==='derby'?2200:500);
         resolveLandedBall();
       }else if(!hitPhysics.landedAt){
         hitPhysics.landedAt=now;
