@@ -367,3 +367,13 @@
 .journey-map-footer{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#e9e3c4;font:800 7px Inter,sans-serif;letter-spacing:.08em}.journey-map-footer b{color:#a8d99a;font-size:7px}
 #game:not(.game-active) .journey-hud,#game.derby-active .journey-hud{display:none}
 @media(max-width:700px){.journey-hud{left:7px;top:104px;width:164px;height:302px;padding:8px;border-radius:15px}.journey-map-kicker{font-size:6px}.journey-map-heading b{font-size:17px}.journey-map-subtitle{font-size:6px}.journey-stage-readout{margin:7px 2px 0;padding:5px}.journey-stage-readout span{font-size:6px}.journey-stage-readout strong{font-size:11px}.journey-map-art{height:174px}.journey-map-stops span{width:21px;height:21px;font-size:10px}.journey-map-stops span:after{left:24px;padding:3px 4px;font-size:6px}.journey-map-stops span:nth-child(3n):after,.journey-map-stops span:nth-child(4n):after{right:24px}.journey-map-stops span.current{width:27px;height:27px;font-size:13px}.journey-map-footer,.journey-map-footer b{font-size:5px}}
+
+/* Pitcher Quest progression map shown immediately after choosing the mode. */
+#pitcherScreen .pitcher-choices{display:none!important}
+#pitcherScreen .pitcher-menu-card{max-width:560px}
+#pitcherScreen .journey-hud{display:block;position:relative;inset:auto;width:min(100%,360px);height:414px;margin:12px auto 16px;pointer-events:none}
+#pitcherScreen .start-card{overflow:visible}
+.journey-map-stops span.locked{background:linear-gradient(145deg,#65717a,#303a43);border-color:#8c969e;color:#e4e9ed;box-shadow:0 2px 8px #0009}
+.journey-map-stops span.locked:after{content:'LOCKED';background:#26313a;color:#c4cbd1;border-color:#aab4bc55}
+#game:not(.game-active) .journey-hud{display:none}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-hud{display:block}
