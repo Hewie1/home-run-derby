@@ -1854,48 +1854,48 @@ const playByPlayLines={
     'YOU CAN FORGET ABOUT IT!!! A MONSTER BLAST! THE CROWD IS ON ITS FEET!!!'
   ],
   'Triple':[
-    'SMOKED INTO THE GAP! HE IS FLYING! ROUNDING SECOND! HE IS IN AT THIRD! WHAT A TRIPLE!!!',
-    'DOWN THE LINE AND INTO THE CORNER! HE IS HAULING! THREE BASES! UNBELIEVABLE HUSTLE!!!'
+    'ABSOLUTELY RIPPED INTO THE GAP!!! HE IS FLYING AROUND SECOND!!! HE IS IN AT THIRD!!! WHAT AN UNBELIEVABLE TRIPLE!!!',
+    'DOWN THE LINE!!! INTO THE CORNER!!! HE IS RACING FOR THIRD!!! SAFE!!! AN INCREDIBLE TRIPLE!!!'
   ],
   'Double':[
-    'CRUSHED INTO THE ALLEY! TRACKING TO THE WALL! HE IS IN AT SECOND WITH A ROCKET OF A DOUBLE!!!',
-    'GAP SHOT! HE IS DIGGING FOR TWO! STAND-UP DOUBLE! WHAT A SWING!!!'
+    'DRILLED INTO THE ALLEY!!! THAT BALL IS SCREAMING TO THE WALL!!! HE IS IN AT SECOND!!! A ROCKET OF A DOUBLE!!!',
+    'A HUGE GAP SHOT!!! HE IS FLYING FOR TWO!!! STAND-UP DOUBLE!!! WHAT A SWING!!!'
   ],
   'Single':[
-    'BASE HIT! ROPED INTO THE OUTFIELD! THE BATTER IS ABOARD! THAT IS A CLEAN SINGLE!!!',
-    'SHARP GROUND BALL THROUGH THE HOLE! THE DEFENSE HAS NO CHANCE! A BASE HIT!!!'
+    'ROPE TO THE OUTFIELD!!! BASE HIT!!! THE BATTER IS ABOARD!!! THE CROWD LOVES IT!!!',
+    'SMASHED THROUGH THE HOLE!!! THE DEFENSE HAS NO CHANCE!!! HE IS SAFE!!! BASE HIT!!!'
   ],
   'Ground Out':[
-    'SLOWER ROLLER! FIELDING IT CLEANLY! THE THROW TO FIRST... GOT HIM! ONE AWAY!!!',
+    'CHOPPED ON THE GROUND!!! FIELDING IT!!! THE THROW TO FIRST!!! GOT HIM!!! ONE AWAY!!!',
     'HAMMERED ON THE GROUND, BUT RIGHT AT THE DEFENSE! THEY TURN THE OUT!!!'
   ],
   'Pop Up':[
-    'SKY-HIGH POP-UP! EVERYBODY TRACKING IT! SETTLING UNDER IT... MAKES THE CATCH!!!',
+    'HIGH INTO THE SKY!!! EVERYBODY IS TRACKING IT!!! SETTLING UNDER IT!!! MAKES THE CATCH!!!',
     'POPPED STRAIGHT UP! THE INFIELDER CALLS FOR IT! AND HE MAKES THE PLAY!!!'
   ],
   'Fly Out':[
-    'LIFTED TO THE OUTFIELD! TRACKING BACK! UNDER IT! MAKES THE CATCH! WHAT A PLAY!!!',
+    'HAMMERED TO THE OUTFIELD!!! TRACKING BACK!!! LEAPS!!! MAKES THE CATCH!!! WHAT A PLAY!!!',
     'HIGH FLY BALL! THE OUTFIELDER HAS A BEAD ON IT! AND THAT IS OUT NUMBER ONE!!!'
   ],
   'Strikeout Swinging':[
-    'HE LETS IT RIP... AND HE MISSES!!! STRIKE THREE!!! DOWN GOES THE HITTER!!!',
+    'HE UNLOADS!!! HE SWINGS!!! HE MISSES!!! STRIKE THREE!!! DOWN GOES THE HITTER!!! WHAT A PITCH!!!',
     'SWUNG RIGHT THROUGH IT!!! GOT HIM!!! THAT IS A HUGE STRIKEOUT!!!'
   ],
   'Strikeout Looking':[
-    'FROZEN AT THE PLATE!!! STRIKE THREE!!! HE NEVER PULLED THE TRIGGER!!!',
+    'PAINTS THE BLACK!!! HE IS FROZEN!!! STRIKE THREE!!! WHAT A HUGE PITCH!!!',
     'PAINTS THE CORNER! CALLED STRIKE THREE!!! WHAT A PITCH!!!'
   ],
   'Walk':[
-    'BALL FOUR!!! HE WORKED THE COUNT AND EARNED HIS WAY ON!!!',
+    'BALL FOUR!!! HE WORKED THE COUNT!!! HE WINS THE BATTLE!!! TAKE YOUR BASE!!!',
     'TAKE YOUR BASE! A PATIENT AT-BAT AND A FREE PASS!!!'
   ],
-  'Strike':['PAINTS THE ZONE! STRIKE!!!','THAT ONE CATCHES THE CORNER! CALLED STRIKE!!!'],
+  'Strike':['PAINTS THE CORNER!!! STRIKE!!! WHAT A PITCH!!!','THAT ONE CATCHES THE CORNER! CALLED STRIKE!!!'],
   'StrikeHeart':['RIGHT OVER THE HEART OF THE PLATE!!! WHAT A PITCH!!!','DEAD CENTER! RIGHT OVER THE HEART! WHAT A PITCH!!!'],
-  'Ball':['JUST OFF THE PLATE!','MISSES THE CORNER! THAT ONE IS A BALL!!!'],
+  'Ball':['JUST OFF THE PLATE!!! SO CLOSE!!!','MISSES THE CORNER! THAT ONE IS A BALL!!!'],
   'Foul':['FOUL BALL! JUST MISSED IT! THAT ONE HAD THE CROWD REACHING!!!','OFF THE BAT AND OUT OF PLAY! FOUL BALL!!!'],
-  'Miss':['SWINGS AND MISSES! JUST COULD NOT CATCH UP TO THAT ONE! RESET AND GET READY!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
-  'DerbyStart':['HERE WE GO!!! SIXTY SECONDS ON THE CLOCK! LET US SEE SOME TAPE-MEASURE SHOTS!!!'],
-  'CpuUp':['THE CPU IS TAKING ITS TURN! THE PRESSURE IS ON! KEEP YOUR EYE ON THAT SCORE!!!'],
+  'Miss':['HE FIRES AWAY!!! SWING AND A MISS!!! THAT PITCH HAD SOME SERIOUS HEAT!!!','A BIG CUT, BUT NO CONTACT! THE NEXT ONE IS COMING!'],
+  'DerbyStart':['LADIES AND GENTLEMEN, HERE WE GO!!! SIXTY SECONDS!!! LET THE BOMBS FLY!!! LET US SEE SOME ABSOLUTE MOONSHOTS!!!'],
+  'CpuUp':['HERE COMES YOUR CHALLENGER!!! THE PRESSURE IS ON!!! EVERY SWING COUNTS!!! LET US SEE WHAT HE HAS!!!'],
   'CpuHomeRun':[
     'HE GOES DEEP!!! THAT ONE IS GONE! ANOTHER POINT ON THE BOARD!!!',
     'WAY BACK! AND IT IS GONE! HE ADDS ANOTHER HOME RUN!',
@@ -1915,7 +1915,7 @@ function announceDerbyCommentary(line,force=false){
   const voices=window.speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
   if(voice)call.voice=voice;
-  call.rate=1.04;call.pitch=1.22;call.volume=1;
+  call.rate=1.12;call.pitch=1.42;call.volume=1;
   window.speechSynthesis.speak(call);
 }
 function derbyNeededToWin(phase){
@@ -1937,7 +1937,7 @@ function announcePlayByPlay(result,detail){
     const call=new SpeechSynthesisUtterance(line);
     const voice=window.speechSynthesis.getVoices().find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
     if(voice)call.voice=voice;
-    call.rate=1.02;call.pitch=1.24;call.volume=1;
+    call.rate=1.12;call.pitch=1.42;call.volume=1;
     window.speechSynthesis.speak(call);
     return;
   }
@@ -1952,8 +1952,8 @@ function announcePlayByPlay(result,detail){
   if(broadcastVoice)call.voice=broadcastVoice;
   // Push the browser announcer toward a high-energy, excited ballpark call.
   // The available system voice still determines how expressive the delivery can sound.
-  call.rate=result==='Home Run'||result==='CpuHomeRun'?1.06:1.02;
-  call.pitch=result==='Home Run'||result==='CpuHomeRun'?1.34:1.24;
+  call.rate=result==='Home Run'||result==='CpuHomeRun'?1.16:1.12;
+  call.pitch=result==='Home Run'||result==='CpuHomeRun'?1.55:1.42;
   call.volume=1;
   window.speechSynthesis.speak(call);
 }
