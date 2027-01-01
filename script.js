@@ -2215,7 +2215,8 @@ function endDerbyPhase(){
     if(round)round.textContent='ROUND BREAK';
     if(note)note.textContent=next==='cpu'?`${derbyOpponent.name.toUpperCase()} IS UP NEXT`:'YOU ARE UP NEXT';
     announceDerbyCommentary(next==='cpu'?`That is the end of your round! ${derbyOpponent.name} is stepping up next.`:`${derbyOpponent.name} is done! Now it is your turn to swing for the fences.`,true);
-    if(clock)clock.textContent='0:02';
+    // The round-break clock is paused; do not display the transition timeout as game time.
+    if(clock)clock.textContent='—';
     derbyTransitionTimeout=setTimeout(()=>{
       derbyTransitionTimeout=null;
       if(gameOver||gameMode!=='derby')return;
@@ -2261,7 +2262,9 @@ function swingHomeRunDerby(now){
   if(timingError>.13||pciError>1.05){
     playMissSound();
     active=false;ball.visible=false;
-    scheduleNextPitch(gameMode==='derby'?2200:420);
+    // An early Derby swing needs a clear reset before the next pitch arrives.
+    const earlySwing=pitchProgress<.94;
+    scheduleNextPitch(gameMode==='derby'?(earlySwing?3800:2200):420);
     return;
   }
   // Even imperfect edge contact remains a live batted ball when contact is made.
