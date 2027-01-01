@@ -729,6 +729,7 @@ function launchSelectedGame(){
     try{applySelectedPitcher();}catch(error){console.warn('Pitcher appearance setup failed:',error);}
   }
   gameStarted=true;
+  try{startCrowdAmbience();}catch(error){console.warn('Crowd ambience failed to start:',error);}
   gameElement.classList.add('game-active');
   try{stopLobbyMusic();}catch(error){console.warn('Lobby music could not stop:',error);}
   try{startOrgan();}catch(error){console.warn('Stadium organ setup failed:',error);}
@@ -973,7 +974,6 @@ function ensureAudio(){
     impactLimiter.attack.value=.001;
     impactLimiter.release.value=.16;
     masterGain.connect(impactLimiter).connect(audioContext.destination);
-    startCrowdAmbience();
     startOrgan();
     loadImpactSamples();
     loadUmpireCalls();
