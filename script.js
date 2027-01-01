@@ -2180,8 +2180,10 @@ function checkGameOver(){
   const won=batterScore>=10&&batterScore>pitcherScore;
   if(journeyMode&&won&&journeyIndex<journeyPitchers.length-1){
     // Replaying a completed pitcher never advances the campaign or removes progress.
-    if(journeyIndex>=journeyUnlockedIndex)journeyUnlockedIndex=Math.min(journeyPitchers.length-1,journeyIndex+1);
-    if(journeyIndex===journeyUnlockedIndex-1)journeyIndex=journeyUnlockedIndex;
+    if(journeyIndex>=journeyUnlockedIndex){
+      journeyUnlockedIndex=Math.min(journeyPitchers.length-1,journeyIndex+1);
+      journeyIndex=journeyUnlockedIndex;
+    }
     current=journeyPitchers[journeyIndex];gameOver=false;active=false;nextPitchToken++;
     if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
     batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
