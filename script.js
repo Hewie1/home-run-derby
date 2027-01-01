@@ -786,7 +786,9 @@ function launchSelectedGame(){
   // Keep the live game visible even if score, announcer, or audio UI code fails.
   try{updateDuelScore();}catch(error){console.warn('Score display setup failed:',error);}
   try{message('PLAY BALL!');}catch(error){console.warn('Play-ball message failed:',error);}
-  try{speakCall('Play ball!',.82,.75);}catch(error){console.warn('Play-ball announcement failed:',error);}
+  try{
+    if(!playRecordedCommentary(playBallBuffer,1.15))speakCall('Play ball!',.82,.75);
+  }catch(error){console.warn('Play-ball announcement failed:',error);}
   try{scheduleNextPitch(2800);}catch(error){console.error('Opening pitch could not be scheduled:',error);}
 }
 window.addEventListener('diamond-pitcher-selected',event=>{
@@ -839,6 +841,18 @@ let organTimer=null;
 let organGain=null;
 let startMusicStarted=false;
 let startMusicTimer=null;
+let organSource=null;
+let organBuffer=null;
+let crowdBuffer=null;
+let cheerBuffer=null;
+let applauseBuffer=null;
+let playBallBuffer=null;
+let homeRunBuffer=null;
+let ballCallBuffer=null;
+let singleCallBuffer=null;
+let outCallBuffer=null;
+let walkCallBuffer=null;
+let realAudioLoading=null;
 
 function stopLobbyMusic(){
   if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
@@ -921,6 +935,18 @@ function updateStadiumAtmosphere(){
 function startOrgan(){
   const audio=ensureAudio();
   if(!audio || organStarted || !gameStarted)return;
+  if(organBuffer){
+    organStarted=true;
+    organGain=audio.createGain();
+    organGain.gain.value=.20;
+    organGain.connect(masterGain);
+    organSource=audio.createBufferSource();
+    organSource.buffer=organBuffer;
+    organSource.loop=true;
+    organSource.connect(organGain);
+    organSource.start();
+    return;
+  }
   organStarted=true;
   organGain=audio.createGain();
   // A louder, fuller original ballpark-organ sound. The progression and tune
@@ -959,6 +985,44 @@ function startOrgan(){
   };
   playChord();
   organTimer=setInterval(playChord,520);
+}
+
+async function loadRealAudioAssets(){
+  if(realAudioLoading)return realAudioLoading;
+  realAudioLoading=Promise.all([
+    ['organBuffer','./assets/audio/baseball-organ.ogg'],
+    ['crowdBuffer','./assets/audio/baseball-crowd-applause.ogg'],
+    ['cheerBuffer','./assets/audio/baseball-crowd-cheer.ogg'],
+    ['applauseBuffer','./assets/audio/baseball-crowd-applause.ogg'],
+    ['playBallBuffer','./assets/audio/play-ball.ogg'],
+    ['homeRunBuffer','./assets/audio/home-run.ogg'],
+    ['ballCallBuffer','./assets/audio/en-au-ball.ogg'],
+    ['singleCallBuffer','./assets/audio/en-au-single.ogg'],
+    ['outCallBuffer','./assets/audio/en-au-out.ogg'],
+    ['walkCallBuffer','./assets/audio/en-au-walk.ogg']
+  ].map(async([name,url])=>{
+    try{
+      const buffer=await loadAudioSample(url);
+      if(name==='organBuffer')organBuffer=buffer;
+      else if(name==='crowdBuffer')crowdBuffer=buffer;
+      else if(name==='cheerBuffer')cheerBuffer=buffer;
+      else if(name==='applauseBuffer')applauseBuffer=buffer;
+      else if(name==='playBallBuffer')playBallBuffer=buffer;
+      else if(name==='homeRunBuffer')homeRunBuffer=buffer;
+      else if(name==='ballCallBuffer')ballCallBuffer=buffer;
+      else if(name==='singleCallBuffer')singleCallBuffer=buffer;
+      else if(name==='outCallBuffer')outCallBuffer=buffer;
+      else if(name==='walkCallBuffer')walkCallBuffer=buffer;
+    }catch(error){
+      console.warn('Unable to load real baseball audio:',url,error);
+    }
+  })).then(()=>{
+    if(gameStarted){
+      if(!crowdSource)startCrowdAmbience();
+      if(!organStarted)startOrgan();
+    }
+  });
+  return realAudioLoading;
 }
 
 async function loadAudioSample(url){
@@ -1009,9 +1073,9 @@ function ensureAudio(){
     impactLimiter.attack.value=.001;
     impactLimiter.release.value=.16;
     masterGain.connect(impactLimiter).connect(audioContext.destination);
-    startOrgan();
     loadImpactSamples();
     loadUmpireCalls();
+    loadRealAudioAssets();
   }
   if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
   return audioContext;
@@ -1020,6 +1084,20 @@ function ensureAudio(){
 function startCrowdAmbience(){
   // Crowd ambience belongs to active gameplay, never the opening or setup screens.
   if(!gameStarted||!audioContext||crowdSource)return;
+  if(crowdBuffer){
+    crowdSource=audioContext.createBufferSource();
+    crowdSource.buffer=crowdBuffer;
+    crowdSource.loop=true;
+    const filter=audioContext.createBiquadFilter();
+    filter.type='highpass';
+    filter.frequency.value=85;
+    crowdGain=audioContext.createGain();
+    crowdGain.gain.value=.16;
+    crowdSource.connect(filter).connect(crowdGain).connect(masterGain);
+    crowdSource.start();
+    updateStadiumAtmosphere();
+    return;
+  }
   const seconds=3;
   const length=audioContext.sampleRate*seconds;
   const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
@@ -1270,11 +1348,43 @@ function playCatchSound(){
 function playCrowdCheer(intensity=0.65){
   if(!gameStarted)return;
   const level=THREE.MathUtils.clamp(intensity,0,1);
+  if(cheerBuffer){
+    const audio=ensureAudio();
+    const source=audio.createBufferSource();
+    source.buffer=cheerBuffer;
+    const gain=audio.createGain();
+    gain.gain.value=.55+level*.75;
+    source.connect(gain).connect(masterGain);
+    source.start();
+    return;
+  }
   noise(1.35,.048+level*.10,850);
   noise(.85,.023+level*.065,1450);
   tone(330,.65,.012+level*.016,'sine');
   tone(440,.85,.009+level*.014,'sine',.12);
   for(let i=0;i<7;i++)noise(.045,.016+level*.022,1900+Math.random()*900);
+}
+
+function playRecordedCommentary(buffer,volume=.95){
+  const audio=ensureAudio();
+  if(!audio||!buffer)return false;
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  const gain=audio.createGain();
+  gain.gain.value=volume;
+  source.connect(gain).connect(masterGain);
+  source.start();
+  return true;
+}
+
+function playOutcomeCall(result){
+  const calls={
+    Ball:ballCallBuffer,
+    Walk:walkCallBuffer,
+    Single:singleCallBuffer,
+    Out:outCallBuffer
+  };
+  return playRecordedCommentary(calls[result],1.15);
 }
 
 function playCallSound(type){
@@ -2077,6 +2187,17 @@ function announceResult(text,commentaryDetail){
   message(isFoulCall?'FOUL!':text.toUpperCase());
   if(isFoulCall){umpireSay('Foul');announcePlayByPlay('Foul');}
   if(text==='Walk')umpireSay('Walk');
+  if(text==='Home Run'){
+    playRecordedCommentary(homeRunBuffer,1.25);
+  }else if(text==='Walk'){
+    playOutcomeCall('Walk');
+  }else if(text==='Ball'){
+    playOutcomeCall('Ball');
+  }else if(text==='Single'){
+    playOutcomeCall('Single');
+  }else if(text==='Ground Out'||text==='Pop Up'||text==='Fly Out'){
+    playOutcomeCall('Out');
+  }
   if(!isFoulCall&&gameMode!=='derby')announcePlayByPlay(text,commentaryDetail);
   // Points are awarded when the at-bat is actually finalized, not when the
   // announcement runs. Swinging strikeouts can finish after their call is spoken.
