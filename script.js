@@ -2085,7 +2085,7 @@ function announceResult(text,commentaryDetail){
 function updateDerbyClock(){
   const remaining=Math.max(0,Math.ceil((derbyPhaseEnd-Date.now())/1000));
   const clock=document.getElementById('derbyClock');
-  if(clock)clock.textContent='0:'+String(remaining).padStart(2,'0');
+  if(clock){clock.textContent='0:'+String(remaining).padStart(2,'0');clock.classList.toggle('time-warning',remaining<=10);}
 }
 function startHomeRunDerby(){
   gameMode='derby';
