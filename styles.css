@@ -1037,3 +1037,74 @@
   .mode-choices button>span{font-size:27px}
   .mode-choices button>small{min-height:0;font-size:11px}
 }
+
+
+/* Fit the entire Home Run Derby lobby inside the viewport without a page scrollbar. */
+#derbySetupScreen{
+  overflow:hidden!important;
+  padding:0!important;
+  place-items:center;
+  height:100vh;
+  height:100dvh;
+}
+#derbySetupScreen .derby-menu-card{
+  width:min(900px,calc(100% - 34px));
+  height:auto;
+  min-height:0;
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px);
+  margin:12px auto;
+  padding:clamp(42px,6vh,62px) clamp(22px,5vw,58px) clamp(10px,2vh,18px);
+  justify-content:center;
+}
+#derbySetupScreen .lobby-topline{margin-bottom:clamp(8px,1.5vh,14px);padding-bottom:clamp(6px,1vh,10px)}
+#derbySetupScreen .derby-logo-small{margin-bottom:clamp(5px,1vh,9px)}
+#derbySetupScreen .derby-championship{margin-top:clamp(7px,1.4vh,13px)}
+#derbySetupScreen .derby-trophy-stage{
+  height:clamp(88px,17vh,150px);
+  margin:clamp(2px,.8vh,8px) auto 0;
+}
+#derbySetupScreen .derby-trophy{font-size:clamp(68px,12vh,112px)}
+#derbySetupScreen .derby-trophy-glow{width:clamp(120px,25vh,200px);height:clamp(70px,16vh,118px)}
+#derbySetupScreen .derby-trophy-plinth{height:clamp(22px,4vh,30px)}
+#derbySetupScreen>.derby-menu-card>.derby-tagline{margin-top:clamp(5px,1vh,12px);line-height:1.35}
+#derbySetupScreen .derby-rules{margin:clamp(10px,2vh,18px) 0;gap:clamp(6px,1vw,12px)}
+#derbySetupScreen .derby-rules div{min-height:clamp(68px,12vh,96px);padding:clamp(6px,1vh,11px) 7px;gap:clamp(3px,.7vh,7px)}
+#derbySetupScreen .derby-rules div b{width:clamp(27px,4.5vh,36px);height:clamp(27px,4.5vh,36px);font-size:clamp(15px,2.6vh,20px)}
+#derbySetupScreen .derby-rules div span{font-size:clamp(11px,1.8vh,15px)}
+#derbySetupScreen .derby-rules div small{font-size:clamp(7px,1.2vh,9px);line-height:1.25}
+#derbySetupScreen #startDerbyButton{min-height:clamp(44px,7.5vh,58px);padding:clamp(8px,1.4vh,13px) 24px}
+#derbySetupScreen .derby-footer-stamp{margin-top:clamp(6px,1.2vh,12px);font-size:clamp(7px,1.15vh,9px)}
+@media(max-width:650px){
+  #derbySetupScreen .derby-menu-card{
+    width:calc(100% - 16px);
+    max-height:calc(100vh - 16px);
+    max-height:calc(100dvh - 16px);
+    margin:8px auto;
+    padding:48px 13px 10px;
+  }
+  #derbySetupScreen .lobby-topline{font-size:7px;letter-spacing:.08em;margin-bottom:7px}
+  #derbySetupScreen .derby-main-title{font-size:clamp(48px,12vw,72px)}
+  #derbySetupScreen .derby-logo-small{font-size:9px}
+  #derbySetupScreen .derby-championship{font-size:9px;margin-top:7px}
+  #derbySetupScreen .derby-trophy-stage{height:clamp(72px,13vh,112px);width:72%;margin-top:3px}
+  #derbySetupScreen .derby-trophy{font-size:clamp(58px,10vh,82px)}
+  #derbySetupScreen>.derby-menu-card>.derby-tagline{font-size:9px;letter-spacing:.12em;margin-top:4px}
+  #derbySetupScreen .derby-rules{gap:5px;margin:9px 0}
+  #derbySetupScreen .derby-rules div{min-height:clamp(64px,11vh,82px);padding:6px 3px}
+  #derbySetupScreen .derby-rules div b{width:25px;height:25px;font-size:14px}
+  #derbySetupScreen .derby-rules div span{font-size:10px}
+  #derbySetupScreen .derby-rules div small{font-size:6.5px}
+  #derbySetupScreen #startDerbyButton{min-height:44px;padding:8px 16px;font-size:19px}
+  #derbySetupScreen .derby-footer-stamp{margin-top:6px;font-size:7px;letter-spacing:.14em}
+}
+@media(max-height:620px){
+  #derbySetupScreen .derby-menu-card{padding-top:42px;padding-bottom:7px}
+  #derbySetupScreen .derby-trophy-stage{height:clamp(60px,11vh,82px)}
+  #derbySetupScreen .derby-trophy{font-size:clamp(52px,9vh,68px)}
+  #derbySetupScreen .derby-rules{margin:7px 0}
+  #derbySetupScreen .derby-rules div{min-height:58px;padding:4px 3px}
+  #derbySetupScreen .derby-rules div b{width:22px;height:22px;font-size:12px}
+  #derbySetupScreen #startDerbyButton{min-height:38px;padding:5px 14px;font-size:18px}
+  #derbySetupScreen .derby-footer-stamp{margin-top:4px}
+}
