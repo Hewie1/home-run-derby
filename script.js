@@ -1994,11 +1994,11 @@ function announceDerbyCommentary(line,force=false){
   if(!force&&now-lastDerbyCommentaryAt<3200)return;
   lastDerbyCommentaryAt=now;
   window.speechSynthesis.cancel();
-  const call=new SpeechSynthesisUtterance(line);
+  const call=new SpeechSynthesisUtterance(hypeLine(line));
   const voices=window.speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
   if(voice)call.voice=voice;
-  call.rate=1.12;call.pitch=1.42;call.volume=1;
+  call.rate=1.2;call.pitch=1.72;call.volume=1;
   window.speechSynthesis.speak(call);
 }
 function derbyNeededToWin(phase){
@@ -2017,7 +2017,7 @@ function announcePlayByPlay(result,detail){
     if(soundMuted||!('speechSynthesis' in window))return;
     const line=calls[detail][Math.floor(Math.random()*calls[detail].length)];
     window.speechSynthesis.cancel();
-    const call=new SpeechSynthesisUtterance(line);
+    const call=new SpeechSynthesisUtterance(hypeLine(line));
     const voice=window.speechSynthesis.getVoices().find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
     if(voice)call.voice=voice;
     call.rate=1.12;call.pitch=1.42;call.volume=1;
@@ -2028,15 +2028,15 @@ function announcePlayByPlay(result,detail){
   if(!lines||soundMuted||!('speechSynthesis' in window))return;
   const line=lines[Math.floor(Math.random()*lines.length)];
   window.speechSynthesis.cancel();
-  const call=new SpeechSynthesisUtterance(line);
+  const call=new SpeechSynthesisUtterance(hypeLine(line));
   const voices=window.speechSynthesis.getVoices();
   const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
   const broadcastVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
   if(broadcastVoice)call.voice=broadcastVoice;
   // Push the browser announcer toward a high-energy, excited ballpark call.
   // The available system voice still determines how expressive the delivery can sound.
-  call.rate=result==='Home Run'||result==='CpuHomeRun'?1.16:1.12;
-  call.pitch=result==='Home Run'||result==='CpuHomeRun'?1.55:1.42;
+  call.rate=result==='Home Run'||result==='CpuHomeRun'?1.2:1.16;
+  call.pitch=result==='Home Run'||result==='CpuHomeRun'?1.85:1.68;
   call.volume=1;
   window.speechSynthesis.speak(call);
 }
