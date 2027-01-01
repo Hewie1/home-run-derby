@@ -1914,7 +1914,7 @@ function showHomeRunDistance(worldPosition,velocity,origin){
   const discriminant=b*b-4*a*c;
   const flightTime=discriminant>0?(-b-Math.sqrt(discriminant))/(2*a):0;
   const range=Math.hypot(velocity.x*flightTime,velocity.z*flightTime);
-  const feet=Math.max(1,Math.round(range*8.25));
+  const feet=THREE.MathUtils.clamp(Math.round(range*8.25),350,490);
   label.textContent=feet+' FT';
   label.dataset.expires=String(performance.now()+1550);
   label.dataset.worldX=String(worldPosition.x);
@@ -2000,19 +2000,7 @@ function beginDerbyPhase(phase){
       scheduleNextPitch(250);
     }
   },1000);
-  // CPU scoring is resolved from a simulated batted-ball trajectory below.
-  // Never award a point merely because a timer tick or random roll occurred.
-  // CPU makes one modeled swing opportunity per interval; only trajectories
-  // that clear the fair wall can increment the scoreboard.
-  if(phase==='cpu'){
-    derbyCpuInterval=setInterval(()=>{
-      if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||Date.now()>=derbyPhaseEnd)return;
-      if(simulateCpuHomeRunAttempt()){
-        pitcherScore+=1;derbyCpuScore=pitcherScore;updateDuelScore();
-        announcePlayByPlay('CpuHomeRun');playCrowdCheer(.55);
-      }
-    },2600);
-  }
+  // CPU points and commentary are awarded only by the single live ball's fence-crossing event.
   // Both rounds use the same real pitcher animation and live pitch flight.
   scheduleNextPitch(650);
 }
@@ -2782,8 +2770,13 @@ function animate(now){
         if(gameMode==='derby'){
           // Award the Derby point as soon as the ball clears the fence.
           // No play-by-play or result banner for fair contact in Derby.
-          if(derbyPhase==='player'){batterScore++;derbyPlayerScore=batterScore;}
-          else if(derbyPhase==='cpu'){pitcherScore++;derbyCpuScore=pitcherScore;}
+          if(derbyPhase==='player'){
+            batterScore++;derbyPlayerScore=batterScore;
+          }else if(derbyPhase==='cpu'){
+            // This guarded fence-crossing block is the only CPU home-run award path.
+            pitcherScore++;derbyCpuScore=pitcherScore;
+            announcePlayByPlay('CpuHomeRun');
+          }
           updateDuelScore();
           playCrowdCheer(1);
           pendingOutcomeCall=null;
