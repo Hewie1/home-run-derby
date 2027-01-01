@@ -842,3 +842,146 @@
   #derbySetupScreen .derby-game-modes-button{top:9px;left:9px;padding:8px 10px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#derbySetupScreen .derby-hero-ball{animation:none!important}}
+
+
+/* Full championship-style Derby title screen: crossed bats, logo and trophy. */
+#derbySetupScreen{
+  isolation:isolate;overflow:hidden;min-height:100%;
+  background:
+    radial-gradient(ellipse at 50% 44%,rgba(25,83,193,.5),transparent 42%),
+    radial-gradient(ellipse at 50% 100%,rgba(220,30,70,.22),transparent 46%),
+    repeating-linear-gradient(132deg,transparent 0 88px,rgba(38,94,195,.10) 90px 102px,transparent 105px 175px),
+    linear-gradient(145deg,#02091f 0%,#071b50 52%,#02091e 100%);
+}
+#derbySetupScreen:before{
+  content:"";position:absolute;inset:-15%;z-index:-2;pointer-events:none;opacity:.7;
+  background:repeating-conic-gradient(from 5deg at 50% 50%,transparent 0deg 9deg,rgba(49,105,219,.18) 9.5deg 11deg,transparent 11.5deg 20deg);
+  mask-image:radial-gradient(ellipse at center,#000 15%,transparent 76%);
+}
+#derbySetupScreen:after{
+  content:"";position:absolute;z-index:-2;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.025) 8.2% 8.4%,transparent 8.6% 91%,rgba(255,255,255,.025) 91.2% 91.4%,transparent 91.6%);
+}
+#derbySetupScreen .derby-menu-card{
+  width:min(900px,calc(100% - 34px));min-height:min(760px,calc(100vh - 36px));
+  margin:18px auto;padding:clamp(54px,6vh,76px) clamp(22px,5vw,58px) 25px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  position:relative;isolation:isolate;overflow:hidden;
+  border:2px solid rgba(226,236,255,.88);border-radius:9px;
+  background:
+    radial-gradient(ellipse at 50% 37%,rgba(28,79,170,.25),transparent 48%),
+    linear-gradient(180deg,rgba(5,20,58,.97),rgba(3,12,39,.985));
+  box-shadow:0 0 0 7px rgba(41,91,180,.24),0 18px 0 #010719,0 34px 90px #000d,inset 0 0 0 5px rgba(255,255,255,.055);
+}
+#derbySetupScreen .derby-menu-card:after{
+  content:"";position:absolute;inset:10px;z-index:-1;border:1px solid rgba(206,222,255,.2);border-radius:3px;pointer-events:none;
+}
+#derbySetupScreen .derby-menu-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 75%,rgba(31,91,193,.2),transparent 45%),linear-gradient(115deg,transparent 40%,rgba(255,255,255,.035) 50%,transparent 60%);
+}
+#derbySetupScreen .derby-bats-art{position:absolute;z-index:-1;inset:7% 14% 28%;pointer-events:none;opacity:.62}
+#derbySetupScreen .derby-bats-art i{
+  position:absolute;left:50%;top:50%;width:24px;height:90%;border:5px solid #e4e8ef;border-radius:18px 18px 9px 9px;
+  background:linear-gradient(90deg,#66758c,#d7dce6 38%,#7d899c 72%,#eef1f6);
+  box-shadow:0 0 0 2px #172b55,0 0 18px #9bb8f344;
+}
+#derbySetupScreen .derby-bats-art i:after{content:"";position:absolute;bottom:-18px;left:50%;width:12px;height:34px;transform:translateX(-50%);border-radius:5px;background:linear-gradient(90deg,#9aa7b8,#f4f5f8,#8895a8)}
+#derbySetupScreen .derby-bats-art i:first-child{transform:translate(-50%,-50%) rotate(-31deg)}
+#derbySetupScreen .derby-bats-art i:last-child{transform:translate(-50%,-50%) rotate(31deg)}
+#derbySetupScreen .lobby-topline{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  position:relative;z-index:3;margin:0 0 18px;padding:0 0 12px;
+  border-bottom:1px solid rgba(196,216,255,.25);color:#dce8ff;font-size:10px;letter-spacing:.2em;
+}
+#derbySetupScreen .lobby-live{color:#ffb7c7}
+#derbySetupScreen .lobby-live i{background:#ff365d;box-shadow:0 0 13px #ff365d}
+#derbySetupScreen .derby-logo-lockup{position:relative;z-index:2;text-align:center;line-height:.84;filter:drop-shadow(0 9px 9px #0009)}
+#derbySetupScreen .derby-logo-small{font:900 12px "Barlow Condensed",sans-serif;letter-spacing:.48em;color:#dce7ff;margin:0 0 9px 7px}
+#derbySetupScreen .derby-main-title{
+  color:#f5f7ff;font:1000 clamp(54px,9.5vw,108px)/.82 "Barlow Condensed",Impact,sans-serif;
+  letter-spacing:-.035em;-webkit-text-stroke:1.5px #fff;text-shadow:0 4px 0 #7e8ba6,0 8px 0 #152958,0 13px 24px #000c;
+}
+#derbySetupScreen .derby-title-red{
+  margin-top:4px;color:#ed2454;-webkit-text-stroke:1.5px #fff;
+  text-shadow:2px 3px 0 #fff,5px 7px 0 #941333,0 13px 25px #000c;
+}
+#derbySetupScreen .derby-championship{margin-top:15px;color:#ffd77d;font:900 11px "Barlow Condensed",sans-serif;letter-spacing:.27em;text-shadow:0 2px 8px #000}
+#derbySetupScreen .derby-trophy-stage{
+  width:min(340px,75%);height:178px;position:relative;display:flex;align-items:center;justify-content:center;margin:10px auto 0;
+}
+#derbySetupScreen .derby-trophy-glow{
+  position:absolute;width:210px;height:120px;border-radius:50%;
+  background:radial-gradient(ellipse,#ffdf9b66 0%,#477edb38 43%,transparent 72%);filter:blur(8px);
+}
+#derbySetupScreen .derby-trophy{
+  position:relative;z-index:1;font-size:clamp(92px,13vw,132px);line-height:1;
+  filter:drop-shadow(0 10px 8px #0009) drop-shadow(0 0 22px #ffdb8a77);
+  animation:derby-trophy-rise 2.8s ease-in-out infinite;
+}
+@keyframes derby-trophy-rise{0%,100%{transform:translateY(3px) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+#derbySetupScreen .derby-trophy-plinth{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:78%;height:30px;
+  display:grid;place-items:center;border:2px solid #f6f7fc;border-radius:7px 7px 18px 18px;
+  background:linear-gradient(90deg,#65738a,#f5f6fa 22%,#aab5c7 48%,#f5f6fa 76%,#65738a);
+  box-shadow:0 7px 0 #53617b,0 13px 19px #0009;
+}
+#derbySetupScreen .derby-trophy-plinth span{font:1000 10px "Barlow Condensed";letter-spacing:.3em;color:#12234c;text-shadow:0 1px #fff}
+#derbySetupScreen>.derby-menu-card>.derby-tagline{
+  position:relative;z-index:2;margin:17px 0 0;text-align:center;color:#f5f7ff;
+  font:900 clamp(10px,1.5vw,13px) Inter,sans-serif;letter-spacing:.22em;line-height:1.6;
+  text-shadow:0 2px 8px #000;
+}
+#derbySetupScreen .derby-rules{width:100%;gap:12px;margin:23px 0 20px}
+#derbySetupScreen .derby-rules div{
+  min-height:104px;padding:13px 8px;border:1px solid rgba(183,207,255,.55);border-radius:5px;
+  background:linear-gradient(155deg,rgba(23,57,119,.96),rgba(5,20,57,.98));
+  box-shadow:0 5px 0 #01091f,0 11px 20px #0007;
+}
+#derbySetupScreen .derby-rules div b{
+  width:38px;height:38px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;
+  background:linear-gradient(145deg,#fff,#d7e4ff);color:#10275a;font-size:21px;box-shadow:0 3px 0 #8c9cba;
+}
+#derbySetupScreen .derby-rules div span{color:#ff6685;font-size:15px}
+#derbySetupScreen .derby-rules div small{color:#dce7ff;font-size:9px}
+#derbySetupScreen .derby-rules div:after{background:linear-gradient(90deg,#255bc0,#fff,#ed315d)}
+#derbySetupScreen .setup-actions{width:100%;justify-content:center;margin:0}
+#derbySetupScreen #startDerbyButton{
+  width:min(440px,100%);min-height:62px;padding:16px 28px;border:2px solid #fff;border-radius:5px;
+  background:linear-gradient(180deg,#ff6684 0%,#ed2454 55%,#b90d39 100%);color:#fff;
+  font:1000 clamp(22px,3vw,30px) "Barlow Condensed",sans-serif;letter-spacing:.12em;
+  text-shadow:0 2px 0 #84102e;box-shadow:0 7px 0 #720b29,0 0 30px #ff315e66;
+  transition:transform .18s,filter .18s,box-shadow .18s;
+}
+#derbySetupScreen #startDerbyButton:hover{transform:translateY(-4px);filter:brightness(1.12);box-shadow:0 11px 0 #720b29,0 0 42px #ff315e88}
+#derbySetupScreen #startDerbyButton span{margin-left:12px}
+#derbySetupScreen .derby-footer-stamp{margin-top:18px;color:#9fb7e6;font:800 9px "Barlow Condensed";letter-spacing:.35em;text-align:center}
+#derbySetupScreen .derby-game-modes-button{
+  position:fixed;z-index:100;top:16px;left:16px;right:auto;padding:11px 16px;
+  border:2px solid #e4ebff;border-radius:4px;background:linear-gradient(145deg,#173d88,#07183e);
+  color:#fff;font:900 14px "Barlow Condensed";letter-spacing:.1em;
+  box-shadow:0 4px 0 #020817,0 0 18px #4884ff44;cursor:pointer;
+}
+#derbySetupScreen .derby-game-modes-button:hover{background:linear-gradient(145deg,#2857ad,#102653);transform:translateY(-2px)}
+@media(max-width:650px){
+  #derbySetupScreen .derby-menu-card{width:calc(100% - 18px);min-height:calc(100vh - 20px);margin:10px auto;padding:55px 15px 22px}
+  #derbySetupScreen .derby-game-modes-button{top:8px;left:8px;padding:8px 10px;font-size:11px}
+  #derbySetupScreen .lobby-topline{font-size:8px;letter-spacing:.1em;margin-bottom:16px}
+  #derbySetupScreen .derby-bats-art{inset:12% 5% 36%;opacity:.43}
+  #derbySetupScreen .derby-main-title{font-size:clamp(55px,15vw,82px)}
+  #derbySetupScreen .derby-trophy-stage{height:142px;width:78%;margin-top:9px}
+  #derbySetupScreen .derby-trophy{font-size:100px}
+  #derbySetupScreen .derby-rules{gap:6px;margin:18px 0 16px}
+  #derbySetupScreen .derby-rules div{min-height:94px;padding:9px 4px}
+  #derbySetupScreen .derby-rules div b{width:31px;height:31px;font-size:17px}
+  #derbySetupScreen .derby-rules div span{font-size:11px}
+  #derbySetupScreen .derby-rules div small{font-size:7px}
+  #derbySetupScreen .derby-footer-stamp{font-size:8px;letter-spacing:.2em}
+}
+@media(max-height:760px) and (min-width:651px){
+  #derbySetupScreen .derby-menu-card{min-height:calc(100vh - 24px);padding-top:48px;padding-bottom:18px}
+  #derbySetupScreen .derby-trophy-stage{height:130px}
+  #derbySetupScreen .derby-trophy{font-size:96px}
+  #derbySetupScreen .derby-rules{margin:14px 0}
+}
+@media(prefers-reduced-motion:reduce){#derbySetupScreen .derby-trophy{animation:none!important}}
