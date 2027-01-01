@@ -1614,7 +1614,7 @@ function pitch(){
         ball.visible=false;
         // A taken Derby pitch must not leave the game waiting forever.
         // If no swing/contact already scheduled the next pitch, restart promptly.
-        scheduleNextPitch(1450);
+        scheduleNextPitch(1550);
         return;
       }
       const inZone=isPitchInZone();
@@ -1835,7 +1835,7 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
       pendingOutcomeCall=null;
       hitBall.userData.foul=false;
       pitchResultLocked=false;
-      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(gameMode==='derby'?1600:100);
+      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(gameMode==='derby'?1700:100);
     },420);
   }
 }
@@ -2206,12 +2206,12 @@ function beginDerbyPhase(phase){
       pendingHitResult=null;pendingOutcomeCall=null;pitchResultLocked=false;
     }
     if(!active&&!hitPhysics&&!pendingHitResult&&!pendingOutcomeCall&&!nextPitchTimeout){
-      scheduleNextPitch(1450);
+      scheduleNextPitch(1550);
     }
   },1000);
   // CPU points and commentary are awarded only by the single live ball's fence-crossing event.
   // Both rounds use the same real pitcher animation and live pitch flight.
-  scheduleNextPitch(1450);
+  scheduleNextPitch(1550);
 }
 function simulateCpuDerbyRound(){
   if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
