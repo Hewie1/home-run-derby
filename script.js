@@ -1183,6 +1183,17 @@ function sayStrikeCall(){
 
 // MLB-style outcome selection: the ball's actual landing location on the field
 // determines whether it is an infield out, single, double, triple, or pop-up.
+// The painted foul lines run from +/-0.15 at the plate (z=18) to +/-35 at the outfield wall (z=-30).
+// Keep one shared geometric test for wall crossings and landing calls so the two game modes cannot disagree.
+function fairTerritoryHalfWidthAtZ(z){
+  const progress=(18-z)/48;
+  return .15+(35-.15)*progress;
+}
+function isWithinFairTerritory(x,z,edgeAllowance=0){
+  return Number.isFinite(x)&&Number.isFinite(z)
+    &&Math.abs(x)<=fairTerritoryHalfWidthAtZ(z)+edgeAllowance;
+}
+
 function classifyHitByLocation(position,launchAngleDeg=0,exitVelocityMps=0){
   const depth=18.44-position.z;
   const lateral=Math.abs(position.x);
@@ -2786,12 +2797,11 @@ function animate(now){
       const crossingT=(wallZ-hitPhysics.previousPosition.z)/(hitBall.position.z-hitPhysics.previousPosition.z);
       const crossingX=THREE.MathUtils.lerp(hitPhysics.previousPosition.x,hitBall.position.x,crossingT);
       const crossingY=THREE.MathUtils.lerp(hitPhysics.previousPosition.y,hitBall.position.y,crossingT);
-      const fairBoundary=35*(18-wallZ)/48;
-      // A fair ball that clears the actual top of the outfield wall is a home run.
-      // Do not gate this call on exit velocity or launch angle: those filters can
-      // misclassify legitimate wall-clearing contact as a single, double, or triple.
+      // Judge the interpolated crossing against the same foul-line geometry used
+      // for ground calls. A small swept-ball allowance prevents near-line fair
+      // home runs from being rejected by sub-frame/mesh-center precision.
       const clearsWall=crossingY>2.7;
-      const isFairAtWall=Math.abs(crossingX)<=fairBoundary+.75; // Include the ball's edge at the foul-line boundary.
+      const isFairAtWall=isWithinFairTerritory(crossingX,wallZ,1.5);
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
         showHomeRunDistance(hitBall.position.clone(),hitPhysics.velocity.clone(),hitPhysics.origin.clone());
@@ -2824,13 +2834,12 @@ function animate(now){
         // fall through to the fair-hit classifier, even if another flag changes.
         // Judge ordinary contact at first ground touch, before any rolling.
         const callPosition=hitPhysics?.landingPosition||hitBall.position;
-        const foulBoundary=.15+(35-.15)*(18-callPosition.z)/48;
         const isFoul=hitPhysics?.isFoulBall===true
           ||hitBall.userData.foul===true
           ||pendingOutcomeCall==='Foul'
           ||pendingHitResult.outcome==='Foul'
           ||callPosition.z>=18
-          ||Math.abs(callPosition.x)>foulBoundary+.22;
+          ||!isWithinFairTerritory(callPosition.x,callPosition.z,.45);
         if(isFoul){
           hitBall.userData.foul=true;
           if(activeUmpireStrikeSource){try{activeUmpireStrikeSource.stop();}catch(error){} activeUmpireStrikeSource=null;}
