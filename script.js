@@ -1719,6 +1719,24 @@ function launchFoulBall(contactOffsetX=0,timingOffset=0){
   hitTrail.visible=true;
   hitBall.userData.homeRunCalled=false;
   triggerBatBallAnimation(origin,contactOffsetX,0,timingOffset,.48,side*24,34,10);
+  if(gameMode==='derby'){
+    // In the timed Derby, a foul is a dead ball: call it immediately and
+    // release the pitch state after a short visual beat instead of waiting
+    // for the full foul-ball physics/landing path to finish.
+    const foulFlight=hitPhysics;
+    announceResult('Foul');
+    setTimeout(()=>{
+      if(gameMode!=='derby'||hitPhysics!==foulFlight)return;
+      hitPhysics=null;
+      hitBall.visible=false;
+      hitTrail.visible=false;
+      pendingHitResult=null;
+      pendingOutcomeCall=null;
+      hitBall.userData.foul=false;
+      pitchResultLocked=false;
+      if(!active&&!nextPitchTimeout&&!gameOver)scheduleNextPitch(180);
+    },650);
+  }
 }
 function launchHitResultWillClearFence(contactQuality){
   return contactQuality>.93&&Math.random()<.24;
