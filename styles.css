@@ -1108,3 +1108,33 @@
   #derbySetupScreen #startDerbyButton{min-height:38px;padding:5px 14px;font-size:18px}
   #derbySetupScreen .derby-footer-stamp{margin-top:4px}
 }
+
+
+/* Keep the Derby slogan crisp and the rules concise, chronological, and readable. */
+#derbySetupScreen>.derby-menu-card>.derby-tagline{
+  width:100%;
+  max-width:100%;
+  margin-left:auto;
+  margin-right:auto;
+  text-align:center;
+  white-space:nowrap;
+  font-size:clamp(9px,1.35vw,13px);
+  letter-spacing:clamp(.06em,.18vw,.14em);
+  line-height:1.25;
+}
+#derbySetupScreen .derby-rules div span{
+  line-height:1.15;
+  text-wrap:balance;
+}
+#derbySetupScreen .derby-rules div small{
+  max-width:190px;
+  text-wrap:balance;
+}
+@media(max-width:650px){
+  #derbySetupScreen>.derby-menu-card>.derby-tagline{
+    font-size:clamp(7px,2.05vw,9px);
+    letter-spacing:.055em;
+  }
+  #derbySetupScreen .derby-rules div span{font-size:clamp(9px,2.3vw,11px)}
+  #derbySetupScreen .derby-rules div small{font-size:clamp(6px,1.55vw,8px)}
+}
