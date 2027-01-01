@@ -1325,13 +1325,12 @@ function showPitchReadout(){
   const left=(projected.x*.5+.5)*innerWidth;
   const top=(-projected.y*.5+.5)*innerHeight;
   readout.textContent=Math.round(pitchReadoutVelocity)+' MPH';
-  readout.style.left='0px';
+  readout.className='pitch-readout show';
+  readout.style.left='8px';
+  readout.style.top=Math.max(8,top-18)+'px';
+  void readout.offsetWidth;
   const readoutWidth=readout.getBoundingClientRect().width||88;
   readout.style.left=Math.max(8,Math.min(innerWidth-readoutWidth-12,left+14))+'px';
-  readout.style.top=Math.max(8,top-18)+'px';
-  readout.className='pitch-readout';
-  void readout.offsetWidth;
-  readout.classList.add('show');
   window.setTimeout(()=>readout.classList.remove('show'),1400);
 }
 
