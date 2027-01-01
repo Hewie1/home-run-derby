@@ -2086,7 +2086,7 @@ function beginDerbyPhase(phase){
   if(note)note.textContent=phase==='player'?'SWING FOR THE FENCES':`${derbyOpponent.name.toUpperCase()} BATTING · WATCH THE SWINGS`;
   const needed=derbyNeededToWin(phase);
   announceDerbyCommentary(phase==='player'
-    ?(derbyPlayerScore>derbyCpuScore?'You are in the lead. Keep the home runs coming!':`You need ${needed} ${needed===1?'home run':'home runs'} to take the lead. Let's go!`)
+    ?(derbyPlayerScore>derbyCpuScore?'You are in the lead. Keep the home runs coming!':'Let’s go! Keep swinging for the fences!')
     :(derbyCpuScore>derbyPlayerScore?`${derbyOpponent.name} has the lead. Can you catch up?`:`${derbyOpponent.name} needs ${needed} ${needed===1?'home run':'home runs'} to take the lead. The pressure is on!`),true);
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
