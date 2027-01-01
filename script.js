@@ -866,9 +866,9 @@ function startScreenMusic(){
   const playPhrase=()=>{
     if(soundMuted||gameStarted||audio.state!=='running'||!welcomeScreen||welcomeScreen.classList.contains('hidden'))return;
     const now=audio.currentTime,note=melody[index%melody.length];
-    playLobbyNote(audio,note,'triangle',.075,.19,now);
-    playLobbyNote(audio,note*1.5,'sine',.026,.14,now);
-    playLobbyNote(audio,bass[Math.floor(index/4)%bass.length],'triangle',.05,.28,now);index++;
+    playLobbyNote(audio,note,'triangle',.11,.19,now);
+    playLobbyNote(audio,note*1.5,'sine',.04,.14,now);
+    playLobbyNote(audio,bass[Math.floor(index/4)%bass.length],'triangle',.075,.28,now);index++;
   };
   playPhrase();startMusicTimer=setInterval(playPhrase,210);
 }
@@ -889,9 +889,9 @@ function startPitcherMenuMusic(){
   const playPhrase=()=>{
     if(soundMuted||gameStarted||audio.state!=='running'||!isLobbyMenuVisible())return;
     const now=audio.currentTime,note=riff[index%riff.length];
-    playLobbyNote(audio,note,'sawtooth',.04,.17,now);
-    playLobbyNote(audio,note*2,'square',.014,.10,now);
-    if(index%2===0)playLobbyNote(audio,bass[Math.floor(index/2)%bass.length],'triangle',.075,.28,now);
+    playLobbyNote(audio,note,'sawtooth',.06,.17,now);
+    playLobbyNote(audio,note*2,'square',.022,.10,now);
+    if(index%2===0)playLobbyNote(audio,bass[Math.floor(index/2)%bass.length],'triangle',.11,.28,now);
     index++;
   };
   playPhrase();startMusicTimer=setInterval(playPhrase,175);
@@ -1018,7 +1018,8 @@ function ensureAudio(){
 }
 
 function startCrowdAmbience(){
-  if(!audioContext || crowdSource)return;
+  // Crowd ambience belongs to active gameplay, never the opening or setup screens.
+  if(!gameStarted||!audioContext||crowdSource)return;
   const seconds=3;
   const length=audioContext.sampleRate*seconds;
   const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
@@ -1267,6 +1268,7 @@ function playCatchSound(){
 }
 
 function playCrowdCheer(intensity=0.65){
+  if(!gameStarted)return;
   const level=THREE.MathUtils.clamp(intensity,0,1);
   noise(1.35,.048+level*.10,850);
   noise(.85,.023+level*.065,1450);
