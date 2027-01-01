@@ -1988,6 +1988,10 @@ const playByPlayLines={
   ],
   'Simulate':['SIMULATING THE CPU ROUND! LET US SEE THAT SCORE!!!']
 };
+function hypeLine(line){
+  const words=String(line||'').toUpperCase();
+  return `OH MY GOODNESS!!! ${words} LET’S GOOOOOO!!!`;
+}
 function announceDerbyCommentary(line,force=false){
   if(gameMode!=='derby'||soundMuted||!('speechSynthesis' in window)||!line)return;
   const now=Date.now();
