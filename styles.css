@@ -997,3 +997,43 @@
 @media(max-width:650px){
   #derbySetupScreen .derby-game-modes-button{top:8px!important;left:8px!important}
 }
+
+
+/* Diamond Live's opening screens explain both real game modes at a glance. */
+.mode-card{
+  width:min(900px,calc(100% - 36px));
+  padding:clamp(28px,4.5vw,54px);
+  border:2px solid rgba(255,231,171,.8);
+  border-radius:26px;
+  background:linear-gradient(145deg,rgba(8,30,47,.97),rgba(12,54,65,.96) 55%,rgba(31,57,57,.97));
+  box-shadow:0 24px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.mode-card .lobby-topline{color:#f8d98c}
+.mode-card .start-brand{font-size:clamp(48px,7vw,76px);line-height:.94;color:#fff4d5;text-shadow:0 4px 0 #173e50}
+.mode-card .start-brand span{display:block;margin:4px 0 0;color:#ffcf68}
+.mode-card>p{font-size:clamp(10px,1.2vw,13px);letter-spacing:.2em;color:#d6e7e4}
+.mode-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0 20px}
+.mode-choices button{
+  min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:24px 20px;border:2px solid rgba(255,255,255,.24);border-radius:20px;
+  background:linear-gradient(155deg,rgba(25,79,91,.96),rgba(8,28,45,.98));
+  color:#fff;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.mode-choices button:first-child{border-color:#f5d17d;background:linear-gradient(155deg,#315e4e,#102f3b)}
+.mode-choices button:last-child{border-color:#f18b72;background:linear-gradient(155deg,#75413d,#2a2638)}
+.mode-choices button:hover{transform:translateY(-5px);box-shadow:0 12px 26px #0007}
+.mode-choices button>b{font-size:42px;filter:drop-shadow(0 4px 4px #0007)}
+.mode-choices button>span{font:900 clamp(25px,3.3vw,36px)/1 "Barlow Condensed";letter-spacing:.06em;color:#ffe29a}
+.mode-choices button>small{max-width:300px;min-height:38px;font:600 12px/1.5 Inter,sans-serif;color:#e3eeee}
+.mode-choices button>em{font:900 11px Inter,sans-serif;letter-spacing:.1em;color:#fff;text-decoration:none;font-style:normal}
+.mode-card .lobby-bottom{color:#d8e6dc}
+.welcome-content h1{font-size:clamp(34px,5.5vw,56px)}
+.welcome-content p{font-size:clamp(13px,1.5vw,17px)}
+@media(max-width:620px){
+  .mode-card{padding:26px 16px;width:calc(100% - 22px)}
+  .mode-choices{grid-template-columns:1fr;gap:11px;margin:18px 0 14px}
+  .mode-choices button{min-height:150px;padding:17px 14px;gap:7px}
+  .mode-choices button>b{font-size:32px}
+  .mode-choices button>span{font-size:27px}
+  .mode-choices button>small{min-height:0;font-size:11px}
+}
