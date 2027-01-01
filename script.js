@@ -1856,6 +1856,9 @@ function startHomeRunDerby(){
   beginDerbyPhase(derbyOrder[0]);
 }
 function simulateCpuHomeRunAttempt(){
+  // Most CPU swings are misses or non-home-run contact; only a minority
+  // produce a batted ball that is eligible for the fence test.
+  if(Math.random()>.34)return false;
   // Generate a plausible batted-ball trajectory and award a point only if it
   // physically crosses the modeled outfield wall above its top and in fair territory.
   const exitMph=88+Math.random()*24;
