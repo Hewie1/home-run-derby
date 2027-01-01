@@ -517,8 +517,8 @@ const derbyLegends=[
 {legend:true,name:'Yordan Álvarez',hand:'L',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
 {legend:true,name:'Giancarlo Stanton',hand:'R',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
 {legend:true,name:'Manny Machado',hand:'R',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x2f241d},
-{legend:true,name:'Trea Turner',hand:'R',rating:95,skin:0xc58e6b,hair:0x493326,uniform:0x9b2437},
-{legend:true,name:'Paul Goldschmidt',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+
+
 {legend:true,name:'Ichiro Suzuki',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
 {legend:true,name:'Alex Rodriguez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
 {legend:true,name:'Miguel Cabrera',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
@@ -530,7 +530,7 @@ const derbyLegends=[
 {legend:true,name:'Mark McGwire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
 {legend:true,name:'Cal Ripken Jr.',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
 {legend:true,name:'Nolan Arenado',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x0c2340},
-{legend:true,name:'Corey Seager',hand:'L',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x005a9c}
+
 ];
 const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true);
 function applyDerbyBatterAppearance(asOpponent){
