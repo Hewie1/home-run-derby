@@ -378,3 +378,15 @@
 .journey-map-stops span.locked:after{content:'LOCKED';background:#26313a;color:#c4cbd1;border-color:#aab4bc55}
 #game:not(.game-active) .journey-hud{display:none}
 #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-hud{display:block}
+
+
+/* Live At-Bats rules are part of the Pitcher Quest pre-game journey screen. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{height: min(650px,calc(100vh - 128px));overflow-y:auto;scrollbar-width:thin;padding:13px 14px 15px;}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{height:205px;}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card{position:relative;z-index:3;margin:10px 2px 0;padding:11px 12px;border:1px solid #f4d28b66;border-radius:14px;background:linear-gradient(145deg,#071b1ceF,#142c27f2);color:#f6f0d8;box-shadow:0 5px 18px #0004;animation:live-rules-enter .55s ease both;}
+.live-rules-title{display:flex;align-items:center;gap:7px;color:#ffe39b;font:900 13px 'Barlow Condensed';letter-spacing:.12em}.live-rules-title span{font-size:16px}.live-rules-title em{margin-left:auto;color:#a9d9a0;font:800 7px Inter,sans-serif;letter-spacing:.12em;font-style:normal}
+.live-rules-card>p{margin:5px 0 8px;color:#fff;font:700 10px Inter,sans-serif}.live-rules-card>p strong{color:#ffe39b;font-size:14px}
+.live-rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.live-rules-grid span{display:flex;flex-direction:column;gap:2px;padding:6px 5px;border-radius:8px;background:#ffffff0b;color:#dce8d7;font:700 8px Inter,sans-serif}.live-rules-grid b{color:#ffe39b;font:900 13px 'Barlow Condensed'}
+.live-rules-card>small{display:block;margin-top:8px;color:#b8cbb7;font:600 8px/1.45 Inter,sans-serif}
+@keyframes live-rules-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{top:78px;width:min(340px,calc(100vw - 20px));height:calc(100vh - 90px);padding:10px}#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{height:174px}.live-rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-rules-card{padding:9px}}
