@@ -34,7 +34,7 @@
         <p>ONE BALLPARK. TWO WAYS TO PLAY.</p>
         <div class="mode-choices" id="modeChoices">
           <button type="button" data-mode="live" aria-label="Choose Live At-Bats"><b>⚾</b><span>BATTER QUEST</span><small>Play live at-bats, earn points, beat eight pitchers, and become the champion.</small><em>START YOUR JOURNEY ➜</em></button>
-          <button type="button" data-mode="derby" aria-label="Choose Home Run Derby"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Hit bombs. Beat the CPU.</small><em>CHOOSE HOME RUN DERBY ➜</em></button>
+          <button type="button" data-mode="derby" aria-label="Choose Home Run Derby"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Hit bombs. Face an MLB legend.</small><em>CHOOSE HOME RUN DERBY ➜</em></button>
         </div>
         <div class="lobby-bottom"><span>YOUR GAME. YOUR MOMENT.</span><span>LET'S PLAY!</span></div>
       </div>
@@ -75,9 +75,9 @@
         </div>
         <p class="derby-tagline">60 SECONDS. ONE GOAL. SEND IT INTO ORBIT.</p>
         <div class="derby-rules" aria-label="How to win">
-          <div><b>⏱</b><span>60 SECONDS EACH</span><small>You hit first. The CPU takes its turn next.</small></div>
+          <div><b>⏱</b><span>60 SECONDS EACH</span><small>You hit first. A randomly selected MLB legend follows.</small></div>
           <div><b>⚾</b><span>1 HR = 1 POINT</span><small>Every home run adds one point to your score.</small></div>
-          <div><b>🏆</b><span>HIGH SCORE WINS</span><small>Finish with more points than the CPU to win.</small></div>
+          <div><b>🏆</b><span>HIGH SCORE WINS</span><small>Finish with more points than your MLB legend opponent to win.</small></div>
         </div>
         <div class="setup-actions"><button id="startDerbyButton" type="button">START THE DERBY! <span>➜</span></button></div>
         <div class="derby-footer-stamp">LIGHTS ON. CROWD LOUD. LET IT FLY.</div>
@@ -92,7 +92,7 @@
       <div class="derby-round" id="derbyRound">PLAYER DERBY</div><div class="derby-stadium-label" id="derbyStadiumName">BALLPARK SELECTED FOR THIS DERBY</div>
       <div class="derby-clock" id="derbyClock">1:00</div>
       <div class="derby-hud-note" id="derbyHudNote">EVERY HOME RUN = 1 POINT</div>
-      <button id="derbySkipCpu" class="derby-skip hidden" type="button" onclick="skipCpuDerbyRound()">SKIP CPU ROUND »</button>
+      <button id="derbySkipCpu" class="derby-skip hidden" type="button" onclick="skipCpuDerbyRound()">SKIP OPPONENT ROUND »</button>
     </section>
     <section id="journeyHud" class="journey-hud" aria-label="Batter Quest progression map">
 <div class="journey-map-heading"><div class="journey-map-kicker">DIAMOND LIVE · CAMPAIGN</div><b id="journeyTitle">BATTER QUEST</b><div class="journey-map-subtitle">BEAT EVERY PITCHER · CLAIM THE TITLE</div></div><button id="switchGameModeFromJourney" class="back-menu-button journey-game-modes-button" type="button">‹ GAME MODES</button>
