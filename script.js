@@ -2065,7 +2065,7 @@ function checkGameOver(){
     batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
     applySelectedPitcher();updateDuelScore();updateCount();
     const progress=document.getElementById('journeyProgress');
-    if(progress)progress.innerHTML=journeyPitchers.map((key,index)=>`<span class="${index<journeyIndex?'done':index===journeyIndex?'current':''}">${index+1}</span>`).join('<i></i>');
+    if(progress)Array.from(progress.querySelectorAll('span')).forEach((stop,index)=>{stop.classList.toggle('done',index<journeyIndex);stop.classList.toggle('current',index===journeyIndex);stop.setAttribute('aria-label',`Level ${index+1}: ${journeyNames[index]}`);});
     const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'NEXT CHALLENGE';
     message(journeyIndex===journeyPitchers.length-1?'FINAL BOSS: RANDY JOHNSON!':`LEVEL ${journeyIndex+1}: ${journeyNames[journeyIndex]}!`,true);
     scheduleNextPitch(2600);return;
