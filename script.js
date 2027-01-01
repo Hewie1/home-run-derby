@@ -1642,34 +1642,8 @@ function swing(){
   pci.dataset.contact=pciGrade;
   if(pci.contactGradeTimer)clearTimeout(pci.contactGradeTimer);
   pci.contactGradeTimer=setTimeout(()=>{pci.dataset.contact='';},850);
-  // Near-miss swings around the edge of the PCI are more likely to nick
-  // the ball foul, including slightly early or late contact.
-  const edgeContact=Math.max(Math.abs(pciOffsetX),Math.abs(pciOffsetY));
-  if(timingError<=.075 && pciError>.22 && edgeContact>.20){
-    const foulChance=THREE.MathUtils.clamp(.16+(edgeContact-.20)*.42+(0.075-timingError)*.9,.16,.58);
-    if(Math.random()<foulChance){
-      // Cut off any strike recording that may already have started as the swing reaches contact.
-      if(activeUmpireStrikeSource){
-        try{activeUmpireStrikeSource.stop();}catch(error){}
-        activeUmpireStrikeSource=null;
-      }
-      // Stop the delayed pitch-at-plate callback from announcing a strike after foul contact.
-      clearTimeout(pitchTimeout);
-      clearTimeout(pitchSfxTimeout);
-      pitchResultLocked=true;
-      // A foul strike is charged once, after the ball is confirmed foul on landing.
-      playMissSound();
-      // Wait until the ball lands before announcing the foul.
-      playHitSound(.55);
-      active=false;
-      hitBall.userData.foul=true;
-      pendingOutcomeCall='Foul';
-      pendingHitResult={outcome:'Foul',batterPoints:0,pitcherPoints:0};
-      launchFoulBall(pciOffsetX,(p-.92)/.20);
-      updateCount();
-      return;
-    }
-  }
+  // Off-center contact is not automatically foul. The batted ball's actual
+  // flight and landing position determine whether it is fair or foul.
   // A wider contact window allows early/late and off-center contact to produce
   // weak or sharply redirected hits instead of turning every imperfect swing into a miss.
   if(timingError>.075 || pciError>.62){
@@ -2078,16 +2052,8 @@ function swingHomeRunDerby(now){
     scheduleNextPitch(420);
     return;
   }
-  // Very early/late or glancing contact can produce a foul instead of a fair ball.
-  if((timingError>.075||pciError>.78)&&Math.random()<.32){
-    playHitSound(.48);
-    active=false;
-    hitBall.userData.foul=true;
-    pendingOutcomeCall='Foul';
-    pendingHitResult={outcome:'Foul',batterPoints:0,pitcherPoints:0};
-    launchFoulBall(pciOffsetX,(pitchProgress-.94)/.13);
-    return;
-  }
+  // Even imperfect edge contact remains a live batted ball when contact is made.
+  // Fair/foul is decided from its trajectory, not a random PCI-edge penalty.
   const timingQuality=1-THREE.MathUtils.clamp(timingError/.13,0,1);
   const pciQuality=1-THREE.MathUtils.clamp(pciError/1.05,0,1);
   const contactQuality=THREE.MathUtils.clamp(.62+timingQuality*.22+pciQuality*.16,.58,1);
@@ -2810,7 +2776,7 @@ function animate(now){
       // Do not gate this call on exit velocity or launch angle: those filters can
       // misclassify legitimate wall-clearing contact as a single, double, or triple.
       const clearsWall=crossingY>2.7;
-      const isFairAtWall=Math.abs(crossingX)<=fairBoundary;
+      const isFairAtWall=Math.abs(crossingX)<=fairBoundary+.75; // Include the ball's edge at the foul-line boundary.
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
         showHomeRunDistance(hitBall.position.clone(),hitPhysics.velocity.clone(),hitPhysics.origin.clone());
