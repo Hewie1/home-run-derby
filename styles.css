@@ -1884,3 +1884,95 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   #game #swingButton b{font-size:clamp(23px,6vw,29px)!important}
   #game #swingButton small{font-size:11px!important}
 }
+
+
+/* FINAL PRESENTATION PASS: larger, clearer type and more substantial controls across the entire experience. */
+#game :is(.welcome-screen,.start-screen,#journeyHud,#derbySetupScreen,.top-hud,.duel-hud,.derby-hud,.bottom-panel,.opponents,.game-over-screen,.quest-victory-screen) :is(h1,h2,h3,p,span,strong,b,small,label,em,a,button){
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  font-weight:850!important;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+#game :is(.welcome-screen,.start-screen,#journeyHud,#derbySetupScreen) :is(p,small,label,.lobby-topline,.lobby-bottom,.journey-map-kicker,.journey-map-subtitle,.journey-map-footer,.journey-stadium-preview,.derby-footer-stamp,.welcome-footer,.welcome-kicker,.live-rules-grid span){
+  font-size:clamp(14px,1.3vw,19px)!important;
+  line-height:1.22!important;
+  letter-spacing:.045em!important;
+}
+#game :is(.welcome-screen,.start-screen,#journeyHud,#derbySetupScreen) :is(button,.mode-choices button,.pitcher-choices button){
+  font-size:clamp(18px,1.7vw,24px)!important;
+  line-height:1.12!important;
+  letter-spacing:.055em!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.28);
+}
+#game .welcome-content p{font-size:clamp(16px,1.7vw,21px)!important}
+#game .welcome-kicker,#game .welcome-footer{font-size:clamp(13px,1.25vw,17px)!important}
+#game .lobby-topline,#game .lobby-bottom{font-size:clamp(14px,1.3vw,18px)!important}
+#game .mode-choices button span{font-size:clamp(25px,2.5vw,34px)!important}
+#game .mode-choices button small{font-size:clamp(15px,1.4vw,19px)!important}
+#game .mode-choices button em{font-size:clamp(14px,1.3vw,18px)!important}
+#game .pitcher-choices button span{font-size:clamp(24px,2.3vw,32px)!important}
+#game .pitcher-choices button small{font-size:clamp(14px,1.3vw,18px)!important}
+#game .pitcher-choices button em{font-size:clamp(13px,1.2vw,16px)!important}
+#game .derby-main-title{font-size:clamp(54px,7vw,88px)!important}
+#game .derby-logo-small,#game .derby-championship{font-size:clamp(15px,1.5vw,20px)!important}
+#game .derby-rules span{font-size:clamp(19px,1.8vw,25px)!important}
+#game .derby-rules small{font-size:clamp(14px,1.3vw,18px)!important;line-height:1.25!important}
+#game .journey-map-heading b{font-size:clamp(35px,4.5vw,58px)!important}
+#game .journey-map-kicker,#game .journey-map-subtitle{font-size:clamp(14px,1.35vw,18px)!important}
+#game .journey-stage-readout span{font-size:clamp(15px,1.4vw,19px)!important}
+#game .journey-stage-readout strong{font-size:clamp(26px,2.7vw,36px)!important}
+#game .journey-stop{font-size:clamp(20px,2vw,27px)!important}
+#game .journey-map-footer,#game .journey-stadium-preview{font-size:clamp(14px,1.35vw,18px)!important}
+#game .live-rules-title b{font-size:clamp(23px,2.2vw,30px)!important}
+#game .live-rules-title em{font-size:clamp(13px,1.2vw,16px)!important}
+#game .live-rules-card p{font-size:clamp(16px,1.5vw,21px)!important}
+#game .live-rules-grid b{font-size:clamp(22px,2vw,28px)!important}
+#game .live-rules-card>small{font-size:clamp(13px,1.2vw,16px)!important}
+#game .top-hud{min-height:58px!important}
+#game .top-hud .brand{font-size:clamp(25px,2.6vw,34px)!important}
+#game .top-hud .matchup span{font-size:clamp(14px,1.45vw,19px)!important}
+#game .top-hud .matchup strong{font-size:clamp(26px,3vw,39px)!important}
+#game .duel-hud{min-height:76px!important}
+#game .duel-hud :is(.duel-score span,.at-bat span,.count){font-size:clamp(16px,1.6vw,21px)!important}
+#game .duel-hud :is(.duel-score b,.at-bat b){font-size:clamp(40px,4vw,54px)!important}
+#game .duel-hud .count b{font-size:clamp(31px,3.2vw,42px)!important}
+#game .derby-hud :is(.derby-round,.derby-stadium-label,.derby-hud-note){font-size:clamp(15px,1.5vw,20px)!important}
+#game .derby-hud .derby-clock{font-size:clamp(40px,4.5vw,58px)!important}
+#game .derby-hud .derby-skip{font-size:clamp(16px,1.6vw,21px)!important;padding:12px 18px!important}
+#game .pitcher-card .number{font-size:clamp(40px,4vw,52px)!important}
+#game .pitcher-card :is(small,#pitchRepertoire){font-size:clamp(13px,1.2vw,17px)!important}
+#game .pitcher-card strong{font-size:clamp(27px,2.8vw,37px)!important}
+#game .ratings span{font-size:clamp(13px,1.25vw,17px)!important}
+#game .ratings b{font-size:clamp(28px,2.8vw,37px)!important}
+#game #swingButton{min-height:66px!important}
+#game #swingButton b{font-size:clamp(32px,3.2vw,42px)!important}
+#game #swingButton small{font-size:clamp(13px,1.3vw,17px)!important}
+#game .opponents button{min-width:94px!important;min-height:58px!important;padding:7px!important}
+#game .opponents button b{font-size:clamp(18px,1.8vw,23px)!important}
+#game .opponents button span{font-size:clamp(13px,1.25vw,17px)!important}
+#game .pitch-readout,#game .pitch-info span{font-size:clamp(17px,1.7vw,22px)!important}
+#game .pitch-info b{font-size:clamp(31px,3vw,40px)!important}
+#game #contactMessage{font-size:clamp(58px,8vw,96px)!important;font-weight:900!important}
+#game .game-over-card h1,#game .quest-victory-card h1{font-size:clamp(58px,7vw,88px)!important}
+#game .game-over-card p,#game .quest-victory-card p,#game .quest-victory-score{font-size:clamp(23px,2.5vw,33px)!important}
+#game .game-over-card button,#game .quest-victory-card button{font-size:clamp(25px,2.6vw,34px)!important;padding:16px 30px!important}
+#game :is(.back-menu-button,.setup-actions button){min-height:48px!important;padding:12px 20px!important;font-size:clamp(16px,1.5vw,20px)!important}
+#game button{font-weight:900!important}
+@media(max-width:700px){
+ #game :is(.welcome-screen,.start-screen,#journeyHud,#derbySetupScreen) :is(p,small,label,.lobby-topline,.lobby-bottom,.journey-map-kicker,.journey-map-subtitle,.journey-map-footer,.journey-stadium-preview,.derby-footer-stamp,.welcome-footer,.welcome-kicker){font-size:clamp(12px,3.5vw,16px)!important}
+ #game .mode-choices button span,#game .pitcher-choices button span{font-size:clamp(21px,5.8vw,27px)!important}
+ #game .mode-choices button small,#game .pitcher-choices button small{font-size:clamp(12px,3.3vw,15px)!important}
+ #game .derby-main-title{font-size:clamp(44px,12vw,66px)!important}
+ #game .journey-map-heading b{font-size:clamp(30px,8vw,42px)!important}
+ #game .journey-stage-readout strong{font-size:clamp(21px,5.8vw,28px)!important}
+ #game .top-hud .brand{font-size:clamp(20px,5.3vw,26px)!important}
+ #game .top-hud .matchup span{font-size:clamp(11px,3vw,14px)!important}
+ #game .top-hud .matchup strong{font-size:clamp(20px,5.5vw,27px)!important}
+ #game .duel-hud :is(.duel-score span,.at-bat span,.count){font-size:clamp(12px,3.3vw,16px)!important}
+ #game .duel-hud :is(.duel-score b,.at-bat b){font-size:clamp(30px,8vw,40px)!important}
+ #game .pitcher-card strong{font-size:clamp(21px,5.5vw,27px)!important}
+ #game .pitcher-card :is(small,#pitchRepertoire){font-size:11px!important}
+ #game #swingButton b{font-size:clamp(24px,6.5vw,31px)!important}
+ #game .derby-hud .derby-clock{font-size:clamp(34px,9vw,46px)!important}
+ #game .opponents button{min-width:78px!important}
+}
