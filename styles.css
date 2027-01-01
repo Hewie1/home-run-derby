@@ -985,3 +985,15 @@
   #derbySetupScreen .derby-rules{margin:14px 0}
 }
 @media(prefers-reduced-motion:reduce){#derbySetupScreen .derby-trophy{animation:none!important}}
+
+/* Keep Derby navigation pinned to the upper-left edge of the screen. */
+#derbySetupScreen .derby-game-modes-button{
+  position:fixed!important;top:14px!important;left:14px!important;right:auto!important;
+  z-index:10050!important;pointer-events:auto!important;
+}
+#derbySetupScreen #startDerbyButton{
+  font-size:clamp(23px,3.2vw,32px);
+}
+@media(max-width:650px){
+  #derbySetupScreen .derby-game-modes-button{top:8px!important;left:8px!important}
+}
