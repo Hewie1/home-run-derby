@@ -2111,6 +2111,8 @@ function beginDerbyPhase(phase){
   applyDerbyBatterAppearance(phase==='cpu');
   // Mirror the batter across the plate for left-handed CPU legends.
   const battingHand=phase==='cpu'?(derbyOpponent?.hand||'R'):'R';
+  // Mirror the complete batter model for left-handed opponents. The swing
+  // animation itself stays identical; the reflection flips its direction.
   batter.userData.battingHand=battingHand;
   batter.scale.set(battingHand==='L' ? -.92 : .92,.92,.92);
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':`${derbyOpponent.name} · 60-SECOND DERBY`;
@@ -2758,7 +2760,7 @@ function animate(now){
       const leadLegKick=kickRise*(1-kickFall);
       const leadLegStride=THREE.MathUtils.smoothstep(swingProgress,.48,.72);
       batterLegs.forEach(leg=>{
-        const lead=leg.userData.personLeg===(batter.userData.battingHand==='L'?'left':'right');
+        const lead=leg.userData.personLeg==='right';
         const basePosition=leg.userData.basePosition;
         const baseRotation=leg.userData.baseRotation;
         leg.position.copy(basePosition);
@@ -2773,7 +2775,7 @@ function animate(now){
         }
       });
       batterFeet.forEach(foot=>{
-        const lead=foot.userData.personFoot===(batter.userData.battingHand==='L'?'left':'right');
+        const lead=foot.userData.personFoot==='right';
         foot.position.copy(foot.userData.basePosition);
         foot.rotation.copy(foot.userData.baseRotation);
         if(lead){
@@ -2898,7 +2900,7 @@ function animate(now){
     const rise=THREE.MathUtils.smoothstep(kickProgress,.02,.34);
     const plant=THREE.MathUtils.smoothstep(kickProgress,.58,.88);
     const visibleLegLift=rise*(1-plant);
-    const leadSide=batter.userData.battingHand==='L'?'left':'right';
+    const leadSide='right';
     batterLegs.forEach(leg=>{
       const lead=leg.userData.personLeg===leadSide;
       leg.position.copy(leg.userData.basePosition);
