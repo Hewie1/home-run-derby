@@ -1855,6 +1855,70 @@ function startHomeRunDerby(){
   derbyOrder=Math.random()<.5?['player','cpu']:['cpu','player'];
   beginDerbyPhase(derbyOrder[0]);
 }
+function simulateCpuHomeRunAttempt(){
+  // Most CPU swings are misses or non-home-run contact; only a minority
+  // produce a batted ball that is eligible for the fence test.
+  if(Math.random()>.34)return false;
+  // Generate a plausible batted-ball trajectory and award a point only if it
+  // physically crosses the modeled outfield wall above its top and in fair territory.
+  const exitMph=88+Math.random()*24;
+  const launchDeg=18+Math.random()*25;
+  const sprayDeg=-32+Math.random()*64;
+  const speed=(exitMph*.44704)*1.05;
+  const launch=THREE.MathUtils.degToRad(launchDeg);
+  const spray=THREE.MathUtils.degToRad(sprayDeg);
+  const vx=Math.sin(spray)*speed*Math.cos(launch);
+  const vy=speed*Math.sin(launch);
+  const vz=-Math.cos(spray)*speed*Math.cos(launch);
+  const originY=1.35;
+  const wallZ=-30.2;
+  const t=(wallZ-18)/vz;
+  if(!Number.isFinite(t)||t<=0)return false;
+  const x=vx*t;
+  const y=originY+vy*t-.5*9.81*t*t;
+  const fairBoundary=35*(18-wallZ)/48;
+  return y>2.7&&Math.abs(x)<=fairBoundary;
+}
+function showHomeRunDistance(worldPosition,velocity,origin){
+  const viewportEl=document.getElementById('viewport');
+  if(!viewportEl)return;
+  let label=document.getElementById('homeRunDistanceCallout');
+  if(!label){
+    label=document.createElement('div');
+    label.id='homeRunDistanceCallout';
+    Object.assign(label.style,{position:'absolute',zIndex:'30',pointerEvents:'none',padding:'9px 15px',borderRadius:'999px',background:'linear-gradient(135deg,rgba(7,19,34,.94),rgba(25,48,75,.88))',border:'1px solid rgba(255,226,155,.85)',color:'#fff4d2',font:'900 20px/1.1 system-ui,sans-serif',letterSpacing:'1.1px',textShadow:'0 2px 8px rgba(0,0,0,.7)',boxShadow:'0 8px 28px rgba(0,0,0,.32)',whiteSpace:'nowrap',opacity:'0',transform:'translate(-50%,-50%) scale(.82)',transition:'opacity 420ms ease, transform 520ms cubic-bezier(.2,.8,.2,1)'});
+    viewportEl.appendChild(label);
+  }
+  const dx=worldPosition.x-origin.x,dz=worldPosition.z-origin.z;
+  const a=-4.905,b=velocity.y,c=origin.y;
+  const discriminant=b*b-4*a*c;
+  const flightTime=discriminant>0?(-b-Math.sqrt(discriminant))/(2*a):0;
+  const range=Math.hypot(velocity.x*flightTime,velocity.z*flightTime);
+  const feet=Math.max(1,Math.round(range*8.25));
+  label.textContent=feet+' FT';
+  label.dataset.expires=String(performance.now()+3200);
+  label.dataset.worldX=String(worldPosition.x);
+  label.dataset.worldY=String(worldPosition.y+.9);
+  label.dataset.worldZ=String(worldPosition.z);
+  label.style.opacity='1';
+  label.style.transform='translate(-50%,-50%) scale(1)';
+}
+function updateHomeRunDistanceCallout(){
+  const label=document.getElementById('homeRunDistanceCallout');
+  const viewportEl=document.getElementById('viewport');
+  if(!label||!viewportEl||!label.dataset.worldX)return;
+  const now=performance.now();
+  if(now>=Number(label.dataset.expires)){
+    label.style.opacity='0';
+    label.style.transform='translate(-50%,-75%) scale(1.08)';
+    label.dataset.worldX='';
+    return;
+  }
+  const point=new THREE.Vector3(Number(label.dataset.worldX),Number(label.dataset.worldY),Number(label.dataset.worldZ)).project(camera);
+  const rect=viewportEl.getBoundingClientRect();
+  label.style.left=((point.x+1)*.5*rect.width)+'px';
+  label.style.top=((1-point.y)*.5*rect.height)+'px';
+}
 function beginDerbyPhase(phase){
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
@@ -1916,15 +1980,18 @@ function beginDerbyPhase(phase){
       scheduleNextPitch(250);
     }
   },1000);
-  // The CPU actively takes swings during its round, with a much stronger scoring rate.
+  // CPU scoring is resolved from a simulated batted-ball trajectory below.
+  // Never award a point merely because a timer tick or random roll occurred.
+  // CPU makes one modeled swing opportunity per interval; only trajectories
+  // that clear the fair wall can increment the scoreboard.
   if(phase==='cpu'){
     derbyCpuInterval=setInterval(()=>{
       if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||Date.now()>=derbyPhaseEnd)return;
-      if(Math.random()<.70){
+      if(simulateCpuHomeRunAttempt()){
         pitcherScore+=1;derbyCpuScore=pitcherScore;updateDuelScore();
         announcePlayByPlay('CpuHomeRun');playCrowdCheer(.55);
       }
-    },1800);
+    },2600);
   }
   // Both rounds use the same real pitcher animation and live pitch flight.
   scheduleNextPitch(650);
@@ -1934,17 +2001,7 @@ function skipCpuDerbyRound(){
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-  // Keep any home runs already earned, then simulate the CPU's remaining
-  // plate appearances instead of ending the round at its current score.
-  const elapsedMs=Math.max(0,60000-(derbyPhaseEnd-Date.now()));
-  const remainingPitches=Math.max(0,Math.ceil((60000-elapsedMs)/1800));
-  let simulatedHomeRuns=0;
-  for(let i=0;i<remainingPitches;i++){
-    if(Math.random()<.70)simulatedHomeRuns++;
-  }
-  pitcherScore+=simulatedHomeRuns;
-  derbyCpuScore=pitcherScore;
-  updateDuelScore();
+  // Skipping ends the CPU turn at its earned score. No phantom home runs.
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
@@ -2189,6 +2246,7 @@ function keepPitcherSupportFootPlanted(plantedSide,footYaw){
 let previousAnimationFrame=0;
 function animate(now){
   requestAnimationFrame(animate);
+  updateHomeRunDistanceCallout();
   const frameDelta=previousAnimationFrame?Math.min(.05,Math.max(0,(now-previousAnimationFrame)/1000)):0;
   previousAnimationFrame=now;
   const windDuration=current==='skenes'?1900:current==='chapman'?2600:1600;
@@ -2686,6 +2744,7 @@ function animate(now){
       const isFairAtWall=Math.abs(crossingX)<=fairBoundary;
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
+        showHomeRunDistance(hitBall.position.clone(),hitPhysics.velocity.clone(),hitPhysics.origin.clone());
         if(gameMode==='derby'){
           // Award the Derby point as soon as the ball clears the fence.
           // No play-by-play or result banner for fair contact in Derby.
