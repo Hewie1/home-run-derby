@@ -556,3 +556,7 @@
 @keyframes quest-trophy-bounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
 @keyframes quest-spark-float{0%,100%{transform:translateY(0) rotate(-10deg);opacity:.55}50%{transform:translateY(-17px) rotate(15deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.quest-victory-screen,.quest-victory-card,.quest-victory-trophy,.quest-victory-sparks span{animation:none!important}}
+
+/* Keep the Pitcher Quest mode switch clear and its progress note readable. */
+.journey-progress-note{margin:0 auto 12px!important;max-width:520px;color:#d8f1d5!important;font-size:clamp(10px,1.25vw,13px)!important;font-weight:800;letter-spacing:.045em;text-align:center}
+#backToModesFromPitcher{min-width:150px}
