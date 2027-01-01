@@ -1976,3 +1976,139 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
  #game .derby-hud .derby-clock{font-size:clamp(34px,9vw,46px)!important}
  #game .opponents button{min-width:78px!important}
 }
+
+
+/* Restore Batter Quest's exact pre-latest typography scale and map presentation.
+   Keep the newer styling isolated to the other screens and Derby. */
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
+  font-family:Inter,sans-serif!important;
+}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud :is(p,span,strong,b,small,button){
+  font-family:Inter,sans-serif!important;
+  font-weight:initial!important;
+}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker{font:800 8px Inter,sans-serif!important;letter-spacing:.2em!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{font:900 clamp(38px,5.3vw,68px)/.95 "Barlow Condensed",Impact,sans-serif!important;letter-spacing:.08em!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-subtitle{font:700 8px Inter,sans-serif!important;letter-spacing:.14em!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout span{font:800 8px Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout strong{font:900 15px "Barlow Condensed",Impact,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer{font:800 7px Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer b{font-size:7px!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview span{font:900 clamp(11px,1.2vw,15px) Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview b{font:900 10px Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-title{font:900 13px "Barlow Condensed",Impact,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-title em{font:800 7px Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card>p{font:700 10px Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card>p strong{font-size:14px!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid span{font:700 8px Inter,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid b{font:900 13px "Barlow Condensed",Impact,sans-serif!important}
+#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card>small{font:600 8px/1.45 Inter,sans-serif!important}
+#pitcherScreen .pitcher-menu-card .start-brand{font-size:clamp(42px,6vw,66px)!important}
+#pitcherScreen .pitcher-menu-card p{font-size:11px!important;letter-spacing:.25em!important}
+#pitcherScreen .pitcher-menu-card .pitcher-choices button span{font-size:23px!important}
+#pitcherScreen .pitcher-menu-card .pitcher-choices button small{font-size:12px!important}
+#pitcherScreen .pitcher-menu-card .pitcher-choices button em{font-size:10px!important}
+#pitcherScreen .pitcher-menu-card .setup-actions button{font-size:clamp(14px,1.25vw,18px)!important}
+@media(max-width:700px){
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{font-size:clamp(30px,8vw,42px)!important}
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker{font-size:6px!important}
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-subtitle{font-size:6px!important}
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout span{font-size:6px!important}
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout strong{font-size:11px!important}
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer,
+ #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer b{font-size:5px!important}
+ #pitcherScreen .pitcher-menu-card .pitcher-choices button span{font-size:16px!important}
+ #pitcherScreen .pitcher-menu-card .pitcher-choices button small,
+ #pitcherScreen .pitcher-menu-card .pitcher-choices button em{font-size:7px!important}
+}
+
+/* Make the game-mode start card more spacious without stretching the controls. */
+#startScreen .mode-card{
+  width:min(1040px,calc(100% - 36px))!important;
+  padding:clamp(38px,5vw,66px) clamp(34px,5vw,64px)!important;
+}
+#startScreen .mode-card .start-brand{font-size:clamp(58px,7vw,84px)!important}
+#startScreen .mode-card>p{font-size:clamp(13px,1.4vw,17px)!important}
+#startScreen .mode-choices{gap:clamp(16px,2vw,24px)!important}
+#startScreen .mode-choices button{
+  min-height:clamp(190px,23vh,250px)!important;
+  padding:clamp(18px,2.4vw,28px)!important;
+}
+#startScreen .mode-choices button span{font-size:clamp(30px,3vw,40px)!important}
+#startScreen .mode-choices button small{font-size:clamp(15px,1.35vw,18px)!important;line-height:1.35!important}
+@media(max-width:700px){
+ #startScreen .mode-card{width:calc(100% - 20px)!important;padding:28px 16px!important}
+ #startScreen .mode-choices{gap:10px!important}
+ #startScreen .mode-choices button{min-height:148px!important;padding:12px 9px!important}
+ #startScreen .mode-choices button span{font-size:clamp(20px,5.2vw,25px)!important}
+ #startScreen .mode-choices button small{font-size:clamp(11px,3vw,14px)!important}
+}
+
+/* Home Run Derby gameplay: compact broadcast stack with a clean, non-overlapping score panel. */
+#game.derby-active .derby-hud{
+  top:62px!important;
+  width:min(660px,calc(100vw - 32px))!important;
+  min-width:0!important;
+  min-height:88px!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  grid-template-areas:"round clock clock" "stadium stadium stadium" "note note note"!important;
+  justify-items:stretch!important;
+  align-items:center!important;
+  gap:5px 14px!important;
+  padding:10px 18px!important;
+  border-radius:12px!important;
+}
+#game.derby-active .derby-round{justify-self:start!important;font-size:clamp(15px,1.6vw,19px)!important}
+#game.derby-active .derby-clock{justify-self:end!important;font-size:clamp(34px,4vw,46px)!important}
+#game.derby-active .derby-stadium-label{font-size:clamp(11px,1.25vw,15px)!important;line-height:1.1!important}
+#game.derby-active .derby-hud-note{justify-self:center!important;font-size:clamp(12px,1.25vw,15px)!important;text-align:center!important}
+#game.derby-active .duel-hud{
+  top:164px!important;
+  width:min(440px,calc(100vw - 36px))!important;
+  height:72px!important;
+  min-height:72px!important;
+  grid-template-columns:1fr 1fr!important;
+  border-radius:12px!important;
+}
+#game.derby-active .duel-hud .duel-score{gap:0!important}
+#game.derby-active .duel-hud .duel-score span{font-size:clamp(13px,1.4vw,17px)!important}
+#game.derby-active .duel-hud .duel-score b{font-size:clamp(30px,3.4vw,40px)!important}
+#game.derby-active .bottom-panel{
+  height:auto!important;min-height:54px!important;
+  padding:6px 12px!important;
+  background:linear-gradient(180deg,rgba(8,16,24,.96),rgba(5,10,16,.98))!important;
+}
+#game.derby-active .derby-pitch-sequence{
+  min-height:40px!important;gap:6px!important;padding:4px 2px!important;
+}
+#game.derby-active .derby-pitch-box{
+  flex:0 0 34px!important;width:34px!important;height:29px!important;
+  font-size:12px!important;border-radius:6px!important;
+}
+@media(max-width:700px){
+ #game.derby-active .derby-hud{
+   top:58px!important;width:calc(100vw - 16px)!important;
+   min-height:82px!important;padding:8px 10px!important;
+   grid-template-columns:minmax(0,1fr) auto!important;
+   grid-template-areas:"round clock" "stadium stadium" "note note"!important;
+   gap:3px 8px!important;
+ }
+ #game.derby-active .derby-round{font-size:14px!important}
+ #game.derby-active .derby-clock{font-size:clamp(30px,8vw,38px)!important}
+ #game.derby-active .derby-stadium-label{font-size:11px!important}
+ #game.derby-active .derby-hud-note{font-size:11px!important}
+ #game.derby-active .duel-hud{
+   top:148px!important;width:min(330px,calc(100vw - 30px))!important;
+   height:64px!important;min-height:64px!important;
+ }
+ #game.derby-active .duel-hud .duel-score span{font-size:12px!important}
+ #game.derby-active .duel-hud .duel-score b{font-size:29px!important}
+ #game.derby-active .bottom-panel{min-height:48px!important;padding:4px 7px!important}
+ #game.derby-active .derby-pitch-sequence{min-height:36px!important;gap:4px!important}
+ #game.derby-active .derby-pitch-box{flex-basis:28px!important;width:28px!important;height:25px!important;font-size:10px!important}
+}
+@media(max-height:620px) and (min-width:701px){
+ #game.derby-active .derby-hud{top:54px!important;min-height:72px!important;padding:6px 14px!important;gap:3px 10px!important}
+ #game.derby-active .derby-clock{font-size:34px!important}
+ #game.derby-active .duel-hud{top:136px!important;height:62px!important;min-height:62px!important}
+}
