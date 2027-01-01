@@ -614,6 +614,7 @@ let derbyPhaseEnd=0;
 let derbyPhaseTimeExpired=false;
 let derbyClockInterval=null;
 let derbyCpuInterval=null;
+let derbyTransitionTimeout=null;
 let derbyWatchdogInterval=null;
 let derbyPitchStartedAt=0;
 let derbyPlayerScore=0;
@@ -1977,6 +1978,7 @@ function updateHomeRunDistanceCallout(){
   label.style.top=((1-point.y)*.5*rect.height)+'px';
 }
 function beginDerbyPhase(phase){
+  if(derbyTransitionTimeout){clearTimeout(derbyTransitionTimeout);derbyTransitionTimeout=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
@@ -2106,7 +2108,22 @@ function endDerbyPhase(){
   }
   const next=derbyOrder[0]==='player'?'cpu':'player';
   if(derbyPhase!==next){
-    beginDerbyPhase(next);
+    // Brief intermission between the two timed rounds so the score and turn
+    // change are clear before the next batter starts.
+    if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
+    if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
+    active=false;ball.visible=false;
+    const round=document.getElementById('derbyRound');
+    const note=document.getElementById('derbyHudNote');
+    const clock=document.getElementById('derbyClock');
+    if(round)round.textContent='ROUND BREAK';
+    if(note)note.textContent=next==='cpu'?'CPU IS UP NEXT':'YOU ARE UP NEXT';
+    if(clock)clock.textContent='0:02';
+    derbyTransitionTimeout=setTimeout(()=>{
+      derbyTransitionTimeout=null;
+      if(gameOver||gameMode!=='derby')return;
+      beginDerbyPhase(next);
+    },2000);
     return;
   }
   finishHomeRunDerby();
@@ -2903,8 +2920,12 @@ function animate(now){
           if(derbyPhase==='player'){
             batterScore++;derbyPlayerScore=batterScore;
           }else if(derbyPhase==='cpu'){
-            // CPU points are awarded by the timed simulation in beginDerbyPhase.
-            // Keep the visible ball flight, but avoid double-counting this hit.
+            // Count the CPU's actual on-screen home run immediately. This also
+            // advances its simulated-round tally so the timed scorer cannot
+            // award a second point for the same home run.
+            pitcherScore++;
+            derbyCpuScore=pitcherScore;
+            derbyCpuAwardedThisRound++;
           }
           updateDuelScore();
           playCrowdCheer(1);
