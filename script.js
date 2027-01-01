@@ -500,7 +500,25 @@ const derbyLegends=[
 {name:'Albert Pujols',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
 {name:'David Ortiz',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
 {name:'Roberto Clemente',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
-{name:'Ted Williams',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50}
+{name:'Ted Williams',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+{name:'Shohei Ohtani',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+{name:'Aaron Judge',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
+{name:'Mike Trout',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
+{name:'Mookie Betts',rating:97,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
+{name:'Juan Soto',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x172b50},
+{name:'Ronald Acuña Jr.',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+{name:'Bryce Harper',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+{name:'Freddie Freeman',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x005a9c},
+{name:'Vladimir Guerrero Jr.',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0057b8},
+{name:'José Ramírez',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
+{name:'Kyle Schwarber',rating:95,skin:0xe0b994,hair:0x493326,uniform:0x9b2437},
+{name:'Francisco Lindor',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0057b8},
+{name:'Corey Seager',rating:96,skin:0xe0b994,hair:0x493326,uniform:0x005a9c},
+{name:'Yordan Álvarez',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
+{name:'Giancarlo Stanton',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
+{name:'Manny Machado',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x2f241d},
+{name:'Trea Turner',rating:95,skin:0xc58e6b,hair:0x493326,uniform:0x9b2437},
+{name:'Paul Goldschmidt',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437}
 ];
 function applyDerbyBatterAppearance(asOpponent){
   const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
@@ -2150,6 +2168,11 @@ function skipCpuDerbyRound(){
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
+  // The player's round is strictly time-based: never end it before 60 seconds.
+  // If a swing is still resolving at zero, scheduleNextPitch() calls this again
+  // after the ball result has been awarded.
+  if(derbyPhase==='player'&&Date.now()<derbyPhaseEnd)return;
+  if(derbyPhase==='player'&&!derbyPhaseTimeExpired&&Date.now()<derbyPhaseEnd+100)return;
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
   nextPitchToken++;
