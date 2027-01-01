@@ -644,7 +644,12 @@ gameElement.classList.remove('game-active');
 // Mode screens are transitioned by the early, 3D-independent menu controller in index.html.
 window.addEventListener('diamond-mode-selected',event=>{
   if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
-  if(event.detail?.mode==='live')updateJourneyMap();
+  // Switching modes must not reset journeyIndex or journeyUnlockedIndex.
+  if(event.detail?.mode==='live'){
+    updateJourneyMap();
+    const currentName=document.getElementById('journeyCurrentName');
+    if(currentName)currentName.textContent=journeyNames[journeyIndex];
+  }
 });
 function launchSelectedGame(){
   if(gameStarted)return;
