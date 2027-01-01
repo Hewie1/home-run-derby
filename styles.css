@@ -371,8 +371,9 @@
 /* Pitcher Quest progression map shown immediately after choosing the mode. */
 #pitcherScreen .pitcher-choices{display:none!important}
 #pitcherScreen .pitcher-menu-card{max-width:560px}
-#pitcherScreen .journey-hud{display:block;position:relative;inset:auto;width:min(100%,360px);height:414px;margin:12px auto 16px;pointer-events:none}
-#pitcherScreen .start-card{overflow:visible}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{display:block;left:50%;top:112px;transform:translateX(-50%);width:min(360px,calc(100vw - 28px));height:414px;z-index:30001}
+#pitcherScreen .start-card{overflow:visible;position:relative;z-index:30002;background:transparent;box-shadow:none;border-color:transparent}
+#pitcherScreen .start-card .lobby-topline,#pitcherScreen .start-card .start-brand,#pitcherScreen .start-card>p,#pitcherScreen .setup-actions{position:relative;z-index:30003}
 .journey-map-stops span.locked{background:linear-gradient(145deg,#65717a,#303a43);border-color:#8c969e;color:#e4e9ed;box-shadow:0 2px 8px #0009}
 .journey-map-stops span.locked:after{content:'LOCKED';background:#26313a;color:#c4cbd1;border-color:#aab4bc55}
 #game:not(.game-active) .journey-hud{display:none}
