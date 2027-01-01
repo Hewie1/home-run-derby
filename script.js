@@ -1903,7 +1903,7 @@ const playByPlayLines={
     'HE CRUSHES IT! A NO-DOUBTER! THAT IS ANOTHER HOME RUN!',
     'UP, UP, AND AWAY! HE SENDS IT OUT OF HERE!'
   ],
-  'Skip':['SKIPPING THE CPU ROUND! YOU ARE TAKING THE FIELD! LET US GO!!!']
+  'Simulate':['SIMULATING THE CPU ROUND! LET US SEE THAT SCORE!!!']
 };
 function announceDerbyCommentary(line,force=false){
   if(gameMode!=='derby'||soundMuted||!('speechSynthesis' in window)||!line)return;
@@ -2162,8 +2162,8 @@ function beginDerbyPhase(phase){
     };
     derbyCpuInterval=setInterval(awardCpuProgress,500);
   }
-  const skipButton=document.getElementById('derbySkipCpu');
-  if(skipButton){skipButton.textContent=`SKIP ${derbyOpponent.name.toUpperCase()} ROUND »`;skipButton.classList.toggle('hidden',!(phase==='cpu'&&derbyOrder[0]==='cpu'));}
+  const simulateButton=document.getElementById('derbySkipCpu');
+  if(simulateButton){simulateButton.textContent=`⚡ SIMULATE ${derbyOpponent.name.toUpperCase()} ROUND`;simulateButton.classList.toggle('hidden',phase!=='cpu');}
   // Watchdog keeps the Derby pitch loop alive if a collision, animation, or
   // delayed callback fails to schedule the next pitch.
   if(derbyWatchdogInterval)clearInterval(derbyWatchdogInterval);
@@ -2197,12 +2197,12 @@ function beginDerbyPhase(phase){
   // Both rounds use the same real pitcher animation and live pitch flight.
   scheduleNextPitch(1450);
 }
-function skipCpuDerbyRound(){
-  if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu'||derbyOrder[0]!=='cpu')return;
+function simulateCpuDerbyRound(){
+  if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-  // Skipping completes the CPU simulation so its full round score is retained.
+  // Simulating completes the CPU round immediately and retains its full generated score.
   const remaining=Math.max(0,derbyCpuTargetScore-derbyCpuAwardedThisRound);
   derbyCpuAwardedThisRound+=remaining;
   pitcherScore+=remaining;
