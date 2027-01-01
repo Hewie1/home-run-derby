@@ -522,3 +522,7 @@
 @keyframes quest-complete-pop{0%{scale:.6}70%{scale:1.18}100%{scale:1}}
 @keyframes quest-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{animation:none!important;transition:none!important}}
+
+/* Keep the Pitcher Quest route on the pre-game map only, not over live gameplay. */
+#game.game-active #journeyHud,
+#game.game-active .journey-hud{display:none!important;}
