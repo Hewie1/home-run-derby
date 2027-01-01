@@ -2166,6 +2166,10 @@ function beginDerbyPhase(phase){
   if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
   pendingHitResult=null;pendingOutcomeCall=null;
   derbyPhase=phase;
+  // Each batter gets a fresh pitch-by-pitch sequence.
+  derbyPitchSequence=[];
+  const sequenceStrip=document.getElementById('derbyPitchSequence');
+  if(sequenceStrip){sequenceStrip.innerHTML='';sequenceStrip.scrollLeft=0;}
   derbyPitchWaitUntil=0;
   if(phase==='player'){
     // Return the player's PCI to the center after the CPU has used its own aim point.
