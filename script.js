@@ -489,37 +489,50 @@ const pitchers={
 };
 
 const derbyLegends=[
-{name:'Hank Aaron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
-{name:'Willie Mays',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
-{name:'Babe Ruth',hand:'L',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
-{name:'Ken Griffey Jr.',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
-{name:'Derek Jeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
-{name:'Jackie Robinson',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
-{name:'Mickey Mantle',hand:'L',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
-{name:'Barry Bonds',hand:'L',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
-{name:'Albert Pujols',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
-{name:'David Ortiz',hand:'L',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
-{name:'Roberto Clemente',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
-{name:'Ted Williams',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
-{name:'Shohei Ohtani',hand:'L',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
-{name:'Aaron Judge',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
-{name:'Mike Trout',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
-{name:'Mookie Betts',hand:'R',rating:97,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
-{name:'Juan Soto',hand:'L',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x172b50},
-{name:'Ronald Acuña Jr.',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
-{name:'Bryce Harper',hand:'L',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
-{name:'Freddie Freeman',hand:'L',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x005a9c},
-{name:'Vladimir Guerrero Jr.',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0057b8},
-{name:'José Ramírez',hand:'L',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
-{name:'Kyle Schwarber',hand:'L',rating:95,skin:0xe0b994,hair:0x493326,uniform:0x9b2437},
-{name:'Francisco Lindor',hand:'L',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0057b8},
-{name:'Corey Seager',hand:'L',rating:96,skin:0xe0b994,hair:0x493326,uniform:0x005a9c},
-{name:'Yordan Álvarez',hand:'L',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
-{name:'Giancarlo Stanton',hand:'R',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
-{name:'Manny Machado',hand:'R',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x2f241d},
-{name:'Trea Turner',hand:'R',rating:95,skin:0xc58e6b,hair:0x493326,uniform:0x9b2437},
-{name:'Paul Goldschmidt',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437}
+{legend:true,name:'Hank Aaron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Willie Mays',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Babe Ruth',hand:'L',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
+{legend:true,name:'Ken Griffey Jr.',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
+{legend:true,name:'Derek Jeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+{legend:true,name:'Jackie Robinson',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+{legend:true,name:'Mickey Mantle',hand:'L',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+{legend:true,name:'Barry Bonds',hand:'L',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Albert Pujols',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
+{legend:true,name:'David Ortiz',hand:'L',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+{legend:true,name:'Roberto Clemente',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
+{legend:true,name:'Ted Williams',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+{legend:true,name:'Shohei Ohtani',hand:'L',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+{legend:true,name:'Aaron Judge',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
+{legend:true,name:'Mike Trout',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
+{legend:true,name:'Mookie Betts',hand:'R',rating:97,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
+{legend:true,name:'Juan Soto',hand:'L',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x172b50},
+{legend:true,name:'Ronald Acuña Jr.',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Bryce Harper',hand:'L',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+{legend:true,name:'Freddie Freeman',hand:'L',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x005a9c},
+{legend:true,name:'Vladimir Guerrero Jr.',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0057b8},
+{legend:true,name:'José Ramírez',hand:'L',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
+{legend:true,name:'Kyle Schwarber',hand:'L',rating:95,skin:0xe0b994,hair:0x493326,uniform:0x9b2437},
+{legend:true,name:'Francisco Lindor',hand:'L',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0057b8},
+{legend:true,name:'Corey Seager',hand:'L',rating:96,skin:0xe0b994,hair:0x493326,uniform:0x005a9c},
+{legend:true,name:'Yordan Álvarez',hand:'L',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
+{legend:true,name:'Giancarlo Stanton',hand:'R',rating:97,skin:0x9b674d,hair:0x171313,uniform:0x172b50},
+{legend:true,name:'Manny Machado',hand:'R',rating:96,skin:0xb77d5b,hair:0x171313,uniform:0x2f241d},
+{legend:true,name:'Trea Turner',hand:'R',rating:95,skin:0xc58e6b,hair:0x493326,uniform:0x9b2437},
+{legend:true,name:'Paul Goldschmidt',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+{legend:true,name:'Ichiro Suzuki',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+{legend:true,name:'Alex Rodriguez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+{legend:true,name:'Miguel Cabrera',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
+{legend:true,name:'Adrián Beltré',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
+{legend:true,name:'Frank Thomas',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Manny Ramirez',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Reggie Jackson',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x172b50},
+{legend:true,name:'Sammy Sosa',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+{legend:true,name:'Mark McGwire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+{legend:true,name:'Cal Ripken Jr.',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+{legend:true,name:'Nolan Arenado',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x0c2340},
+{legend:true,name:'Corey Seager',hand:'L',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x005a9c}
 ];
+const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true);
 function applyDerbyBatterAppearance(asOpponent){
   const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
   batter.children.filter(child=>child.isMesh&&child.geometry?.type==='SphereGeometry'&&(child.position.y===2.35||child.position.y===2.82)).forEach(mesh=>mesh.material.color.setHex(look.uniform));
@@ -1975,7 +1988,7 @@ function startHomeRunDerby(){
   current=pitcherKeys[Math.floor(Math.random()*pitcherKeys.length)]||Object.keys(pitchers)[0];
   lastDerbyPitcherKey=current;
   derbyPitcherName=makeRandomDerbyPitcherName();
-  derbyOpponent=derbyLegends[Math.floor(Math.random()*derbyLegends.length)];
+  derbyOpponent=derbyOpponentPool[Math.floor(Math.random()*derbyOpponentPool.length)];
   applySelectedPitcher();
   applyDerbyBatterAppearance(false);
   applyDerbyStadium();
