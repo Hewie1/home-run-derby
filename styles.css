@@ -454,3 +454,63 @@
  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button{transition:none!important;animation:none!important}}
+
+
+/* Baseball-card journey makeover: lively ballpark colors, dugout trim and motion. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
+ background:
+  radial-gradient(ellipse at 50% 43%,#5dbb70 0%,#287b59 45%,#124b49 78%,#082f3b 100%),
+  repeating-linear-gradient(0deg,#ffffff08 0 2px,transparent 2px 44px)!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud:after{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;
+ background:repeating-linear-gradient(90deg,transparent 0 9.8%,#fff 10%,transparent 10.2% 20%);
+ mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent);
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{
+ letter-spacing:.035em;transform:rotate(-1deg);
+ animation:quest-title-bounce 3.2s ease-in-out infinite;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout{
+ position:relative;border-radius:22px;background:linear-gradient(105deg,#0b3948f5,#236b50f2);
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout:before{
+ content:"⚾";position:absolute;right:16px;top:-19px;font-size:32px;filter:drop-shadow(0 4px 2px #153b2b);animation:quest-ball-bob 2s ease-in-out infinite;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{
+ background:linear-gradient(180deg,#a8d8e9 0%,#d5e9b2 36%,#5a9c57 37%,#286c46 100%);
+ border:8px solid #f9df9b;border-radius:30px;padding:10px;
+ box-shadow:inset 0 0 0 5px #fff7d0,0 12px 0 #75452c,0 22px 34px #031d2780;
+ overflow:visible;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art:before{
+ content:"BALLPARK TOUR";position:absolute;left:18px;top:12px;z-index:2;padding:6px 11px;border-radius:999px;background:#fff1c9;color:#31583c;font:1000 11px Inter,sans-serif;letter-spacing:.12em;box-shadow:0 3px 0 #9a7440;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-shadow{stroke:#1b573b;stroke-width:31}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-base{stroke:#f5c96e;stroke-width:22}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-path-dashes{stroke:#fff9d9;stroke-width:4;stroke-dasharray:5 14;animation:quest-path-dash 18s linear infinite}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button{
+ border-radius:50%!important;border:5px solid #fff6d3!important;
+ box-shadow:0 7px 0 #854d2b,0 11px 18px #102b2677!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:after{
+ content:attr(data-name);font-size:clamp(9px,.9vw,12px);font-weight:1000;white-space:nowrap;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.locked:after{content:"";display:none}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.done{animation:quest-complete-pop .55s ease both}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button.current{
+ border-color:#fff!important;box-shadow:0 7px 0 #8c4d27,0 0 0 9px #fff4a966,0 0 32px #fff5a9!important;
+ animation:journey-stop-pulse 1.25s ease-in-out infinite,quest-current-float 2.5s ease-in-out infinite;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:not(:disabled):active{transform:translate(-50%,-50%) scale(.9)}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer{
+ margin-top:12px;padding:10px 18px;border:2px solid #f5d98d;border-radius:16px;background:#103d3be8;box-shadow:0 5px 0 #092b2c;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{animation:quest-card-in .6s ease both}
+@keyframes quest-title-bounce{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1deg) translateY(-4px)}}
+@keyframes quest-ball-bob{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-7px) rotate(18deg)}}
+@keyframes quest-path-dash{to{stroke-dashoffset:-180}}
+@keyframes quest-current-float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes quest-complete-pop{0%{scale:.6}70%{scale:1.18}100%{scale:1}}
+@keyframes quest-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{animation:none!important;transition:none!important}}

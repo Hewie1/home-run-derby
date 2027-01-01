@@ -619,6 +619,7 @@ let derbyPlayerScore=0;
 let derbyCpuScore=0;
 let journeyMode=true;
 let journeyIndex=0;
+let journeyUnlockedIndex=0;
 const journeyPitchers=['rucker','imanaga','valdez','gray','yamamoto','chapman','skenes','randy'];
 const journeyNames=['MICHAEL RUCKER','SHOTA IMANAGA','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JOHNSON'];
 const journeyStadiums=['WRIGLEY FIELD · CHICAGO','TOKYO DOME · TOKYO','MINUTE MAID PARK · HOUSTON','TARGET FIELD · MINNEAPOLIS','KYOCERA DOME · OSAKA','GREAT AMERICAN BALL PARK · CINCINNATI','PNC PARK · PITTSBURGH','CHASE FIELD · ARIZONA'];
@@ -2122,21 +2123,28 @@ function updateJourneyMap(){
   const progress=document.getElementById('journeyProgress');
   if(!progress)return;
   Array.from(progress.querySelectorAll('button.journey-stop')).forEach((stop,index)=>{
-    const unlocked=index<=journeyIndex;
-    stop.classList.toggle('done',index<journeyIndex);
+    const unlocked=index<=journeyUnlockedIndex;
+    stop.classList.toggle('done',index<journeyUnlockedIndex);
     stop.classList.toggle('current',index===journeyIndex);
     stop.classList.toggle('locked',!unlocked);
-    stop.setAttribute('aria-label','Level '+(index+1)+': '+journeyNames[index]+' - '+(unlocked?(index===journeyIndex?'current':'completed'):'locked'));
+    stop.setAttribute('aria-label',unlocked?('Level '+(index+1)+': '+journeyNames[index]+(index<journeyUnlockedIndex?' completed, click to replay':' current pitcher, click to play')):('Level '+(index+1)+': locked'));
     stop.setAttribute('aria-disabled',String(!unlocked));
     stop.textContent=unlocked?String(index+1):'🔒';
+    stop.dataset.name=unlocked?journeyNames[index]:'';
     stop.disabled=!unlocked;
-    stop.title=unlocked?`Play level ${index+1}: ${journeyNames[index]}`:'Beat the current level to unlock this pitcher';
+    stop.title=unlocked?(index<journeyUnlockedIndex?'Replay '+journeyNames[index]:'Face '+journeyNames[index]):'Beat the current pitcher to unlock this level';
   });
   const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL ${journeyIndex+1} OF ${journeyPitchers.length}`;
   const name=document.getElementById('journeyCurrentName');if(name)name.textContent=journeyNames[journeyIndex];
   const stadium=document.getElementById('journeyStadiumName');if(stadium)stadium.textContent=journeyStadiums[journeyIndex];
-  const hint=document.getElementById('journeySelectHint');if(hint)hint.textContent=`LEVEL ${journeyIndex+1} SELECTED · TAP TO PLAY`;
-  if(!progress.dataset.journeyClickBound){progress.dataset.journeyClickBound='1';progress.addEventListener('click',event=>{const stop=event.target.closest('button.journey-stop');if(!stop||stop.disabled)return;const index=Array.from(progress.querySelectorAll('button.journey-stop')).indexOf(stop);if(index<0||index>journeyIndex)return;journeyIndex=index;current=journeyPitchers[index];gameStarted=false;gameOver=false;applySelectedPitcher();updateJourneyMap();window.__diamondRunLaunch?.('live');});}
+  const hint=document.getElementById('journeySelectHint');if(hint)hint.textContent='CLICK THE PITCHER TO PLAY';
+  if(!progress.dataset.journeyClickBound){progress.dataset.journeyClickBound='1';progress.addEventListener('click',event=>{
+    const stop=event.target.closest('button.journey-stop');if(!stop||stop.disabled)return;
+    const index=Array.from(progress.querySelectorAll('button.journey-stop')).indexOf(stop);
+    if(index<0||index>journeyUnlockedIndex)return;
+    journeyIndex=index;current=journeyPitchers[index];gameStarted=false;gameOver=false;
+    applySelectedPitcher();updateJourneyMap();window.__diamondRunLaunch?.('live');
+  });}
 }
 
 function updateDuelScore(){
@@ -2171,12 +2179,17 @@ function checkGameOver(){
   if(gameMode==='derby'||gameOver||(batterScore<10&&pitcherScore<10))return;
   const won=batterScore>=10&&batterScore>pitcherScore;
   if(journeyMode&&won&&journeyIndex<journeyPitchers.length-1){
-    journeyIndex++;current=journeyPitchers[journeyIndex];gameOver=false;active=false;nextPitchToken++;
+    // Replaying a completed pitcher never advances the campaign or removes progress.
+    if(journeyIndex>=journeyUnlockedIndex){
+      journeyUnlockedIndex=Math.min(journeyPitchers.length-1,journeyIndex+1);
+      journeyIndex=journeyUnlockedIndex;
+    }
+    current=journeyPitchers[journeyIndex];gameOver=false;active=false;nextPitchToken++;
     if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
     batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
     applySelectedPitcher();updateDuelScore();updateCount();
     updateJourneyMap();
-    const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'FINAL BOSS':'PITCHER QUEST';
+    const title=document.getElementById('journeyTitle');if(title)title.textContent=journeyIndex===journeyPitchers.length-1?'CHAMPIONSHIP ROUND':'PITCHER QUEST';
     gameStarted=false;gameOver=false;gameElement.classList.remove('game-active');
     hideAllStartScreens();pitcherScreen.classList.remove('hidden');
     try{stopOrgan();}catch(error){console.warn('Organ could not stop between quest levels:',error);}
