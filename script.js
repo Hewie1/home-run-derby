@@ -2016,7 +2016,7 @@ function startHomeRunDerby(){
   document.getElementById('batterScoreLabel').textContent='YOU';
   document.getElementById('pitcherScoreLabel').textContent=derbyOpponent.name.toUpperCase();
   document.getElementById('batterScoreLabel').textContent='YOU';
-  document.getElementById('pitcherName').textContent=derbyPitcherName;
+  document.getElementById('pitcherName').textContent=derbyOpponent.name;
   document.getElementById('cardName').textContent=derbyPitcherName;
   document.getElementById('pitchRepertoire').textContent=pitchers[current].pitches.join(' · ');
   $('veloRating').textContent=pitchers[current].velo;
