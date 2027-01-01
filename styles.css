@@ -560,3 +560,72 @@
 /* Keep the Pitcher Quest mode switch clear and its progress note readable. */
 .journey-progress-note{margin:0 auto 12px!important;max-width:520px;color:#d8f1d5!important;font-size:clamp(10px,1.25vw,13px)!important;font-weight:800;letter-spacing:.045em;text-align:center}
 #backToModesFromPitcher{min-width:150px}
+
+
+/* Massive championship celebration reserved for defeating the final Randy Johnson boss. */
+#gameOverScreen.boss-victory{
+ position:fixed!important;z-index:99999!important;overflow:hidden!important;
+ padding:clamp(12px,3vw,42px);box-sizing:border-box;
+ background:
+  radial-gradient(circle at 50% 42%,#fff5b9 0%,#ffcf4d 9%,#d85a20 22%,transparent 48%),
+  radial-gradient(ellipse at 50% 100%,#1d8b56 0%,#07513d 35%,transparent 70%),
+  radial-gradient(ellipse at 50% 0%,#4c1a76 0%,#10112f 58%,#050817 100%)!important;
+ animation:boss-victory-arrive .8s cubic-bezier(.16,1,.3,1) both;
+}
+#gameOverScreen.boss-victory:before,#gameOverScreen.boss-victory:after{
+ content:"★  ✦  ⚾  ✧  ★  ✦  🏆  ✧  ★  ⚾  ✦  ★";
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;
+ color:#fff2a2;font-size:clamp(25px,5vw,68px);letter-spacing:clamp(8px,3vw,42px);
+ text-shadow:0 0 18px #ffdf67,0 0 42px #ff8b28;
+ animation:boss-fireworks 2.4s ease-in-out infinite alternate;pointer-events:none;
+}
+#gameOverScreen.boss-victory:after{transform:rotate(180deg);opacity:.55;animation-delay:-1.2s}
+#gameOverScreen.boss-victory .game-over-card{
+ position:relative;isolation:isolate;width:min(1120px,96vw);min-height:min(760px,90vh);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,24px);
+ box-sizing:border-box;padding:clamp(24px,5vh,64px) clamp(18px,5vw,72px);
+ border:clamp(4px,.7vw,9px) solid #fff0a2;border-radius:clamp(22px,4vw,48px);
+ background:linear-gradient(155deg,#163c55f5 0%,#10213ef7 52%,#37164bf5 100%);
+ box-shadow:0 0 0 9px #ffc94b55,0 0 0 20px #fff2a21c,0 0 90px 28px #ffb52c99,0 35px 100px #000c;
+ animation:boss-card-slam .9s cubic-bezier(.16,1.4,.3,1) both;
+}
+#gameOverScreen.boss-victory .game-over-card:before{
+ content:"🏆";display:block;font-size:clamp(90px,19vw,210px);line-height:1.05;
+ filter:drop-shadow(0 12px 0 #713d1d) drop-shadow(0 0 28px #ffe36c);
+ animation:boss-trophy-bounce 1.25s ease-in-out infinite;
+}
+#gameOverScreen.boss-victory .game-over-card:after{
+ content:"PITCHER QUEST  •  FINAL BOSS DEFEATED  •  DIAMOND LIVE CHAMPION";
+ display:block;order:4;color:#d9ffb6;font:1000 clamp(10px,1.5vw,17px) Inter,sans-serif;
+ letter-spacing:.12em;text-align:center;text-shadow:0 2px 8px #000;
+}
+#gameOverScreen.boss-victory h1{
+ order:1;margin:0!important;max-width:100%;font:1000 clamp(48px,10vw,120px)/.88 "Barlow Condensed"!important;
+ letter-spacing:.025em;color:#fff0a0!important;text-shadow:0 6px 0 #9b4a1d,0 12px 30px #000b,0 0 35px #ffd34d;
+ animation:boss-title-pulse 1.5s ease-in-out infinite alternate;
+}
+#gameOverScreen.boss-victory p{
+ order:2;margin:0!important;max-width:850px;color:#fff!important;
+ font:1000 clamp(17px,3vw,34px)/1.15 "Barlow Condensed"!important;letter-spacing:.09em;
+ text-shadow:0 3px 12px #000;
+}
+#gameOverScreen.boss-victory #playAgainButton{
+ order:3;width:min(520px,100%);padding:clamp(17px,2.6vh,28px) 28px;
+ border:3px solid #fff2b4;border-radius:18px;
+ background:linear-gradient(180deg,#fff2a5,#ffad32 65%,#df6423);
+ color:#48200b;font:1000 clamp(22px,3.4vw,38px) "Barlow Condensed";
+ letter-spacing:.09em;box-shadow:0 8px 0 #873e1c,0 14px 30px #0008;
+}
+#gameOverScreen.boss-victory #playAgainButton:hover{transform:translateY(-4px) scale(1.025);filter:brightness(1.1)}
+@keyframes boss-victory-arrive{from{opacity:0;filter:brightness(2)}to{opacity:1;filter:brightness(1)}}
+@keyframes boss-card-slam{from{opacity:0;transform:scale(.55) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes boss-trophy-bounce{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(-15px) rotate(5deg) scale(1.07)}}
+@keyframes boss-title-pulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.035);filter:brightness(1.18)}}
+@keyframes boss-fireworks{from{opacity:.35;transform:scale(.92) rotate(-4deg)}to{opacity:.95;transform:scale(1.08) rotate(4deg)}}
+@media(max-width:600px){
+ #gameOverScreen.boss-victory .game-over-card{min-height:82vh;width:100%;padding:24px 16px}
+ #gameOverScreen.boss-victory .game-over-card:after{line-height:1.6}
+}
+@media(prefers-reduced-motion:reduce){
+ #gameOverScreen.boss-victory,#gameOverScreen.boss-victory *{animation:none!important}
+}
