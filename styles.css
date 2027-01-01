@@ -235,6 +235,7 @@
 .derby-hud{position:absolute;z-index:90;top:82px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:9px 18px;border:1px solid rgba(255,195,93,.75);border-radius:9px;background:rgba(5,13,22,.92);box-shadow:0 8px 28px rgba(0,0,0,.35);color:white;white-space:nowrap}
 .derby-hud.hidden{display:none}
 .derby-round,.derby-hud-note{font:800 10px "Barlow Condensed";letter-spacing:.12em;color:#ffcf7a}
+.derby-stadium-label{flex-basis:100%;text-align:center;margin-top:-5px;color:#f4e6c2;font:800 8px "Barlow Condensed";letter-spacing:.16em;text-shadow:0 1px 5px #000}
 .derby-clock{font:800 30px "Barlow Condensed";color:#fff;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 .derby-hud-note{color:#9edee3}
 .derby-skip{border:1px solid #ffd27e;border-radius:6px;background:linear-gradient(135deg,#ffcf73,#f29a32);color:#17202a;font:900 11px "Barlow Condensed",sans-serif;letter-spacing:.08em;padding:8px 11px;cursor:pointer;box-shadow:0 3px 12px rgba(255,177,65,.28);transition:transform .15s,filter .15s}
