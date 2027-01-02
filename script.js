@@ -143,7 +143,7 @@ const plateBacking=new THREE.Mesh(
   plateGeometry.clone(),
   new THREE.MeshStandardMaterial({color:0x4a3326,emissive:0x100a06,emissiveIntensity:.08,roughness:.88})
 );
-plateBacking.scale.set(1.22,1,1.22);
+plateBacking.scale.set(1.42,1,1.42);
 plateBacking.position.set(0,.075,17.95);
 scene.add(plateBacking);
 // Brighten and subtly enlarge the plate itself so it reads clearly at game distance.
@@ -151,7 +151,7 @@ const plate=new THREE.Mesh(
   plateGeometry,
   new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x777777,emissiveIntensity:.22,roughness:.48})
 );
-plate.scale.set(1.28,1,1.28);
+plate.scale.set(1.36,1,1.36);
 plate.position.set(0,.12,17.95);
 plate.receiveShadow=true;
 scene.add(plate);
@@ -338,7 +338,7 @@ pitcher.children.filter(child=>child.userData.personArm).forEach(arm=>{
   arm.userData.baseRotation=arm.rotation.clone();
 });
 // Build a compact, balanced batting stance rather than a standing/rigid pose.
-const batter=person(0xe0ded5);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
+const batter=person(0xe0ded5,0xf0c9ad);batter.position.set(-3.15,0,20.35);batter.scale.setScalar(.92);batter.rotation.y=Math.PI/2;scene.add(batter);
 // A compact baseball stance: the batter is viewed from behind the plate and
 // the body/legs settle slightly lower before the rotational swing.
 batter.children.forEach(child=>{
@@ -511,33 +511,33 @@ const pitchers={
 };
 
 const derbyLegends=[
- {legend:true,name:'Hank A. Aron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Willie Maysen',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Derrick Jeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
- {legend:true,name:'Jackie Robison',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Albert Pujolz',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
- {legend:true,name:'Roberto Clementee',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
- {legend:true,name:'Aaron Judson',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
- {legend:true,name:'Michael Trouts',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
- {legend:true,name:'Alex Rodriquez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+ {legend:true,name:'Hank A. Aron',hand:'R',rating:97,skin:0x855238,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Willie Maysen',hand:'R',rating:98,skin:0x956343,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Derrick Jeter',hand:'R',rating:91,skin:0xc99573,hair:0x241c18,uniform:0x172b50},
+ {legend:true,name:'Jackie Robison',hand:'R',rating:96,skin:0x815038,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Albert Pujolz',hand:'R',rating:97,skin:0xa87556,hair:0x241c18,uniform:0x9b2437},
+ {legend:true,name:'Roberto Clementee',hand:'R',rating:96,skin:0xb47b5a,hair:0x241c18,uniform:0x263b70},
+ {legend:true,name:'Aaron Judson',hand:'R',rating:99,skin:0xe4c09f,hair:0x493326,uniform:0x172b50},
+ {legend:true,name:'Michael Trouts',hand:'R',rating:96,skin:0xdcb18d,hair:0x75452d,uniform:0x9b2437},
+ {legend:true,name:'Alex Rodriquez',hand:'R',rating:97,skin:0xc58f6c,hair:0x241c18,uniform:0x172b50},
  {legend:true,name:'Miguel Cabrerra',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
- {legend:true,name:'Adrian Beltree',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
- {legend:true,name:'Frank Thomasz',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Manny Ramirezz',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Sammy Sosah',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Mark McGuire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
- {legend:true,name:'Cal Ripkenx',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Adrian Beltree',hand:'R',rating:96,skin:0x855238,hair:0x171313,uniform:0x005a9c},
+ {legend:true,name:'Frank Thomasz',hand:'R',rating:97,skin:0x805037,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Manny Ramirezz',hand:'R',rating:96,skin:0x956343,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Sammy Sosah',hand:'R',rating:96,skin:0xa16c4c,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Mark McGuire',hand:'R',rating:96,skin:0xe5c3a5,hair:0x75452d,uniform:0x9b2437},
+ {legend:true,name:'Cal Ripkenx',hand:'R',rating:95,skin:0xe1bd9a,hair:0x75452d,uniform:0x172b50},
  {legend:true,name:'Pedro Martinezz',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Roger Clements',hand:'R',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
- {legend:true,name:'Hank Greenburg',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Jimmy Foxxe',hand:'R',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Roger Clements',hand:'R',rating:97,skin:0xe4c09f,hair:0x493326,uniform:0x172b50},
+ {legend:true,name:'Hank Greenburg',hand:'R',rating:96,skin:0xe4c09f,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Jimmy Foxxe',hand:'R',rating:98,skin:0xe4c09f,hair:0x75452d,uniform:0x172b50},
 ];
 // Pitchers belong in Batter Quest. The Derby opponent pool must contain
 // hitters only, including legends who are not also in the pitching roster.
 const derbyPitcherNames=new Set(['Randy Jonson','Pedro Martinezz','Roger Clements']);
 const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true&&player.hand==='R'&&!derbyPitcherNames.has(player.name));
 function applyDerbyBatterAppearance(asOpponent){
-  const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
+  const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0xf0c9ad,hair:0x241b16,uniform:0xe0ded5};
   batter.children.filter(child=>child.isMesh&&child.geometry?.type==='SphereGeometry'&&(child.position.y===2.35||child.position.y===2.82)).forEach(mesh=>mesh.material.color.setHex(look.uniform));
   const head=batter.children.find(child=>child.geometry?.type==='SphereGeometry'&&child.position.y===3.65);
   if(head)head.material.color.setHex(look.skin);
@@ -776,7 +776,7 @@ gameElement.classList.remove('game-active');
 // Mode screens are transitioned by the early, 3D-independent menu controller in index.html.
 window.addEventListener('diamond-mode-selected',event=>{
   if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
-  plateBacking.visible=gameMode!=='derby';
+  plateBacking.visible=true;
   // Switching modes must not reset journeyIndex or journeyUnlockedIndex.
   if(event.detail?.mode==='live'){
     updateJourneyMap();
@@ -832,7 +832,7 @@ window.__diamondRunLaunch=(mode)=>{
   if(gameStarted)return;
   if(mode!=='live'&&mode!=='derby')return;
   gameMode=mode;
-  plateBacking.visible=gameMode!=='derby';
+  plateBacking.visible=true;
   try{
     // Menu audio shutdown must never be allowed to cancel the game launch.
     try{window.dispatchEvent(new Event('diamond-game-starting'));}catch(audioError){console.warn('Menu audio shutdown failed; continuing game launch:',audioError);}
