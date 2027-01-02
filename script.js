@@ -1750,8 +1750,11 @@ function pitch(){
   if(gameMode==='derby')derbyPitchReleaseAt=Date.now()+releaseDelay;
   pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),releaseDelay);
   if(gameMode==='derby'&&derbyPhase==='cpu'){
-    // The CPU visibly swings at every pitch as the ball reaches the plate.
-    // Small aim variation still allows misses and imperfect contact.
+    // Schedule the CPU swing against the actual pitch start timestamp. The old
+    // releaseDelay-based timer could fire before startTime when pitcher windup
+    // timings changed, making every CPU swing register as a timing miss.
+    const cpuSwingAt=startTime+duration*.94;
+    const cpuSwingDelay=Math.max(0,cpuSwingAt-performance.now());
     setTimeout(()=>{
       if(!active||pitchResultLocked||derbyPhase!=='cpu'||gameOver)return;
       const projected=ball.position.clone().project(camera);
@@ -1761,7 +1764,7 @@ function pitch(){
       if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.visibility='visible';pci.style.opacity='1';}
       // Both handednesses use the exact same shared Derby swing routine.
       swingHomeRunDerby(performance.now());
-    },releaseDelay+duration*.94);
+    },cpuSwingDelay);
   }
   pitchTimeout=setTimeout(()=>{
     if(!active || pitchResultLocked || gameOver)return;
