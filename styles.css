@@ -5266,3 +5266,51 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     letter-spacing:.035em!important;
   }
 }
+
+
+/* Final Derby HUD alignment: center the timer on the scoreboard's exact midpoint
+   and make both batter names unmistakably bright against the dark panel. */
+#game.derby-active .derby-hud{
+  grid-template-columns:minmax(0,1fr) minmax(78px,auto) minmax(0,1fr)!important;
+  grid-template-areas:
+    "round clock simulate"
+    "stadium clock simulate"
+    "note clock simulate"!important;
+  align-items:center!important;
+  column-gap:12px!important;
+}
+#game.derby-active .derby-clock{
+  grid-area:clock!important;
+  justify-self:center!important;
+  align-self:center!important;
+  margin:0!important;
+  text-align:center!important;
+}
+#game.derby-active .derby-round{grid-area:round!important}
+#game.derby-active .derby-stadium-label{grid-area:stadium!important}
+#game.derby-active .derby-hud-note{grid-area:note!important}
+#game.derby-active .derby-skip{
+  grid-area:simulate!important;
+  justify-self:end!important;
+  align-self:center!important;
+}
+#game.derby-active .duel-hud .duel-score:first-child span{
+  color:#a4ffe9!important;
+  font-weight:1000!important;
+  text-shadow:0 0 2px #fff,0 0 9px #39f5c7,0 2px 4px #00131f!important;
+}
+#game.derby-active .duel-hud .duel-score:last-child span{
+  color:#fff0a8!important;
+  font-weight:1000!important;
+  text-shadow:0 0 2px #fff,0 0 10px #ffc44f,0 2px 4px #00131f!important;
+}
+@media(max-width:650px){
+  #game.derby-active .derby-hud{
+    grid-template-columns:minmax(0,1fr) minmax(58px,auto) minmax(0,1fr)!important;
+    column-gap:6px!important;
+  }
+  #game.derby-active .derby-clock{margin:0!important}
+  #game.derby-active .derby-skip{justify-self:end!important;max-width:100%!important}
+  #game.derby-active .duel-hud .duel-score:first-child span{color:#a4ffe9!important}
+  #game.derby-active .duel-hud .duel-score:last-child span{color:#fff0a8!important}
+}
