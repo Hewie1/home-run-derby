@@ -3473,3 +3473,138 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @media(prefers-reduced-motion:reduce){
   #game:not(.derby-active) #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{animation:none!important;transition:none!important}
 }
+
+
+/* Home Run Derby HUD refinement: keep the entire bottom control strip on one level. */
+#game.derby-active .top-hud{
+  height:54px!important;
+  grid-template-columns:minmax(145px,220px) minmax(0,1fr)!important;
+  background:linear-gradient(90deg,#071522f7,#102b3ceF 52%,#071522f7)!important;
+  border-bottom:1px solid #f2ca7a66!important;
+  box-shadow:0 5px 22px #0006!important;
+}
+#game.derby-active .brand{font-size:clamp(18px,2vw,25px)!important;letter-spacing:.07em!important}
+#game.derby-active .matchup{padding:5px 16px 0!important}
+#game.derby-active .matchup span{font-size:9px!important;letter-spacing:.18em!important;color:#b9cbd4!important}
+#game.derby-active .matchup strong{font-size:clamp(16px,2vw,22px)!important;color:#ffe0a0!important}
+#game.derby-active .derby-hud{
+  top:68px!important;width:min(500px,calc(100% - 28px))!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"round clock" "stadium clock" "note note" "simulate simulate"!important;
+  padding:10px 16px!important;column-gap:18px!important;row-gap:2px!important;
+  border:1px solid #f6d38b88!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#0c2638f5,#071522f5)!important;
+  box-shadow:0 12px 32px #0007, inset 0 1px #fff2!important;
+  backdrop-filter:blur(10px)!important;
+}
+#game.derby-active .derby-round{grid-area:round!important;font-size:14px!important;color:#ffdc91!important}
+#game.derby-active .derby-stadium-label{grid-area:stadium!important;text-align:left!important;margin:0!important;font-size:8px!important;color:#c7d8dc!important}
+#game.derby-active .derby-clock{grid-area:clock!important;font-size:clamp(34px,4vw,44px)!important;line-height:1!important;color:#fff!important;text-shadow:0 0 18px #f6b84c55!important}
+#game.derby-active .derby-hud-note{grid-area:note!important;margin-top:5px!important;text-align:center!important;font-size:10px!important;letter-spacing:.1em!important}
+#game.derby-active .derby-skip{grid-area:simulate!important;justify-self:center!important;margin-top:7px!important}
+#game.derby-active .duel-hud{
+  top:184px!important;width:min(420px,calc(100% - 34px))!important;height:70px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  border:1px solid #f3d08b66!important;border-radius:14px!important;
+  background:linear-gradient(135deg,#071827ed,#102b3bed)!important;
+  box-shadow:0 9px 28px #0006,inset 0 1px #fff2!important;
+  backdrop-filter:blur(8px)!important;
+}
+#game.derby-active .duel-score{gap:8px!important;padding:5px 12px!important}
+#game.derby-active .duel-score span{
+  max-width:120px!important;font:900 10px "Barlow Condensed"!important;
+  letter-spacing:.1em!important;color:#cbdbe1!important;
+}
+#game.derby-active .duel-score b{font-size:clamp(34px,4vw,46px)!important;line-height:1!important;color:#fff!important}
+#game.derby-active .duel-score:last-child b{color:#ffd58b!important}
+#game.derby-active .bottom-panel{
+  left:12px!important;right:12px!important;bottom:10px!important;height:82px!important;
+  display:grid!important;
+  grid-template-columns:minmax(145px,205px) minmax(0,1fr) minmax(112px,150px)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-template-areas:"pitcher sequence swing"!important;
+  align-items:center!important;gap:10px!important;
+  padding:7px 10px!important;overflow:hidden!important;
+  border:1px solid #f2ce85a8!important;border-radius:15px!important;
+  background:linear-gradient(110deg,#061522f5,#102c3df2 50%,#071522f5)!important;
+  box-shadow:0 10px 32px #0008,inset 0 1px #fff2!important;
+  backdrop-filter:blur(10px)!important;
+}
+#game.derby-active .pitcher-card{
+  grid-area:pitcher!important;min-width:0!important;height:100%!important;
+  grid-template-columns:44px minmax(0,1fr)!important;gap:8px!important;
+  align-items:center!important;padding:2px 5px!important;overflow:hidden!important;
+  border-right:1px solid #f3d18b40!important;
+}
+#game.derby-active .pitcher-card .number{
+  width:38px!important;height:48px!important;border-radius:9px!important;
+  font-size:24px!important;
+}
+#game.derby-active .pitcher-card>div:nth-child(2){min-width:0!important;overflow:hidden!important}
+#game.derby-active .pitcher-card small{font-size:7px!important;letter-spacing:.1em!important}
+#game.derby-active .pitcher-card strong{
+  display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;font-size:clamp(14px,1.5vw,19px)!important;
+}
+#game.derby-active .pitcher-card #pitchRepertoire,
+#game.derby-active .ratings{display:none!important}
+#game.derby-active .derby-pitch-sequence{
+  grid-area:sequence!important;display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:flex-start!important;
+  min-width:0!important;width:100%!important;height:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  white-space:nowrap!important;scrollbar-width:thin!important;
+  overscroll-behavior-x:contain!important;gap:6px!important;padding:2px 3px!important;
+}
+#game.derby-active .derby-pitch-box{
+  flex:0 0 34px!important;width:34px!important;min-width:34px!important;
+  height:34px!important;max-height:34px!important;display:grid!important;
+  place-items:center!important;white-space:nowrap!important;
+  border-radius:7px!important;font:900 12px "Barlow Condensed"!important;
+}
+#game.derby-active .derby-pitch-box.home-run{font-size:16px!important}
+#game.derby-active #swingButton{
+  grid-area:swing!important;align-self:stretch!important;min-width:0!important;
+  margin:2px!important;border:2px solid #ffe6b1!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#f45d43,#b72b32)!important;
+  box-shadow:0 4px 0 #681e27,0 0 18px #f45d4330!important;
+}
+#game.derby-active #swingButton b{font-size:clamp(21px,2.6vw,29px)!important;letter-spacing:.08em!important}
+#game.derby-active #swingButton small{font-size:9px!important;letter-spacing:.14em!important}
+@media(max-width:700px){
+  #game.derby-active .top-hud{height:46px!important;grid-template-columns:102px minmax(0,1fr)!important}
+  #game.derby-active .brand{padding-left:9px!important;font-size:17px!important}
+  #game.derby-active .matchup{padding:4px 8px 0!important}
+  #game.derby-active .matchup span{font-size:7px!important}
+  #game.derby-active .matchup strong{font-size:14px!important}
+  #game.derby-active .derby-hud{top:54px!important;width:calc(100% - 18px)!important;padding:7px 10px!important;column-gap:10px!important}
+  #game.derby-active .derby-round{font-size:11px!important}
+  #game.derby-active .derby-stadium-label{font-size:7px!important;letter-spacing:.07em!important}
+  #game.derby-active .derby-clock{font-size:30px!important}
+  #game.derby-active .derby-hud-note{font-size:8px!important}
+  #game.derby-active .duel-hud{top:146px!important;height:54px!important;width:calc(100% - 28px)!important}
+  #game.derby-active .duel-score{gap:5px!important;padding:3px 7px!important}
+  #game.derby-active .duel-score span{font-size:8px!important;max-width:78px!important}
+  #game.derby-active .duel-score b{font-size:31px!important}
+  #game.derby-active .bottom-panel{
+    left:5px!important;right:5px!important;bottom:5px!important;height:72px!important;
+    grid-template-columns:minmax(88px,112px) minmax(0,1fr) minmax(78px,94px)!important;
+    gap:4px!important;padding:5px!important;
+  }
+  #game.derby-active .pitcher-card{grid-template-columns:29px minmax(0,1fr)!important;gap:4px!important;padding:1px!important}
+  #game.derby-active .pitcher-card .number{width:27px!important;height:38px!important;font-size:18px!important}
+  #game.derby-active .pitcher-card small{font-size:6px!important}
+  #game.derby-active .pitcher-card strong{font-size:12px!important}
+  #game.derby-active .derby-pitch-sequence{gap:4px!important}
+  #game.derby-active .derby-pitch-box{flex-basis:27px!important;width:27px!important;min-width:27px!important;height:27px!important;font-size:10px!important}
+  #game.derby-active .derby-pitch-box.home-run{font-size:13px!important}
+  #game.derby-active #swingButton{margin:2px 1px!important}
+  #game.derby-active #swingButton b{font-size:20px!important}
+  #game.derby-active #swingButton small{font-size:7px!important}
+}
+@media(max-height:560px){
+  #game.derby-active .derby-hud{top:51px!important;padding:5px 9px!important}
+  #game.derby-active .duel-hud{top:137px!important;height:48px!important}
+  #game.derby-active .bottom-panel{height:62px!important;bottom:4px!important;padding:4px!important}
+  #game.derby-active .derby-pitch-box{height:24px!important;min-width:24px!important;flex-basis:24px!important}
+}
