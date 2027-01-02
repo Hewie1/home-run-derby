@@ -3405,6 +3405,22 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   border-radius:15px;
 }
 #welcomeScreen .welcome-player i{z-index:2}
+/* All four opening-screen player cards use the same right-handed batting setup. */
+#welcomeScreen .welcome-player:after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:calc(50% + 27px);
+  top:35px;
+  width:9px;
+  height:112px;
+  border:1px solid #6d351b;
+  border-radius:7px 7px 4px 4px;
+  background:linear-gradient(90deg,#8b4b24 0%,#e0a45b 32%,#f6d18a 52%,#9a572b 100%);
+  box-shadow:0 2px 5px #0008;
+  transform:rotate(27deg);
+  transform-origin:50% 90%;
+}
 #welcomeScreen .welcome-player .player-face{top:34px!important;width:58px!important;height:66px!important}
 #welcomeScreen .welcome-player .player-cap{top:18px!important;width:72px!important;height:30px!important}
 #welcomeScreen .welcome-player .player-body{
