@@ -3694,7 +3694,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #game.derby-active .derby-skip{grid-area:simulate!important;justify-self:center!important}
 #game.derby-active .duel-hud{
   position:absolute!important;
-  top:158px!important;
+  top:128px!important;
   left:50%!important;
   right:auto!important;
   transform:translateX(-50%)!important;
