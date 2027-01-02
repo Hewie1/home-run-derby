@@ -2364,19 +2364,41 @@ function simulateCpuDerbyRound(){
   if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
   pendingHitResult=null;pendingOutcomeCall=null;
 
-  // Simulating the opponent must award a complete, visible round score before
-  // handing control back to the player. Keep the result in the same score
-  // variables used by live CPU home runs and the final winner calculation.
-  const simulatedHomeRuns=8+Math.floor(Math.random()*8);
-  derbyCpuTargetScore=simulatedHomeRuns;
-  derbyCpuAwardedThisRound=simulatedHomeRuns;
-  pitcherScore=simulatedHomeRuns;
-  derbyCpuScore=simulatedHomeRuns;
-  addSimulatedDerbySequence(simulatedHomeRuns);
+  // Continue from the score and pitch pace already recorded in this round.
+  // Estimate remaining pitches from the CPU's observed pace, with a normal
+  // baseline when simulating very early in the inning.
+  const elapsedSeconds=Math.max(0,(60000-(derbyPhaseEnd-Date.now()))/1000);
+  const remainingSeconds=Math.max(0,(derbyPhaseEnd-Date.now())/1000);
+  const pitchesAlreadyThrown=derbyPitchSequence.length;
+  const observedPitchRate=elapsedSeconds>=6?pitchesAlreadyThrown/elapsedSeconds:1/3.8;
+  const remainingPitches=Math.max(0,Math.min(30,Math.round(remainingSeconds*Math.max(1/5.2,Math.min(1/2.8,observedPitchRate)))));
+  const currentHomeRuns=Math.max(0,pitcherScore);
+  // A smoothed rate uses the CPU's actual results without overreacting to a
+  // tiny sample: roughly one-third of pitches become home runs on average.
+  const smoothedHomeRunRate=(currentHomeRuns+4)/(pitchesAlreadyThrown+12);
+  let homeRunChance=Math.max(.18,Math.min(.48,smoothedHomeRunRate));
+  // Rarely create a genuinely unusual round, but keep normal outcomes common.
+  const anomalyRoll=Math.random();
+  if(anomalyRoll<.012)homeRunChance=Math.min(.72,homeRunChance+.28);
+  else if(anomalyRoll<.024)homeRunChance=Math.max(.04,homeRunChance-.25);
+
+  let simulatedAdditionalHomeRuns=0;
+  for(let i=0;i<remainingPitches;i++){
+    addDerbyPitchBox();
+    if(Math.random()<homeRunChance){
+      simulatedAdditionalHomeRuns++;
+      markDerbyHomeRun();
+    }
+  }
+  const simulatedFinalScore=currentHomeRuns+simulatedAdditionalHomeRuns;
+  derbyCpuTargetScore=simulatedFinalScore;
+  derbyCpuAwardedThisRound=simulatedFinalScore;
+  pitcherScore=simulatedFinalScore;
+  derbyCpuScore=simulatedFinalScore;
   updateDuelScore();
   const note=document.getElementById('derbyHudNote');
-  if(note)note.textContent=`${derbyOpponent.name.toUpperCase()} FINISHES WITH ${simulatedHomeRuns} HOME RUNS`;
-  announceDerbyCommentary(`${derbyOpponent.name} finishes the simulated round with ${simulatedHomeRuns} home runs!`,true);
+  if(note)note.textContent=`${derbyOpponent.name.toUpperCase()} FINISHES WITH ${simulatedFinalScore} HOME RUNS`;
+  announceDerbyCommentary(`${derbyOpponent.name} finishes the simulated round with ${simulatedFinalScore} home runs!`,true);
   beginDerbyPhase('player');
 }
 // Browsers throttle animation frames and timers in background tabs. The CPU's
