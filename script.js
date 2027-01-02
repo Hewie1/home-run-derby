@@ -3228,16 +3228,6 @@ function animate(now){
       const isFairAtWall=isWithinFairTerritory(crossingX,wallZ,1.5);
       if(clearsWall&&isFairAtWall){
         hitBall.userData.homeRunCalled=true;
-        // Estimate where the ball will land as soon as it clears the wall,
-        // so the distance appears during the flight instead of waiting for ground contact.
-        if(gameMode!=='derby'&&hitPhysics){
-          const heightAboveGround=Math.max(0,hitBall.position.y-.12);
-          const verticalSpeed=hitPhysics.velocity.y;
-          const landingTime=Math.max(0,(verticalSpeed+Math.sqrt(verticalSpeed*verticalSpeed+2*9.81*heightAboveGround))/9.81);
-          const estimatedLanding=hitBall.position.clone().addScaledVector(hitPhysics.velocity,landingTime);
-          estimatedLanding.y=.12;
-          showHomeRunDistance(estimatedLanding);
-        }
         if(gameMode==='derby'){
           // Award the Derby point as soon as the ball clears the fence.
           // No play-by-play or result banner for fair contact in Derby.
