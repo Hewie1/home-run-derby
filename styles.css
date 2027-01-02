@@ -3907,3 +3907,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   transform:none!important;
 }
 #pitcherScreen #startButton{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+
+
+/* Home Run Derby: pitch log replaces the bottom-left pitcher information. */
+#game.derby-active .bottom-panel{grid-template-columns:minmax(0,1fr) 180px!important;grid-template-areas:"sequence swing"!important;gap:10px!important;padding:0 12px!important}
+#game.derby-active .pitcher-card{display:none!important}
+#game.derby-active .derby-pitch-sequence{grid-area:sequence!important;min-width:0!important;width:100%!important}
+#game.derby-active #swingButton{grid-area:swing!important;min-width:0!important}
+@media(max-width:700px){#game.derby-active .bottom-panel{grid-template-columns:minmax(0,1fr) minmax(72px,88px)!important;grid-template-areas:"sequence swing"!important;gap:5px!important;padding:0 6px!important}}
+@media(max-width:380px){#game.derby-active .bottom-panel{grid-template-columns:minmax(0,1fr) 66px!important;grid-template-areas:"sequence swing"!important;gap:3px!important;padding:0 4px!important}}
