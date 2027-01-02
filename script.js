@@ -2461,6 +2461,65 @@ function endDerbyPhase(){
   }
   finishHomeRunDerby();
 }
+
+// A short, full-screen fireworks celebration for a Batter Quest clear or Derby win.
+let fireworksCleanupTimer=null;
+function playFireworksSound(){
+  const audio=ensureAudio();
+  if(!audio||!masterGain||soundMuted)return;
+  const now=audio.currentTime;
+  // Rising celebratory chimes over several low, soft firework bursts.
+  [0,0.48,1.02].forEach((offset,index)=>{
+    const boom=audio.createOscillator(),boomGain=audio.createGain(),filter=audio.createBiquadFilter();
+    boom.type='sine';
+    boom.frequency.setValueAtTime(105-index*9,now+offset);
+    boom.frequency.exponentialRampToValueAtTime(42,now+offset+.42);
+    filter.type='lowpass';filter.frequency.value=520;
+    boomGain.gain.setValueAtTime(.0001,now+offset);
+    boomGain.gain.exponentialRampToValueAtTime(.19,now+offset+.025);
+    boomGain.gain.exponentialRampToValueAtTime(.0001,now+offset+.5);
+    boom.connect(filter).connect(boomGain).connect(masterGain);
+    boom.start(now+offset);boom.stop(now+offset+.52);
+    const sparkle=audio.createOscillator(),sparkleGain=audio.createGain();
+    sparkle.type='triangle';
+    sparkle.frequency.setValueAtTime(620+index*170,now+offset+.08);
+    sparkle.frequency.exponentialRampToValueAtTime(1500+index*180,now+offset+.34);
+    sparkleGain.gain.setValueAtTime(.0001,now+offset+.08);
+    sparkleGain.gain.exponentialRampToValueAtTime(.075,now+offset+.13);
+    sparkleGain.gain.exponentialRampToValueAtTime(.0001,now+offset+.48);
+    sparkle.connect(sparkleGain).connect(masterGain);
+    sparkle.start(now+offset+.08);sparkle.stop(now+offset+.5);
+  });
+}
+function launchFireworksCelebration(screen){
+  if(!screen)return;
+  screen.querySelector('.fireworks-celebration')?.remove();
+  const overlay=document.createElement('div');
+  overlay.className='fireworks-celebration';
+  overlay.setAttribute('aria-hidden','true');
+  const centers=[[18,24],[50,17],[82,27],[31,52],[70,55],[50,75]];
+  centers.forEach(([x,y],burstIndex)=>{
+    const burst=document.createElement('div');
+    burst.className='firework-burst';
+    burst.style.left=x+'%';burst.style.top=y+'%';
+    burst.style.setProperty('--burst-delay',(burstIndex*.16)+'s');
+    for(let i=0;i<24;i++){
+      const spark=document.createElement('i');
+      spark.style.setProperty('--spark-angle',(i*15)+'deg');
+      spark.style.setProperty('--spark-distance',(48+(i%4)*13)+'px');
+      spark.style.setProperty('--spark-delay',(burstIndex*.16)+'s');
+      burst.appendChild(spark);
+    }
+    overlay.appendChild(burst);
+  });
+  screen.prepend(overlay);
+  if(fireworksCleanupTimer)clearTimeout(fireworksCleanupTimer);
+  fireworksCleanupTimer=setTimeout(()=>{
+    overlay.remove();
+    fireworksCleanupTimer=null;
+  },3600);
+  playFireworksSound();
+}
 function finishHomeRunDerby(){
   gameOver=true;active=false;
   if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
@@ -2474,6 +2533,7 @@ function finishHomeRunDerby(){
   $('gameOverMessage').textContent=`HOME RUN DERBY · YOU ${derbyPlayerScore} - ${derbyOpponent.name.toUpperCase()} ${derbyCpuScore}`;
   $('gameOverScreen').classList.remove('hidden');
   $('game').classList.remove('game-active','derby-active');
+  if(won)launchFireworksCelebration($('gameOverScreen'));
   playEndMusic(won);
 }
 function swingHomeRunDerby(now){
@@ -2635,7 +2695,10 @@ function checkGameOver(){
     if(victoryMessage)victoryMessage.textContent='YOU DEFEATED '+journeyNames[clearedIndex]+'!';
     if(victoryScore)victoryScore.textContent='FINAL SCORE  '+batterScore+' - '+pitcherScore;
     if(continueButton)continueButton.textContent='CONTINUE TO LEVEL '+(journeyUnlockedIndex+1)+'  ➜';
-    if(victoryScreen)victoryScreen.classList.remove('hidden');
+    if(victoryScreen){
+      victoryScreen.classList.remove('hidden');
+      launchFireworksCelebration(victoryScreen);
+    }
     try{stopOrgan();}catch(error){console.warn('Organ could not stop after level win:',error);}
     return;
   }
@@ -2669,6 +2732,7 @@ function checkGameOver(){
   $('gameOverMessage').textContent=bossVictory?'YOU CONQUERED THE FINAL BOSS · RANDY JONSON!':journeyMode?(won?'YOU DEFEATED THE FINAL BOSS!':`QUEST ENDED AT ${journeyNames[journeyIndex]}`):`Batter ${batterScore} · Pitcher ${pitcherScore}`;
   $('gameOverScreen').classList.remove('hidden');
   $('game').classList.remove('game-active');
+  if(won)launchFireworksCelebration($('gameOverScreen'));
   playEndMusic(won);
 }
 
@@ -3417,10 +3481,17 @@ function animate(now){
     // Fade the incoming pitch as it crosses the plate, while preserving the
     // slightly translucent swing-and-miss state when that state is active.
     // The ball and seams stay fully visible through the swing and fade only at the plate.
-    const plateFade=1-THREE.MathUtils.smoothstep(p,1,1.35);
-    ball.material.opacity=plateFade;
+    // Fade the pitch as it arrives at home plate, not after it has already passed.
+    // This same animation runs for taken pitches and swing-and-miss pitches.
+    const plateFade=1-THREE.MathUtils.smoothstep(p,.88,1.12);
+    const ghostOpacity=ball.userData.ghosted?.38:1;
+    ball.material.transparent=true;
+    ball.material.opacity=ghostOpacity*plateFade;
     ball.children.forEach(seam=>{
-      if(seam.material)seam.material.opacity=plateFade;
+      if(seam.material){
+        seam.material.transparent=true;
+        seam.material.opacity=(ball.userData.ghosted?.42:1)*plateFade;
+      }
     });
   }else if(active&&now<startTime){
     ball.visible=true;
