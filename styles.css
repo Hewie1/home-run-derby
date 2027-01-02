@@ -595,7 +595,7 @@
  animation:boss-trophy-bounce 1.25s ease-in-out infinite;
 }
 #gameOverScreen.boss-victory .game-over-card:after{
- content:"PITCHER QUEST  •  FINAL BOSS DEFEATED  •  DIAMOND LIVE CHAMPION";
+ content:"PITCHER QUEST  •  FINAL BOSS DEFEATED  •  DIAMOND LEGENDS CHAMPION";
  display:block;order:4;color:#d9ffb6;font:1000 clamp(10px,1.5vw,17px) Inter,sans-serif;
  letter-spacing:.12em;text-align:center;text-shadow:0 2px 8px #000;
 }
