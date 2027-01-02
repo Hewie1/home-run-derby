@@ -4994,3 +4994,64 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   margin:0!important;
   transform:none!important;
 }
+
+
+/* Keep the Game Modes buttons identical across both start screens.
+   Only the mode color changes: green for Batter Quest, red for Derby. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-game-modes-button,
+#derbySetupScreen .derby-game-modes-button{
+  position:fixed!important;
+  z-index:30020!important;
+  top:10px!important;
+  left:10px!important;
+  right:auto!important;
+  width:234px!important;
+  height:55px!important;
+  min-width:234px!important;
+  min-height:55px!important;
+  max-width:234px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  padding:0 16px!important;
+  border:2px solid #fff0d5!important;
+  border-radius:11px!important;
+  color:#fff!important;
+  font:900 23px 'Barlow Condensed',sans-serif!important;
+  letter-spacing:.045em!important;
+  line-height:1!important;
+  text-align:center!important;
+  box-shadow:0 5px 0 rgba(0,0,0,.38),0 0 16px rgba(0,0,0,.18)!important;
+  transform:none!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-game-modes-button{
+  background:linear-gradient(145deg,#299b55,#12643d)!important;
+  border-color:#c9ffd5!important;
+}
+#derbySetupScreen .derby-game-modes-button{
+  background:linear-gradient(145deg,#ed354d,#a90f30)!important;
+  border-color:#ffd2d8!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-game-modes-button:hover{
+  background:linear-gradient(145deg,#35b967,#16784a)!important;
+  filter:brightness(1.06)!important;
+}
+#derbySetupScreen .derby-game-modes-button:hover{
+  background:linear-gradient(145deg,#ff4b61,#c4163b)!important;
+  filter:brightness(1.06)!important;
+}
+@media(max-width:700px){
+  #game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-game-modes-button,
+  #derbySetupScreen .derby-game-modes-button{
+    top:10px!important;
+    left:10px!important;
+    width:234px!important;
+    min-width:234px!important;
+    height:55px!important;
+    min-height:55px!important;
+    padding:0 16px!important;
+    font-size:23px!important;
+  }
+}
