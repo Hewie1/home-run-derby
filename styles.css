@@ -5430,3 +5430,42 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #welcomeScreen .welcome-sky:after{content:"⚾  PLAY BALL  ⚾"!important;position:absolute!important;left:50%!important;top:9%!important;transform:translateX(-50%) rotate(-3deg)!important;padding:7px 16px!important;border:2px solid #fff1c2!important;border-radius:999px!important;background:linear-gradient(90deg,#0d3c2d,#1e7650,#0d3c2d)!important;color:#fff7dc!important;font:1000 clamp(12px,1.4vw,18px) "Barlow Condensed",sans-serif!important;letter-spacing:.18em!important;text-shadow:0 2px 3px #001!important;box-shadow:0 4px 0 #07291d,0 0 22px #ffe29a77!important;z-index:4!important;pointer-events:none!important}
 #startScreen .start-card,#pitcherScreen .start-card,#derbySetupScreen .start-card{position:relative!important;overflow:hidden!important}
 #startScreen .start-card:before,#pitcherScreen .start-card:before,#derbySetupScreen .start-card:before{content:"⚾  PLAY BALL  ·  DIAMOND LEGENDS  ·  ⚾"!important;display:block!important;width:100%!important;padding:5px 8px!important;margin:0 0 7px!important;box-sizing:border-box!important;border-top:1px solid #f4d88a88!important;border-bottom:1px solid #f4d88a88!important;background:linear-gradient(90deg,transparent,#f6d98a20,transparent)!important;color:#ffe8a8!important;text-align:center!important;font:900 clamp(10px,1vw,13px) "Barlow Condensed",sans-serif!important;letter-spacing:.16em!important;pointer-events:none!important}
+
+
+/* Remove the floating PLAY BALL / DIAMOND LEGENDS banner from every setup card. */
+#startScreen .start-card:before,
+#pitcherScreen .start-card:before,
+#derbySetupScreen .start-card:before{
+  content:none!important;
+  display:none!important;
+}
+
+/* Fireworks sit behind the victory cards and never block their buttons. */
+.fireworks-celebration{
+  position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+  contain:layout paint;
+}
+.firework-burst{
+  position:absolute;width:1px;height:1px;animation:firework-burst-arrive .18s ease-out both;
+}
+.firework-burst i{
+  position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;
+  background:hsl(calc((var(--spark-angle) + 35deg) * 1),100%,72%);
+  box-shadow:0 0 8px 2px currentColor,0 0 17px currentColor;
+  transform:rotate(var(--spark-angle)) translateY(0) scale(.25);
+  opacity:0;
+  animation:firework-spark 1.45s cubic-bezier(.12,.65,.22,1) var(--spark-delay) both;
+}
+.firework-burst i:nth-child(3n){background:#fff4a6;box-shadow:0 0 9px 3px #ffe58a}
+.firework-burst i:nth-child(3n + 1){background:#8deaff;box-shadow:0 0 9px 3px #8deaff}
+.firework-burst i:nth-child(3n + 2){background:#ff8a70;box-shadow:0 0 9px 3px #ff8a70}
+@keyframes firework-burst-arrive{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes firework-spark{
+  0%{opacity:0;transform:rotate(var(--spark-angle)) translateY(0) scale(.2)}
+  12%{opacity:1}
+  78%{opacity:.9}
+  100%{opacity:0;transform:rotate(var(--spark-angle)) translateY(calc(var(--spark-distance) * -1)) scale(.05)}
+}
+@media(prefers-reduced-motion:reduce){
+  .firework-burst i{animation-duration:.35s}
+}
