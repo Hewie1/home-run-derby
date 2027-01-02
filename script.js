@@ -3280,9 +3280,8 @@ function animate(now){
           ];
           announceDerbyCommentary(derbyPhase==='cpu'?cpuHomeRunCalls[Math.floor(Math.random()*cpuHomeRunCalls.length)]:'That ball is gone! You add another home run!',false);
           playCrowdCheer(1);
-          // Display the measured distance as soon as the ball clears the wall
-          // instead of waiting for it to return to the ground.
-          showHomeRunDistance(hitBall.position.clone());
+          // Show the home-run distance only after the ball lands, so one hit
+          // produces one stable distance reading.
           pendingOutcomeCall=null;
           pendingHitResult=null;
         }else{
