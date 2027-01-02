@@ -708,7 +708,8 @@ function buildCpuSequencePlan(homeRuns){
   return plan;
 }
 function recordCpuSequenceEvent(){
-  const isHomeRun=Boolean(derbyCpuSequencePlan[derbyCpuSequenceEvents]);
+  const plannedHomeRun=Boolean(derbyCpuSequencePlan[derbyCpuSequenceEvents]);
+  const isHomeRun=plannedHomeRun&&derbyCpuAwardedThisRound<derbyCpuTargetScore;
   addDerbyPitchBox();
   if(isHomeRun){markDerbyHomeRun();derbyCpuAwardedThisRound++;pitcherScore++;derbyCpuScore=pitcherScore;updateDuelScore();playCrowdCheer(.85);}
   derbyCpuSequenceEvents++;
@@ -2081,9 +2082,9 @@ function announceDerbyCommentary(line,force=false){
   const now=Date.now();
   if(!force&&now-lastDerbyCommentaryAt<3200)return;
   lastDerbyCommentaryAt=now;
-  const freshLine=pickFreshDerbyLine([line],recentDerbyCommentary,6);
+  if(!recentDerbyCommentary.includes(line)){recentDerbyCommentary.push(line);while(recentDerbyCommentary.length>6)recentDerbyCommentary.shift();}
   window.speechSynthesis.cancel();
-  const call=new SpeechSynthesisUtterance(hypeLine(freshLine));
+  const call=new SpeechSynthesisUtterance(hypeLine(line));
   const voices=window.speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
   if(voice)call.voice=voice;
@@ -2097,7 +2098,7 @@ function derbyNeededToWin(phase){
 function announcePlayByPlay(result,detail){
   if(gameMode==='derby'){
     const lines=playByPlayLines[result==='Strike'&&detail==='heart'?'StrikeHeart':result];
-    if(lines)announceDerbyCommentary(lines[Math.floor(Math.random()*lines.length)]);
+    if(lines)announceDerbyCommentary(pickFreshDerbyLine(lines,recentDerbyCommentary,6));
     return;
   }
   const commentaryResult=result==='Strikeout'?(detail==='swinging'?'Strikeout Swinging':'Strikeout Looking'):(result==='Strike'&&detail==='heart'?'StrikeHeart':result);
@@ -3260,7 +3261,7 @@ function animate(now){
             'Up, up, and away! He sends it into the seats!',
             'A towering blast! He has done it again!'
           ];
-          announceDerbyCommentary(derbyPhase==='cpu'?cpuHomeRunCalls[Math.floor(Math.random()*cpuHomeRunCalls.length)]:'That ball is gone! You add another home run!',false);
+          announceDerbyCommentary(derbyPhase==='cpu'?pickFreshDerbyLine(cpuHomeRunCalls,recentDerbyCommentary,6):'That ball is gone! You add another home run!',false);
           playCrowdCheer(1);
           pendingOutcomeCall=null;
           pendingHitResult=null;
