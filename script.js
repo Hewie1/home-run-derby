@@ -3230,7 +3230,7 @@ function animate(now){
         hitBall.userData.homeRunCalled=true;
         // Estimate where the ball will land as soon as it clears the wall,
         // so the distance appears during the flight instead of waiting for ground contact.
-        if(hitPhysics){
+        if(gameMode!=='derby'&&hitPhysics){
           const heightAboveGround=Math.max(0,hitBall.position.y-.12);
           const verticalSpeed=hitPhysics.velocity.y;
           const landingTime=Math.max(0,(verticalSpeed+Math.sqrt(verticalSpeed*verticalSpeed+2*9.81*heightAboveGround))/9.81);
