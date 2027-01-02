@@ -2363,6 +2363,20 @@ function simulateCpuDerbyRound(){
   active=false;ball.visible=false;pitchResultLocked=false;
   if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
   pendingHitResult=null;pendingOutcomeCall=null;
+
+  // Simulating the opponent must award a complete, visible round score before
+  // handing control back to the player. Keep the result in the same score
+  // variables used by live CPU home runs and the final winner calculation.
+  const simulatedHomeRuns=8+Math.floor(Math.random()*8);
+  derbyCpuTargetScore=simulatedHomeRuns;
+  derbyCpuAwardedThisRound=simulatedHomeRuns;
+  pitcherScore=simulatedHomeRuns;
+  derbyCpuScore=simulatedHomeRuns;
+  addSimulatedDerbySequence(simulatedHomeRuns);
+  updateDuelScore();
+  const note=document.getElementById('derbyHudNote');
+  if(note)note.textContent=`${derbyOpponent.name.toUpperCase()} FINISHES WITH ${simulatedHomeRuns} HOME RUNS`;
+  announceDerbyCommentary(`${derbyOpponent.name} finishes the simulated round with ${simulatedHomeRuns} home runs!`,true);
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
