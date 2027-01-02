@@ -3264,3 +3264,73 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #game:not(.derby-active) #game.game-active #journeyHud,
 #game:not(.derby-active) #game.game-active .journey-hud{display:none!important;}
 #game:not(.derby-active) #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art:before{content:none!important;display:none!important;}
+
+
+/* Full welcome-screen motion pass: every major element gets a coordinated entrance or idle animation. */
+@keyframes welcome-kicker-in {
+  0% { opacity:0; transform:translateY(14px); letter-spacing:.42em; }
+  100% { opacity:1; transform:translateY(0); letter-spacing:.24em; }
+}
+@keyframes welcome-logo-in {
+  0% { opacity:0; transform:translateY(24px) scale(.82) rotate(-3deg); }
+  65% { opacity:1; transform:translateY(-4px) scale(1.035) rotate(1deg); }
+  100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
+}
+@keyframes welcome-heading-in {
+  0% { opacity:0; transform:translateY(22px); }
+  100% { opacity:1; transform:translateY(0); }
+}
+@keyframes welcome-copy-in {
+  0% { opacity:0; transform:translateY(12px); }
+  100% { opacity:1; transform:translateY(0); }
+}
+@keyframes welcome-footer-in {
+  0% { opacity:0; letter-spacing:.32em; }
+  100% { opacity:1; letter-spacing:.16em; }
+}
+@keyframes welcome-stands-sway {
+  0%,100% { transform:scale(1) translateY(0); }
+  50% { transform:scale(1.025) translateY(-5px); }
+}
+@keyframes welcome-field-breathe {
+  0%,100% { filter:saturate(1) brightness(1); }
+  50% { filter:saturate(1.16) brightness(1.08); }
+}
+@keyframes welcome-sky-shimmer {
+  0%,100% { opacity:.18; transform:translateX(-3%) rotate(-8deg); }
+  50% { opacity:.38; transform:translateX(3%) rotate(-8deg); }
+}
+@keyframes welcome-star-float {
+  0%,100% { translate:0 0; rotate:-8deg; scale:1; }
+  50% { translate:0 -13px; rotate:16deg; scale:1.18; }
+}
+@keyframes welcome-ball-shadow {
+  0%,100% { box-shadow:0 5px 0 #d6d4c9,0 10px 14px rgba(27,53,69,.12); }
+  50% { box-shadow:0 11px 0 #d6d4c9,0 19px 18px rgba(27,53,69,.2); }
+}
+.welcome-screen:before {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:-35% -20%;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.24) 49%,transparent 60%);
+  animation:welcome-sky-shimmer 8s ease-in-out infinite;
+}
+.welcome-kicker { animation:welcome-kicker-in .7s .08s both cubic-bezier(.2,.8,.2,1); }
+.welcome-logo { animation:welcome-logo-in .85s .18s both cubic-bezier(.2,.8,.2,1); }
+.welcome-content h1 { animation:welcome-heading-in .7s .38s both cubic-bezier(.2,.8,.2,1); }
+.welcome-content p { animation:welcome-copy-in .65s .52s both ease-out; }
+#enterBallparkButton { animation:welcome-copy-in .65s .68s both ease-out,play-button-pop 2.2s 1.35s ease-in-out infinite; }
+.welcome-footer { animation:welcome-footer-in .8s .82s both ease-out; }
+.stadium-stands { transform-origin:50% 100%; animation:welcome-stands-sway 7s ease-in-out infinite; }
+.welcome-field { animation:welcome-field-breathe 5s ease-in-out infinite; }
+.welcome-star { animation:welcome-star-float 3.2s ease-in-out infinite; }
+.star-two { animation-delay:1.1s; }
+.welcome-ball { animation:welcome-ball-bounce 2.8s ease-in-out infinite,welcome-ball-shadow 2.8s ease-in-out infinite; }
+.welcome-content { will-change:transform; }
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen:before,.welcome-kicker,.welcome-logo,.welcome-content h1,
+  .welcome-content p,#enterBallparkButton,.welcome-footer,.stadium-stands,
+  .welcome-field,.welcome-star,.welcome-ball { animation:none!important; }
+}
