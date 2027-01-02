@@ -1589,6 +1589,12 @@ function getPCIWorldTarget(){
 }
 
 function placePCI(x,y){
+  if(!gameStarted||gameOver){
+    pci.style.display='none';
+    pci.style.visibility='hidden';
+    pci.style.opacity='0';
+    return;
+  }
   const rect=renderer.domElement.getBoundingClientRect();
   const zoneCenterX=rect.left+rect.width*.5;
   const zoneCenterY=rect.top+rect.height*.49;
@@ -1632,8 +1638,11 @@ document.addEventListener('pointerdown',event=>{
   const pciRect=pci?.getBoundingClientRect();
   const buttonRect=button.getBoundingClientRect();
   if(!pciRect||!buttonRect.width||!buttonRect.height)return;
-  const overlaps=pciRect.left<buttonRect.right&&pciRect.right>buttonRect.left
-    &&pciRect.top<buttonRect.bottom&&pciRect.bottom>buttonRect.top;
+  // Treat the full visible PCI circle as a hit target, not just its center.
+  const pciRadius=Math.min(pciRect.width,pciRect.height)*.5;
+  const closestX=Math.max(buttonRect.left,Math.min(pciX,buttonRect.right));
+  const closestY=Math.max(buttonRect.top,Math.min(pciY,buttonRect.bottom));
+  const overlaps=Math.hypot(pciX-closestX,pciY-closestY)<=pciRadius;
   if(!overlaps)return;
   event.preventDefault();event.stopImmediatePropagation();
   button.click();
@@ -2669,7 +2678,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preven
 // Default PCI to the center of the raised strike zone.
 pciX=innerWidth*.5;
 pciY=innerHeight*.49;
-if(pci){pci.style.display='block';pci.style.visibility='visible';pci.style.opacity='1';pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';}
+if(pci){pci.style.display='none';pci.style.visibility='hidden';pci.style.opacity='0';pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.transform='translate(-50%,-50%)';}
 
 function resize(){
   camera.aspect=innerWidth/innerHeight;
@@ -2681,9 +2690,9 @@ function resize(){
   pciX=innerWidth*.5;
   pciY=innerHeight*.49;
   if(pci){
-    pci.style.display='block';
-    pci.style.visibility='visible';
-    pci.style.opacity='1';
+    pci.style.display=gameStarted&&!gameOver?'block':'none';
+    pci.style.visibility=gameStarted&&!gameOver?'visible':'hidden';
+    pci.style.opacity=gameStarted&&!gameOver?'1':'0';
     pci.style.left=pciX+'px';
     pci.style.top=pciY+'px';
     pci.style.transform='translate(-50%,-50%)';
