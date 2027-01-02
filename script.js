@@ -1642,7 +1642,8 @@ function pitch(){
   // Each unlocked quest stage raises pitch speed, movement, and location difficulty.
   // The first matchup is deliberately forgiving; the final boss is the toughest.
   const questVelocityAdjustment=questDifficulty*1.3-4;
-  const displayedVelocity=gameMode==='derby'?(p.pitchVelos?.['4-SEAM FASTBALL']??p.velo):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1);
+  // Give every pitch a modest velocity boost in both game modes.
+  const displayedVelocity=(gameMode==='derby'?(p.pitchVelos?.['4-SEAM FASTBALL']??p.velo):(p.pitchVelos?.[pitchKind]??p.velo)+questVelocityAdjustment+Math.round(Math.random()*2-1))+4;
   // Derby pitch speed and timing now follow the randomly selected pitcher's fastball.
   duration=gameMode==='derby'?Math.max(620,1120-(displayedVelocity-70)*10):(900-(displayedVelocity-92)*7+(100-p.control)*.28+Math.random()*45)*.59;
   const releaseHeight=getPitcherThrowingHandPosition().y;
@@ -1706,6 +1707,8 @@ function pitch(){
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
   }
+  // Shorten the visible flight for every pitch, including breaking balls and Derby pitches.
+  duration*=.85;
   const pitchScheduleStart=performance.now();
   pitchSetStartTime=pitchScheduleStart+(skenesGlovePrep?skenesPreWindupDelay:0);
   pitchWindupStartTime=pitchSetStartTime+setTurnDuration;
