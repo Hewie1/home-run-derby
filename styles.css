@@ -4821,3 +4821,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     top:8px!important;
   }
 }
+
+
+
+/* Swap Batter Quest identity/rules block above the journey path on the campaign screen. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading{order:1!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout{order:2!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{order:3!important;margin:0 auto!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card{order:4!important;margin:0 auto!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{order:5!important;flex:1 1 auto!important;min-height:clamp(250px,36vh,390px)!important;height:auto!important;margin:0 auto!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer{order:6!important;margin:0 auto!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-game-modes-button{order:0!important}
+@media(max-width:700px){
+ #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{min-height:clamp(190px,27vh,270px)!important;flex:0 0 auto!important}
+}
