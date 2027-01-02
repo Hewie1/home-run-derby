@@ -507,7 +507,7 @@ const pitchers={
   yamamoto:{name:'Yoshinobu Yamamoto',hand:'R',number:'18',velo:96,control:94,break:96,pitches:['SPLITTER','4-SEAM FASTBALL','CUTTER','CURVEBALL','SINKER','SLIDER'],pitchVelos:{SPLITTER:92,'4-SEAM FASTBALL':96,CUTTER:92,CURVEBALL:77,SINKER:94,SLIDER:85},pitchUsage:{SPLITTER:26.6,'4-SEAM FASTBALL':26.2,CUTTER:14.9,CURVEBALL:13.2,SINKER:13.1,SLIDER:6.1},zoneRate:.49,highRate:.24,windup:1750,uniform:0x005a9c,team:'Los Angeles Dogers',teamAccent:0xffffff,skin:0xe5bd9e,hair:0x171717},
   skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:30,SLIDER:15},zoneRate:.51,highRate:.34,windup:1900,uniform:0x27251f,team:'Pittsburgh Piratez',teamAccent:0xfdb827,skin:0xf3d0b2,hair:0xc9a36a},
   chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:101,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91},pitchUsage:{'4-SEAM FASTBALL':72,SLIDER:18,SPLITTER:10},zoneRate:.45,highRate:.42,windup:2600,uniform:0x0c2340,team:'Boston Red Soxx',teamAccent:0xbd3039,skin:0x75452f,hair:0x241a16},
-  randy:{name:'Randy Jonson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0xa71930,team:'Arizona Diamondbackz',teamAccent:0xe3d4ad,skin:0xf0c6a5,hair:0x33251d}
+  randy:{name:'Randy Jonsen',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0xa71930,team:'Arizona Diamondbackz',teamAccent:0xe3d4ad,skin:0xf0c6a5,hair:0x33251d}
 };
 
 const derbyLegends=[
@@ -536,7 +536,7 @@ const derbyLegends=[
  {legend:true,name:'Sammy Sosa Jr.',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
  {legend:true,name:'Mark McGuire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
  {legend:true,name:'Cal Ripken III',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Randy Jonson',hand:'L',rating:98,skin:0xf0c6a5,hair:0x33251d,uniform:0xa71930},
+ {legend:true,name:'Randy Jonsen',hand:'L',rating:98,skin:0xf0c6a5,hair:0x33251d,uniform:0xa71930},
  {legend:true,name:'Pedro Martínez',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
  {legend:true,name:'Roger Clements',hand:'R',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
  {legend:true,name:'Lou Gehrig Jr.',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
@@ -546,7 +546,7 @@ const derbyLegends=[
 ];
 // Pitchers belong in Batter Quest. The Derby opponent pool must contain
 // hitters only, including legends who are not also in the pitching roster.
-const derbyPitcherNames=new Set(['Randy Jonson','Pedro Martínez','Roger Clements']);
+const derbyPitcherNames=new Set(['Randy Jonsen','Pedro Martínez','Roger Clements']);
 const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true&&!derbyPitcherNames.has(player.name));
 function applyDerbyBatterAppearance(asOpponent){
   const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
@@ -767,7 +767,7 @@ let journeyUnlockedIndex=0;
 let lastDerbyStadiumIndex=-1;
 let derbyStadiumIndex=0;
 const journeyPitchers=['rucker','kikuchi','valdez','gray','yamamoto','chapman','skenes','randy'];
-const journeyNames=['MICHAEL RUKER','YUSEI KIKUJI','FRAMBERT VALDEZ','SONNY GREY','YOSHINOBU YAMAMATO','AROLDIS CHAPMEN','PAUL SKAINES','RANDY JONSON'];
+const journeyNames=['MICHAEL RUCKER','YUSEI KIKUCHI','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JONSEN'];
 const journeyStadiums=['WRIGLEY BALLPARK · CHICAGO','ANGEL GROUNDS · ANAHEIM','MINUTE MAID PARKLAND · HOUSTON','TARGET BALLPARK · MINNEAPOLIS','KYOCERA DOME GROUNDS · OSAKA','GREAT AMERICAN BALLPARK · CINCINNATI','PNC BALLPARK · PITTSBURGH','CHASE BALLPARK · ARIZONA'];
 const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0xd89b70,fog:0x684c43,wall:0x9b2638,stands:0xb23b48,roof:0x642c35,light:0xffdfb0},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
 
