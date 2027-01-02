@@ -2596,6 +2596,7 @@ function checkGameOver(){
     return;
   }
   gameOver=true;
+  if(pci){pci.style.display='none';pci.style.visibility='hidden';pci.style.opacity='0';}
   active=false;
   nextPitchToken++;
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
