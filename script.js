@@ -2379,6 +2379,16 @@ function simulateCpuDerbyRound(){
   announceDerbyCommentary(`${derbyOpponent.name} finishes the simulated round with ${simulatedHomeRuns} home runs!`,true);
   beginDerbyPhase('player');
 }
+// Browsers throttle animation frames and timers in background tabs. The CPU's
+// live pitch-and-swing loop depends on those frames, so resolve its round as a
+// complete simulation when the player leaves the tab instead of letting the
+// opponent silently time out without scoring.
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&gameMode==='derby'&&!gameOver&&derbyPhase==='cpu'){
+    simulateCpuDerbyRound();
+  }
+});
+
 function endDerbyPhase(){
   if(gameMode!=='derby'||gameOver)return;
   // The player's round is strictly time-based: never end it before 60 seconds.
