@@ -3570,6 +3570,269 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   #game.derby-active .top-hud .matchup span{font-size:7px!important}
 }
 
+/* Final presentation pass: animated opening card, smoother quest world map,
+   and a conflict-free single-row Derby broadcast HUD. */
+@keyframes opening-card-energy{
+  0%,100%{transform:translateY(0) rotate(-.35deg);box-shadow:0 0 0 7px #ffdc9c18,0 24px 80px #0009,0 0 70px #ffb76720}
+  50%{transform:translateY(-8px) rotate(.35deg);box-shadow:0 0 0 10px #63d5dc22,0 30px 90px #000a,0 0 90px #63d5dc35}
+}
+@keyframes opening-border-rainbow{
+  0%{border-color:#ffcf78;filter:hue-rotate(0deg)}
+  33%{border-color:#63d5dc;filter:hue-rotate(20deg)}
+  66%{border-color:#ff6687;filter:hue-rotate(-20deg)}
+  100%{border-color:#ffcf78;filter:hue-rotate(0deg)}
+}
+@keyframes opening-spark-drift{
+  0%{translate:0 -12px;rotate:-8deg;opacity:.35}
+  50%{translate:24px 18px;rotate:12deg;opacity:.9}
+  100%{translate:-18px 48px;rotate:-4deg;opacity:.35}
+}
+#welcomeScreen .welcome-content{
+  border:2px solid #ffcf78!important;
+  animation:opening-card-energy 4.2s ease-in-out infinite,opening-border-rainbow 7s linear infinite!important;
+}
+#welcomeScreen .welcome-content:before{
+  border:1px solid #fff1bf55!important;
+  box-shadow:inset 0 0 28px #63d5dc18;
+}
+#welcomeScreen .welcome-kicker{
+  animation:opening-spark-drift 3.6s ease-in-out infinite;
+}
+#welcomeScreen .welcome-logo{
+  text-shadow:0 4px 0 #87542c,0 9px 30px #ffbd6570!important;
+}
+#welcomeScreen .welcome-legends .welcome-player{
+  filter:saturate(1.18) contrast(1.04);
+  transition:filter .2s ease,box-shadow .2s ease;
+}
+#welcomeScreen .welcome-legends .welcome-player:hover{
+  filter:saturate(1.35) brightness(1.12);
+  box-shadow:0 12px 0 #6a3c2c,0 26px 42px #0009,0 0 36px #63d5dc88!important;
+}
+#welcomeScreen #enterBallparkButton{
+  background:linear-gradient(110deg,#ffda78,#ff7a62 48%,#f04c68 72%,#63d5dc)!important;
+  background-size:220% 100%;
+  animation:opening-button-shimmer 3s linear infinite!important;
+}
+@keyframes opening-button-shimmer{to{background-position:220% 0}}
+
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
+  background:
+    radial-gradient(circle at 50% 12%,#63d5dc22 0,transparent 27%),
+    radial-gradient(circle at 12% 90%,#ffcf7833 0,transparent 34%),
+    linear-gradient(145deg,#071a2d 0%,#123a3f 44%,#173b3b 68%,#09202d 100%)!important;
+  backdrop-filter:blur(10px);
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{
+  text-shadow:0 5px 0 #87472c,0 11px 28px #0008;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{
+  height:clamp(290px,43vh,430px)!important;
+  min-height:290px!important;
+  border-width:7px!important;
+  border-radius:34px!important;
+  background:
+    linear-gradient(180deg,#93d7e9 0%,#d9efba 34%,#62a65e 35%,#276f48 100%)!important;
+  box-shadow:
+    inset 0 0 0 5px #fff7d0,
+    0 13px 0 #75452c,
+    0 24px 40px #031d2780,
+    0 0 32px #ffe39b33!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art:before{display:none!important}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button{
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-stops button:hover{
+  filter:brightness(1.12);
+  box-shadow:0 9px 0 #854d2b,0 16px 26px #102b2677,0 0 26px #fff4a966!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer,
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview,
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card{
+  backdrop-filter:blur(8px);
+  border-color:#ffe39b88!important;
+}
+
+/* One definitive Derby in-game layout. */
+#game.derby-active .top-hud,
+#game.game-active.derby-active .top-hud{
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  grid-template-columns:240px minmax(0,1fr)!important;
+  background:linear-gradient(90deg,#040b14f7,#0b263af0,#040b14f7)!important;
+  border-bottom:1px solid #ffdc9a55!important;
+  backdrop-filter:blur(12px);
+}
+#game.derby-active .derby-hud{
+  position:absolute!important;
+  top:66px!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"round clock" "stadium clock" "note note" "simulate simulate"!important;
+  width:min(620px,calc(100% - 24px))!important;
+  min-height:84px!important;
+  height:auto!important;
+  gap:3px 18px!important;
+  padding:9px 16px!important;
+  border:1px solid #ffd17d88!important;
+  border-radius:14px!important;
+  background:#061421ef!important;
+  box-shadow:0 10px 28px #0009,0 0 24px #ffb64d22!important;
+  backdrop-filter:blur(12px);
+  overflow:hidden!important;
+  white-space:normal!important;
+}
+#game.derby-active .derby-round{grid-area:round!important;text-align:left!important}
+#game.derby-active .derby-stadium-label{grid-area:stadium!important;text-align:left!important}
+#game.derby-active .derby-clock{grid-area:clock!important;font-size:38px!important}
+#game.derby-active .derby-hud-note{grid-area:note!important;text-align:center!important}
+#game.derby-active .derby-skip{grid-area:simulate!important;justify-self:center!important}
+#game.derby-active .duel-hud{
+  position:absolute!important;
+  top:158px!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(460px,calc(100% - 24px))!important;
+  max-width:460px!important;
+  height:72px!important;
+  min-height:72px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  border:1px solid #fff0c477!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#071521f7,#14344af2)!important;
+  box-shadow:0 10px 30px #0008!important;
+  backdrop-filter:blur(12px);
+  overflow:hidden!important;
+}
+#game.derby-active .duel-hud .duel-score{
+  min-width:0!important;
+  gap:8px!important;
+  padding:0 10px!important;
+  border-right:1px solid #ffffff22!important;
+}
+#game.derby-active .duel-hud .duel-score span{
+  max-width:none!important;
+  width:auto!important;
+  overflow:visible!important;
+  color:#dce7ef!important;
+  white-space:nowrap!important;
+  font-size:11px!important;
+}
+#game.derby-active .duel-hud .duel-score b{
+  color:#ffe39a!important;
+  font-size:40px!important;
+}
+#game.derby-active .bottom-panel{
+  position:absolute!important;
+  left:12px!important;
+  right:12px!important;
+  bottom:12px!important;
+  width:auto!important;
+  height:66px!important;
+  min-height:66px!important;
+  max-height:66px!important;
+  display:block!important;
+  grid-template:none!important;
+  grid-template-areas:none!important;
+  padding:8px 12px!important;
+  border:1px solid #ffd17d66!important;
+  border-radius:15px!important;
+  background:linear-gradient(110deg,#040c15f7,#10283cf4)!important;
+  box-shadow:0 -8px 26px #0008,0 0 22px #ffb64d22!important;
+  backdrop-filter:blur(12px);
+  overflow:hidden!important;
+}
+#game.derby-active .bottom-panel>.pitcher-card,
+#game.derby-active .bottom-panel>#swingButton{
+  display:none!important;
+}
+#game.derby-active .bottom-panel>.derby-pitch-sequence{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  height:48px!important;
+  min-height:48px!important;
+  max-height:48px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scrollbar-width:none!important;
+  gap:8px!important;
+  padding:3px 2px!important;
+}
+#game.derby-active .bottom-panel>.derby-pitch-sequence::-webkit-scrollbar{display:none!important}
+#game.derby-active .bottom-panel .derby-pitch-box{
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:34px!important;
+  min-height:34px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:8px!important;
+  color:#dce7ef!important;
+  background:linear-gradient(145deg,#14263a,#07121e)!important;
+  border:1px solid #90a8ba55!important;
+  box-shadow:inset 0 2px 5px #0007!important;
+  font:900 13px "Barlow Condensed",sans-serif!important;
+}
+#game.derby-active .bottom-panel .derby-pitch-box.home-run{
+  color:#172333!important;
+  background:linear-gradient(145deg,#fff0b5,#ffc65b 55%,#e77c32)!important;
+  border:2px solid #fff0b5!important;
+  box-shadow:0 0 16px #ffbd4d88!important;
+  font-size:19px!important;
+}
+
+@media(max-width:650px){
+  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{
+    height:clamp(255px,39vh,330px)!important;
+    min-height:255px!important;
+  }
+  #game.derby-active .top-hud{
+    grid-template-columns:112px minmax(0,1fr)!important;
+  }
+  #game.derby-active .derby-hud{
+    top:62px!important;
+    width:calc(100% - 16px)!important;
+    padding:8px 10px!important;
+  }
+  #game.derby-active .derby-clock{font-size:30px!important}
+  #game.derby-active .duel-hud{
+    top:154px!important;
+    width:calc(100% - 20px)!important;
+    height:64px!important;
+    min-height:64px!important;
+  }
+  #game.derby-active .duel-hud .duel-score span{font-size:8px!important}
+  #game.derby-active .duel-hud .duel-score b{font-size:34px!important}
+  #game.derby-active .bottom-panel{
+    left:8px!important;
+    right:8px!important;
+    bottom:8px!important;
+    height:58px!important;
+    min-height:58px!important;
+    max-height:58px!important;
+    padding:6px 8px!important;
+  }
+  #game.derby-active .bottom-panel>.derby-pitch-sequence{
+    height:44px!important;
+    min-height:44px!important;
+    max-height:44px!important;
+  }
+  #game.derby-active .bottom-panel .derby-pitch-box{
+    flex-basis:36px!important;
+    width:36px!important;
+    height:30px!important;
+  }
+}
+
 /* Final opening-screen polish (later than legacy lobby overrides). */
 #welcomeScreen .welcome-content{
   width:min(920px,calc(100% - 44px))!important;
