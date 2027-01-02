@@ -803,6 +803,7 @@ function launchSelectedGame(){
     try{applySelectedPitcher();}catch(error){console.warn('Pitcher appearance setup failed:',error);}
   }
   gameStarted=true;
+  if(pci){pci.style.display='block';pci.style.visibility='visible';pci.style.opacity='1';}
   try{startCrowdAmbience();}catch(error){console.warn('Crowd ambience failed to start:',error);}
   gameElement.classList.add('game-active');
   try{stopLobbyMusic();}catch(error){console.warn('Lobby music could not stop:',error);}
