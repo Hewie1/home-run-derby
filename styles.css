@@ -5159,3 +5159,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   left:76%!important;
   top:14%!important;
 }
+
+
+/* Lift the Home Run Derby setup card slightly without changing its layout. */
+#derbySetupScreen .derby-menu-card{
+  transform:translateY(-14px)!important;
+}
+
+/* Give the two Derby scoreboard names distinct, high-contrast colors. */
+#game.derby-active .duel-hud .duel-score:first-child span{
+  color:#7ff0d0!important;
+  text-shadow:0 2px 3px #00131f,0 0 8px rgba(55,235,190,.3)!important;
+}
+#game.derby-active .duel-hud .duel-score:last-of-type span{
+  color:#ffd17a!important;
+  text-shadow:0 2px 3px #00131f,0 0 8px rgba(255,190,85,.3)!important;
+}
