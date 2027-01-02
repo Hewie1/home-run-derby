@@ -742,7 +742,8 @@ function drainCommentaryQueue(){
   window.speechSynthesis.speak(call);
 }
 function enqueueSpeech(text,rate,pitch,voice){
-  const call=new SpeechSynthesisUtterance(text);
+  const spokenText=String(text||'').replace(/\bJr\.?\b/gi,'Junior');
+  const call=new SpeechSynthesisUtterance(spokenText);
   if(voice)call.voice=voice;
   call.rate=rate;
   call.pitch=pitch;
@@ -1173,7 +1174,8 @@ async function loadLocalUmpireCalls(files){
 function speakCall(text,rate=1.02,pitch=1.15){
   if(gameMode==='derby'||soundMuted||!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
+  const spokenText=String(text||'').replace(/\bJr\.?\b/gi,'Junior');
+  const utterance=new SpeechSynthesisUtterance(spokenText);
   const voices=window.speechSynthesis.getVoices();
   const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
   const projectedVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
