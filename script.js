@@ -1712,7 +1712,7 @@ function pitch(){
   // Derby pitchers use a slightly more deliberate casual toss, without a full leg-lift windup.
   // Live mode keeps each pitcher's full individual delivery.
   const setTurnDuration=gameMode==='derby'?0:420;
-  const derbyWindupDuration=400;
+  const derbyWindupDuration=850;
   const windupDelay=gameMode==='derby'?derbyWindupDuration:(p.windup||1550)+setTurnDuration+Math.random()*160;
   pitchWindupDuration=gameMode==='derby'?derbyWindupDuration:(p.windup||1550);
   // Skenes first faces the plate for the glove-to-face routine, then turns
@@ -1724,22 +1724,6 @@ function pitch(){
   // The windup clock starts only after the glove has reached the face, held,
   // lowered, and Skenes has turned back to his side-on set position.
   const skenesPreWindupDelay=skenesGlovePrep+skenesGloveHold+skenesGloveLower+skenesTurnToSet;
-  // The CPU uses the exact same batter swing animation as the player.
-  // Trigger it near the plate on CPU pitches; the existing handedness mirror
-  // flips the full batter and swing for left-handed opponents.
-  if(gameMode==='derby'&&derbyPhase==='cpu'&&active&&startTime&&now>=startTime){
-    if(batter.userData.cpuSwingPitchToken!==startTime){
-      const cpuPitchProgress=(now-startTime)/Math.max(1,duration);
-      if(cpuPitchProgress>=.82){
-        batter.userData.cpuSwingPitchToken=startTime;
-        if(Math.random()<.88&&!batter.userData.swingStart){
-          batter.userData.swingStart=now;
-          batter.userData.swingRecoverStart=0;
-          batter.userData.swingTarget=ball.position.clone();
-        }
-      }
-    }
-  }
   const windDuration=pitchWindupDuration;
   if(pitchKind==='SLIDER'||pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'){
     duration*=pitchKind==='CHANGEUP'||pitchKind==='SPLINKER'||pitchKind==='SPLITTER'?1.10:1.05;
@@ -1754,15 +1738,16 @@ function pitch(){
   const releaseDelay=gameMode==='derby'?windupDelay:(skenesGlovePrep?skenesPreWindupDelay:0)+setTurnDuration+windDuration;
   pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),releaseDelay);
   if(gameMode==='derby'&&derbyPhase==='cpu'){
-    // The CPU swings at the same visible ball near the plate. Its PCI has small
-    // randomized placement error, so it can miss or make varied fair contact.
+    // The CPU visibly swings at every pitch as the ball reaches the plate.
+    // Small aim variation still allows misses and imperfect contact.
     setTimeout(()=>{
       if(!active||pitchResultLocked||derbyPhase!=='cpu'||gameOver)return;
       const projected=ball.position.clone().project(camera);
-      const aimX=(projected.x*.5+.5)*innerWidth+(Math.random()-.5)*18;
+      const aimX=(projected.x*.5+.5)*innerWidth+(Math.random()-.5)*10;
       const aimY=(-projected.y*.5+.5)*innerHeight+(Math.random()-.5)*18;
       pciX=aimX;pciY=aimY;
-      if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
+      if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.visibility='visible';pci.style.opacity='1';}
+      batter.userData.swingStart=0;
       swingHomeRunDerby(performance.now());
     },releaseDelay+duration*.94);
   }
@@ -2319,31 +2304,9 @@ function beginDerbyPhase(phase){
       endDerbyPhase();
     }
   },100);
-  // Give the CPU a complete, independent simulated round. Its target is
-  // 7–10 home runs per minute, earned gradually rather than relying on
-  // random 3D ball physics that could leave the CPU score at zero.
-  if(phase==='cpu'){
-    // Draw a fresh score for every CPU round. A bell-shaped distribution
-    // keeps most rounds competitive (around 8–9 HR), while allowing rare
-    // unusually low or high totals instead of a fixed score band.
-    const u1=Math.max(1e-9,Math.random()),u2=Math.random();
-    const normal=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
-    derbyCpuTargetScore=Math.max(0,Math.min(18,Math.round(8.5+((derbyOpponent?.rating||90)-90)*.16+normal*2.7)));
-    derbyCpuAwardedThisRound=0;
-    const awardCpuProgress=()=>{
-      if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
-      const elapsed=Math.max(0,Math.min(60000,Date.now()-(derbyPhaseEnd-60000)));
-      const due=Math.floor((elapsed/60000)*derbyCpuTargetScore);
-      while(derbyCpuAwardedThisRound<due){
-        derbyCpuAwardedThisRound++;
-        pitcherScore++;
-        derbyCpuScore=pitcherScore;
-        updateDuelScore();
-        playCrowdCheer(.85);
-      }
-    };
-    derbyCpuInterval=setInterval(awardCpuProgress,500);
-  }
+  // CPU points now come only from a visible pitch, swing, and ball crossing the fence.
+  derbyCpuTargetScore=0;
+  derbyCpuAwardedThisRound=0;
   const simulateButton=document.getElementById('derbySkipCpu');
   if(simulateButton){simulateButton.textContent=`⚡ SIMULATE ${derbyOpponent.name.toUpperCase()} ROUND`;simulateButton.classList.toggle('hidden',phase!=='cpu');}
   // Watchdog keeps the Derby pitch loop alive if a collision, animation, or
@@ -2384,14 +2347,14 @@ function simulateCpuDerbyRound(){
   if(gameOver||gameMode!=='derby'||derbyPhase!=='cpu')return;
   if(derbyCpuInterval){clearInterval(derbyCpuInterval);derbyCpuInterval=null;}
   if(derbyClockInterval){clearInterval(derbyClockInterval);derbyClockInterval=null;}
+  if(derbyWatchdogInterval){clearInterval(derbyWatchdogInterval);derbyWatchdogInterval=null;}
   if(nextPitchTimeout){clearTimeout(nextPitchTimeout);nextPitchTimeout=null;}
-  // Simulating completes the CPU round immediately and retains its full generated score.
-  const remaining=Math.max(0,derbyCpuTargetScore-derbyCpuAwardedThisRound);
-  derbyCpuAwardedThisRound+=remaining;
-  pitcherScore+=remaining;
-  derbyCpuScore=pitcherScore;
-  updateDuelScore();
-  addSimulatedDerbySequence(derbyCpuTargetScore);
+  if(pitchTimeout){clearTimeout(pitchTimeout);pitchTimeout=null;}
+  if(pitchSfxTimeout){clearTimeout(pitchSfxTimeout);pitchSfxTimeout=null;}
+  nextPitchToken++;
+  active=false;ball.visible=false;pitchResultLocked=false;
+  if(hitPhysics){hitPhysics=null;hitBall.visible=false;hitTrail.visible=false;}
+  pendingHitResult=null;pendingOutcomeCall=null;
   beginDerbyPhase('player');
 }
 function endDerbyPhase(){
@@ -3261,12 +3224,9 @@ function animate(now){
           if(derbyPhase==='player'){
             batterScore++;derbyPlayerScore=batterScore;
           }else if(derbyPhase==='cpu'){
-            // Count the CPU's actual on-screen home run immediately. This also
-            // advances its simulated-round tally so the timed scorer cannot
-            // award a second point for the same home run.
+            // Count only this physically simulated ball crossing the fence.
             pitcherScore++;
             derbyCpuScore=pitcherScore;
-            derbyCpuAwardedThisRound++;
           }
           updateDuelScore();
           markDerbyHomeRun();
