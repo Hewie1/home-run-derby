@@ -5475,3 +5475,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   content:none!important;
   display:none!important;
 }
+
+
+/* Keep the Derby and final-quest victory card above the fireworks overlay. */
+#gameOverScreen .game-over-card{
+  position:relative;
+  z-index:2;
+}
