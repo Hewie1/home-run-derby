@@ -1978,50 +1978,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 }
 
 
-/* Restore Batter Quest's exact pre-latest typography scale and map presentation.
-   Keep the newer styling isolated to the other screens and Derby. */
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
-  font-family:Inter,sans-serif!important;
-}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud :is(p,span,strong,b,small,button){
-  font-family:Inter,sans-serif!important;
-  font-weight:initial!important;
-}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker{font:800 8px Inter,sans-serif!important;letter-spacing:.2em!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{font:900 clamp(38px,5.3vw,68px)/.95 "Barlow Condensed",Impact,sans-serif!important;letter-spacing:.08em!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-subtitle{font:700 8px Inter,sans-serif!important;letter-spacing:.14em!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout span{font:800 8px Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout strong{font:900 15px "Barlow Condensed",Impact,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer{font:800 7px Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer b{font-size:7px!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview span{font:900 clamp(11px,1.2vw,15px) Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview b{font:900 10px Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-title{font:900 13px "Barlow Condensed",Impact,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-title em{font:800 7px Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card>p{font:700 10px Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card>p strong{font-size:14px!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid span{font:700 8px Inter,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-grid b{font:900 13px "Barlow Condensed",Impact,sans-serif!important}
-#game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card>small{font:600 8px/1.45 Inter,sans-serif!important}
-#pitcherScreen .pitcher-menu-card .start-brand{font-size:clamp(42px,6vw,66px)!important}
-#pitcherScreen .pitcher-menu-card p{font-size:11px!important;letter-spacing:.25em!important}
-#pitcherScreen .pitcher-menu-card .pitcher-choices button span{font-size:23px!important}
-#pitcherScreen .pitcher-menu-card .pitcher-choices button small{font-size:12px!important}
-#pitcherScreen .pitcher-menu-card .pitcher-choices button em{font-size:10px!important}
-#pitcherScreen .pitcher-menu-card .setup-actions button{font-size:clamp(14px,1.25vw,18px)!important}
-@media(max-width:700px){
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{font-size:clamp(30px,8vw,42px)!important}
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker{font-size:6px!important}
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-subtitle{font-size:6px!important}
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout span{font-size:6px!important}
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout strong{font-size:11px!important}
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer,
- #game:not(.derby-active):not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer b{font-size:5px!important}
- #pitcherScreen .pitcher-menu-card .pitcher-choices button span{font-size:16px!important}
- #pitcherScreen .pitcher-menu-card .pitcher-choices button small,
- #pitcherScreen .pitcher-menu-card .pitcher-choices button em{font-size:7px!important}
-}
-
 /* Make the game-mode start card more spacious without stretching the controls. */
 #startScreen .mode-card{
   width:min(1040px,calc(100% - 36px))!important;
