@@ -5369,3 +5369,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     height:92px!important;min-height:92px!important;max-height:92px!important;
   }
 }
+
+
+/* Final type lock: Batter Quest campaign screen uses the same Barlow Condensed face as the Derby title. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud,
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+}
