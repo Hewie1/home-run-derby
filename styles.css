@@ -358,6 +358,13 @@
 .journey-stage-readout{position:relative;z-index:2;margin:12px 5px 0;padding:8px 11px;border:1px solid #f4d28b55;border-radius:12px;background:#071b1ccc;display:flex;flex-direction:column;gap:3px;text-align:center}
 .journey-stage-readout span{font:800 8px Inter,sans-serif;letter-spacing:.17em;color:#f4c875}
 .journey-stage-readout strong{font:900 15px "Barlow Condensed";letter-spacing:.07em;color:#fff}
+/* Slightly tighten the Batter Quest level/opponent and stadium instruction cards. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout{padding:7px 10px;gap:2px}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout span{font-size:7.8px}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout strong{font-size:14.5px}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{gap:13px;padding:9px 16px}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview span{font-size:clamp(10.7px,1.16vw,14.5px)}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview b{font-size:9.7px}
 .journey-map-art{position:relative;height:235px;margin:2px 0 0}
 .journey-map-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* Route and pitcher markers share one 0-100 coordinate system, so every pitcher sits exactly on the trail. */
