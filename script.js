@@ -680,6 +680,7 @@ let gameMode='live';
 let derbyPhase=null;
 let derbyOrder=[];
 let derbyPhaseEnd=0;
+let derbyPitchReleaseAt=0;
 let derbyPhaseTimeExpired=false;
 let derbyClockInterval=null;
 let derbyCpuInterval=null;
@@ -1736,6 +1737,7 @@ function pitch(){
   clearTimeout(pitchTimeout);
   clearTimeout(pitchSfxTimeout);
   const releaseDelay=gameMode==='derby'?windupDelay:(skenesGlovePrep?skenesPreWindupDelay:0)+setTurnDuration+windDuration;
+  if(gameMode==='derby')derbyPitchReleaseAt=Date.now()+releaseDelay;
   pitchSfxTimeout=setTimeout(()=>playPitchSound(pitchKind),releaseDelay);
   if(gameMode==='derby'&&derbyPhase==='cpu'){
     // The CPU visibly swings at every pitch as the ball reaches the plate.
@@ -1747,7 +1749,7 @@ function pitch(){
       const aimY=(-projected.y*.5+.5)*innerHeight+(Math.random()-.5)*18;
       pciX=aimX;pciY=aimY;
       if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';pci.style.visibility='visible';pci.style.opacity='1';}
-      batter.userData.swingStart=0;
+      // Both handednesses use the exact same shared Derby swing routine.
       swingHomeRunDerby(performance.now());
     },releaseDelay+duration*.94);
   }
@@ -1758,8 +1760,8 @@ function pitch(){
       if(gameMode==='derby'){
         active=false;
         ball.visible=false;
-        // A taken Derby pitch must not leave the game waiting forever.
-        // If no swing/contact already scheduled the next pitch, restart promptly.
+        // A final pre-zero pitch must reach the plate before the round ends.
+        if(derbyPhaseTimeExpired||Date.now()>=derbyPhaseEnd){endDerbyPhase();return;}
         scheduleNextPitch(1550);
         return;
       }
@@ -2276,6 +2278,7 @@ function beginDerbyPhase(phase){
     if(pci){pci.style.left=pciX+'px';pci.style.top=pciY+'px';}
   }
   derbyPhaseEnd=Date.now()+60000;
+  derbyPitchReleaseAt=0;
   derbyPhaseTimeExpired=false;
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
@@ -2295,9 +2298,10 @@ function beginDerbyPhase(phase){
     updateDerbyClock();
     if(Date.now()>=derbyPhaseEnd){
       clearInterval(derbyClockInterval);derbyClockInterval=null;
-      // A swing started before zero owns the rest of its play: let the ball
-      // reach its result and score before ending the timed round.
-      if(hitPhysics||pendingHitResult||pendingOutcomeCall||(active&&pitchResultLocked)){
+      // A pitch released before zero gets one final swing opportunity.
+      // Its swing/miss and any batted-ball flight must fully resolve first.
+      const finalPitchStillLive=active&&derbyPitchReleaseAt>0&&derbyPitchReleaseAt<=derbyPhaseEnd;
+      if(finalPitchStillLive||hitPhysics||pendingHitResult||pendingOutcomeCall||(active&&pitchResultLocked)){
         derbyPhaseTimeExpired=true;
         return;
       }
@@ -2422,7 +2426,8 @@ function finishHomeRunDerby(){
 }
 function swingHomeRunDerby(now){
   if(pitchResultLocked||!active)return;
-  if(Date.now()>=derbyPhaseEnd){endDerbyPhase();return;}
+  // A pitch released before zero is entitled to its final swing.
+  if(Date.now()>=derbyPhaseEnd&&!(derbyPitchReleaseAt>0&&derbyPitchReleaseAt<=derbyPhaseEnd)){endDerbyPhase();return;}
   pitchResultLocked=true;
   clearTimeout(pitchTimeout);clearTimeout(pitchSfxTimeout);
   swingUntil=now+1050;
