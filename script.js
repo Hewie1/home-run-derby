@@ -2051,7 +2051,7 @@ const playByPlayLines={
   'Simulate':['SIMULATING THE CPU ROUND! LET US SEE THAT SCORE!!!']
 };
 function hypeLine(line){
-  const intros=['LISTEN TO THIS CROWD!!!','HERE IT COMES!!!','HE UNLEASHED THAT ONE!!!','WHAT A MOMENT!!!','THE BALLPARK IS ELECTRIC!!!','YOU HAVE GOT TO BE KIDDING!!!','ABSOLUTELY UNREAL!!!'];
+  const intros=['LISTEN TO THIS CROWD!!!','HERE IT COMES!!!','HE UNLEASHED THAT ONE!!!','WHAT A MOMENT!!!','THE BALLPARK IS ELECTRIC!!!','ABSOLUTELY UNREAL!!!'];
   const outros=['LET’S GO!!!','PUT THAT ON THE HIGHLIGHT REEL!!!','THAT IS PURE POWER!!!','THE ROOF ALMOST CAME OFF!!!','WHAT A BLAST!!!','HE IS PUTTING ON A SHOW!!!'];
   const words=String(line||'').toUpperCase();
   const intro=intros[Math.floor(Math.random()*intros.length)];
