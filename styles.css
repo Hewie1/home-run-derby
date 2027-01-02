@@ -3336,8 +3336,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 }
 
 
-/* Nudge the complete Home Run Derby setup card slightly higher on its start screen. */
-#derbySetupScreen .derby-menu-card{margin-top:-22px}
+/* Move the complete Home Run Derby setup card a little higher. */
+#derbySetupScreen .derby-menu-card{margin-top:-32px}
 @media(max-width:600px){
-  #derbySetupScreen .derby-menu-card{margin-top:-10px}
+  #derbySetupScreen .derby-menu-card{margin-top:-16px}
 }
