@@ -5450,7 +5450,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 }
 .firework-burst i{
   position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;
-  background:hsl(calc((var(--spark-angle) + 35deg) * 1),100%,72%);
+  background:#ffd86b;
   box-shadow:0 0 8px 2px currentColor,0 0 17px currentColor;
   transform:rotate(var(--spark-angle)) translateY(0) scale(.25);
   opacity:0;
