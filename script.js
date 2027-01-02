@@ -757,7 +757,7 @@ let lastDerbyStadiumIndex=-1;
 let derbyStadiumIndex=0;
 const journeyPitchers=['rucker','kikuchi','valdez','gray','yamamoto','chapman','skenes','randy'];
 const journeyNames=['MICHAEL RUCKNER','YUSEI KIKUCHY JR.','FRAMBERT VALDEZ JR.','SONNY GREY','YOSHINOBU YAMAMOTA','AROLDIS CHAPMEN','PAUL SKAINES','RANDY JONSON'];
-const journeyStadiums=['WRIGLEY FIELD PARK · CHICAGO','ANGEL STADIUM GROUNDS · ANAHEIM','MINUTE MAID FIELD · HOUSTON','TARGET PARK FIELD · MINNEAPOLIS','KYOCERA DOME PARK · OSAKA','GREAT AMERICAN BALLPARK GROUNDS · CINCINNATI','PNC BALLPARK · PITTSBURGH','CHASE BALLPARK · ARIZONA'];
+const journeyStadiums=['WRIGLEY PARK GROUNDS · CHICAGO','ANGEL BALLPARK FIELD · ANAHEIM','MINUTE MAID PARK GROUNDS · HOUSTON','TARGET FIELD PARK · MINNEAPOLIS','KYOCERA BASEBALL DOME · OSAKA','GREAT AMERICAN FIELD PARK · CINCINNATI','PNC PARK GROUNDS · PITTSBURGH','CHASE FIELD PARK · ARIZONA'];
 const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0xd89b70,fog:0x684c43,wall:0x9b2638,stands:0xb23b48,roof:0x642c35,light:0xffdfb0},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
@@ -1632,11 +1632,8 @@ document.addEventListener('pointerdown',event=>{
   const buttonRect=button.getBoundingClientRect();
   if(!pciRect||!buttonRect.width||!buttonRect.height)return;
   // Treat the full visible PCI circle as a hit target, not just its center.
-  const pciRadius=Math.min(pciRect.width,pciRect.height)*.5;
-  const closestX=Math.max(buttonRect.left,Math.min(pciX,buttonRect.right));
-  const closestY=Math.max(buttonRect.top,Math.min(pciY,buttonRect.bottom));
-  const overlaps=Math.hypot(pciX-closestX,pciY-closestY)<=pciRadius;
-  if(!overlaps)return;
+  const centerTouchesButton=pciX>=buttonRect.left&&pciX<=buttonRect.right&&pciY>=buttonRect.top&&pciY<=buttonRect.bottom;
+  if(!centerTouchesButton)return;
   event.preventDefault();event.stopImmediatePropagation();
   button.click();
 },true);
@@ -2098,7 +2095,7 @@ function announceDerbyCommentary(line,force=false){
   lastDerbyCommentaryAt=now;
   const voices=window.speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
-  enqueueSpeech(hypeLine(line),1.28,1.92,voice);
+  enqueueSpeech(hypeLine(line),1.32,2,voice);
 }
 function derbyNeededToWin(phase){
   const opponentScore=phase==='player'?derbyCpuScore:derbyPlayerScore;
@@ -2400,7 +2397,11 @@ function simulateCpuDerbyRound(){
   const note=document.getElementById('derbyHudNote');
   if(note)note.textContent=`${derbyOpponent.name.toUpperCase()} FINISHES WITH ${simulatedFinalScore} HOME RUNS`;
   announceDerbyCommentary(`${derbyOpponent.name} finishes with ${simulatedFinalScore} home runs!`,true);
-  beginDerbyPhase('player');
+  if(derbyOrder[0]==='player'){
+    finishHomeRunDerby();
+  }else{
+    beginDerbyPhase('player');
+  }
 }
 // Browsers throttle animation frames and timers in background tabs. The CPU's
 // live pitch-and-swing loop depends on those frames, so resolve its round as a
@@ -2455,7 +2456,7 @@ function endDerbyPhase(){
       derbyTransitionTimeout=null;
       if(gameOver||gameMode!=='derby')return;
       beginDerbyPhase(next);
-    },2000);
+    },550);
     return;
   }
   finishHomeRunDerby();
@@ -2568,7 +2569,7 @@ function updateJourneyMap(){
     stop.textContent=unlocked?String(index+1):'🔒';
     stop.dataset.name=unlocked?(index===journeyPitchers.length-1?'FINAL BOSS · RANDY JONSON':journeyNames[index]):'';
     stop.disabled=!unlocked;
-    stop.title=unlocked?(index<journeyUnlockedIndex?'Replay '+journeyNames[index]:'Face '+journeyNames[index]):'Beat the current pitcher to unlock this level';
+    stop.removeAttribute('title');
   });
   const stage=document.getElementById('journeyStage');if(stage)stage.textContent=`LEVEL ${journeyIndex+1} OF ${journeyPitchers.length}`;
   const name=document.getElementById('journeyCurrentName');if(name)name.textContent=journeyNames[journeyIndex];

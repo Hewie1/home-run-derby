@@ -5379,3 +5379,54 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{
   font-family:"Barlow Condensed",Impact,sans-serif!important;
 }
+
+
+/* Derby pitch tracker: HR tiles use nearly all available panel height. */
+#game.derby-active .bottom-panel>.derby-pitch-sequence{align-items:stretch!important;min-height:0!important;height:100%!important;padding:3px 2px!important;gap:clamp(5px,.8vw,10px)!important}
+#game.derby-active .bottom-panel>.derby-pitch-sequence .derby-pitch-box{flex:0 0 clamp(46px,5vw,58px)!important;width:clamp(46px,5vw,58px)!important;height:calc(100% - 6px)!important;min-height:68px!important;max-height:94px!important;align-self:center!important;border-radius:8px!important;font-size:14px!important}
+#game.derby-active .bottom-panel>.derby-pitch-sequence .derby-pitch-box.home-run{font-size:clamp(19px,2vw,25px)!important;font-weight:1000!important}
+@media(max-width:700px){#game.derby-active .bottom-panel>.derby-pitch-sequence .derby-pitch-box{flex-basis:clamp(38px,10vw,46px)!important;width:clamp(38px,10vw,46px)!important;min-height:70px!important;max-height:82px!important}#game.derby-active .bottom-panel>.derby-pitch-sequence .derby-pitch-box.home-run{font-size:19px!important}}
+
+/* Crisp, larger Derby scoreboard names in contrasting blue and red. */
+#game.derby-active .duel-hud .duel-score span{-webkit-font-smoothing:antialiased!important;text-rendering:geometricPrecision!important;filter:none!important;text-shadow:none!important;font-family:"Barlow Condensed",Impact,sans-serif!important;font-size:clamp(19px,2vw,25px)!important;line-height:1!important;letter-spacing:.045em!important;font-weight:1000!important;max-width:clamp(100px,14vw,190px)!important;white-space:nowrap!important}
+#game.derby-active .duel-hud .duel-score:first-child span{color:#38aaff!important;text-shadow:0 1px 0 #071a35!important}
+#game.derby-active .duel-hud .duel-score:last-child span{color:#ff5366!important;text-shadow:0 1px 0 #350b16!important}
+@media(max-width:700px){#game.derby-active .duel-hud .duel-score span{font-size:clamp(14px,3.8vw,18px)!important;max-width:clamp(72px,23vw,125px)!important;letter-spacing:.02em!important}}
+
+/* Slightly compact Batter Quest scoreboard labels for clean fit. */
+#game.game-active:not(.derby-active) .duel-hud .duel-score span,#game.game-active:not(.derby-active) .duel-hud .at-bat span{font-size:clamp(11px,1.05vw,14px)!important;letter-spacing:.035em!important;max-width:100%!important}
+@media(max-width:700px){#game.game-active:not(.derby-active) .duel-hud .duel-score span,#game.game-active:not(.derby-active) .duel-hud .at-bat span{font-size:clamp(9px,2.2vw,11px)!important}}
+
+/* Larger Quest pitch repertoire and VEL/CTRL/BREAK readouts. */
+#game.game-active:not(.derby-active) .bottom-panel .pitcher-card #pitchRepertoire{font-size:clamp(11px,1.15vw,15px)!important;line-height:1.12!important;letter-spacing:.055em!important}
+#game.game-active:not(.derby-active) .bottom-panel .pitcher-card .ratings span{font-size:clamp(11px,1.05vw,14px)!important;font-weight:1000!important;line-height:1.05!important}
+#game.game-active:not(.derby-active) .bottom-panel .pitcher-card .ratings b{font-size:clamp(25px,2.2vw,31px)!important;line-height:1!important}
+@media(max-width:700px){#game.game-active:not(.derby-active) .bottom-panel .pitcher-card #pitchRepertoire{font-size:10px!important}#game.game-active:not(.derby-active) .bottom-panel .pitcher-card .ratings span{font-size:9px!important}#game.game-active:not(.derby-active) .bottom-panel .pitcher-card .ratings b{font-size:20px!important}}
+
+/* Put every Quest stop directly on the illustrated path. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop{transform:translate(-50%,-50%)!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(1){left:8%!important;top:88%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(2){left:27%!important;top:80%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(3){left:79%!important;top:68%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(4){left:88%!important;top:60%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(5){left:70%!important;top:47%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(6){left:13%!important;top:29%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(7){left:31%!important;top:15%!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop:nth-child(8){left:76%!important;top:14%!important}
+
+/* A dramatic championship boss marker with radiant aura, orbit ring and banner. */
+@keyframes questBossSurge{0%,100%{filter:drop-shadow(0 0 8px #ffd34b) drop-shadow(0 0 20px #ff8b22);transform:translate(-50%,-50%) scale(1)}50%{filter:drop-shadow(0 0 18px #fff3a0) drop-shadow(0 0 42px #ff9d22);transform:translate(-50%,-50%) scale(1.16)}}
+@keyframes questBossOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss{width:clamp(78px,8.8vw,108px)!important;height:clamp(78px,8.8vw,108px)!important;font-size:clamp(34px,4vw,48px)!important;z-index:8!important;border:5px solid #fff8c7!important;background:radial-gradient(circle at 32% 24%,#fffbe0 0%,#ffe66b 23%,#ffae25 53%,#b83c16 100%)!important;color:#51200b!important;box-shadow:0 0 0 9px #ffe16a55,0 0 30px 14px #ffb52cbb,0 0 68px 22px #ff7a18aa,0 9px 0 #873716!important;animation:questBossSurge 1.45s ease-in-out infinite!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss:before{content:"★  FINAL BOSS  ★"!important;position:absolute!important;left:50%!important;top:-29px!important;transform:translateX(-50%)!important;white-space:nowrap!important;padding:3px 10px!important;border:2px solid #fff0a2!important;border-radius:999px!important;background:linear-gradient(90deg,#7c210d,#ed7d1d,#7c210d)!important;color:#fff8d6!important;font:1000 12px "Barlow Condensed",sans-serif!important;letter-spacing:.12em!important;box-shadow:0 0 16px #ffb52c!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss:after{content:""!important;position:absolute!important;inset:-19px!important;border:3px dashed #fff2a0!important;border-radius:50%!important;box-shadow:0 0 22px 7px #ffb52c88!important;animation:questBossOrbit 8s linear infinite!important;pointer-events:none!important}
+
+/* Remove native hover tooltip from Quest pitcher circles. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop{cursor:pointer}
+
+/* More visible welcome-screen player names and baseball atmosphere on all setup screens. */
+#welcomeScreen .welcome-player b{font-size:clamp(13px,1.15vw,16px)!important;letter-spacing:.035em!important}
+#welcomeScreen .welcome-stadium{filter:saturate(1.16) contrast(1.04)!important}
+#welcomeScreen .welcome-sky:after{content:"⚾  PLAY BALL  ⚾"!important;position:absolute!important;left:50%!important;top:9%!important;transform:translateX(-50%) rotate(-3deg)!important;padding:7px 16px!important;border:2px solid #fff1c2!important;border-radius:999px!important;background:linear-gradient(90deg,#0d3c2d,#1e7650,#0d3c2d)!important;color:#fff7dc!important;font:1000 clamp(12px,1.4vw,18px) "Barlow Condensed",sans-serif!important;letter-spacing:.18em!important;text-shadow:0 2px 3px #001!important;box-shadow:0 4px 0 #07291d,0 0 22px #ffe29a77!important;z-index:4!important;pointer-events:none!important}
+#startScreen .start-card,#pitcherScreen .start-card,#derbySetupScreen .start-card{position:relative!important;overflow:hidden!important}
+#startScreen .start-card:before,#pitcherScreen .start-card:before,#derbySetupScreen .start-card:before{content:"⚾  PLAY BALL  ·  DIAMOND LEGENDS  ·  ⚾"!important;display:block!important;width:100%!important;padding:5px 8px!important;margin:0 0 7px!important;box-sizing:border-box!important;border-top:1px solid #f4d88a88!important;border-bottom:1px solid #f4d88a88!important;background:linear-gradient(90deg,transparent,#f6d98a20,transparent)!important;color:#ffe8a8!important;text-align:center!important;font:900 clamp(10px,1vw,13px) "Barlow Condensed",sans-serif!important;letter-spacing:.16em!important;pointer-events:none!important}
