@@ -5175,3 +5175,72 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   color:#ffd17a!important;
   text-shadow:0 2px 3px #00131f,0 0 8px rgba(255,190,85,.3)!important;
 }
+
+
+/* Match the Batter Quest in-game swing control in Home Run Derby.
+   Keep the pitch-by-pitch strip on the left and place the same Swing card
+   at the bottom-right, using the Quest panel's size, position and styling. */
+#game.derby-active .bottom-panel{
+  position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:clamp(104px,13vh,132px)!important;min-height:0!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(145px,18vw,220px)!important;
+  grid-template-rows:minmax(0,1fr)!important;align-items:center!important;
+  gap:clamp(8px,1.4vw,20px)!important;
+  padding:10px clamp(12px,2vw,28px)!important;overflow:hidden!important;
+  border-top:2px solid rgba(255,221,150,.72)!important;
+  border-radius:0!important;
+  background:linear-gradient(105deg,rgba(4,25,23,.98),rgba(9,54,41,.97) 48%,rgba(5,26,29,.98))!important;
+  box-shadow:0 -12px 32px #001b19a8,inset 0 1px rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(14px)!important;
+}
+#game.derby-active .bottom-panel>.pitcher-card{display:none!important}
+#game.derby-active .bottom-panel>.derby-pitch-sequence{
+  display:flex!important;grid-column:1!important;grid-row:1!important;
+  align-self:center!important;width:100%!important;min-width:0!important;
+  height:auto!important;min-height:42px!important;max-height:100%!important;
+  padding:5px 2px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  align-items:center!important;gap:7px!important;
+}
+#game.derby-active .bottom-panel>#swingButton{
+  display:grid!important;grid-column:2!important;grid-row:1!important;
+  place-items:center!important;align-self:stretch!important;
+  width:100%!important;min-width:0!important;min-height:76px!important;
+  margin:0!important;padding:8px 10px!important;
+  border:2px solid #fff0c1!important;border-radius:15px!important;
+  background:linear-gradient(155deg,#ff7860 0%,#d93f32 52%,#9e2828 100%)!important;
+  color:#fff!important;box-shadow:0 6px 0 #6f2020,0 10px 22px #0006,inset 0 1px #ffffff75!important;
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease!important;
+}
+#game.derby-active .bottom-panel>#swingButton b{
+  font:900 clamp(25px,3vw,34px)/1 'Barlow Condensed',sans-serif!important;
+  letter-spacing:.09em!important;text-shadow:0 2px 5px #792323!important;
+}
+#game.derby-active .bottom-panel>#swingButton small{
+  display:block!important;margin-top:4px!important;color:#ffe8d4!important;
+  font-size:9px!important;letter-spacing:.18em!important;
+}
+#game.derby-active .bottom-panel>#swingButton:hover{
+  filter:brightness(1.12)!important;transform:translateY(-2px)!important;
+  box-shadow:0 8px 0 #6f2020,0 14px 25px #0007,inset 0 1px #ffffff75!important;
+}
+#game.derby-active .bottom-panel>#swingButton:active{
+  transform:translateY(3px)!important;box-shadow:0 3px 0 #6f2020,0 5px 12px #0006!important;
+}
+@media(max-width:700px){
+  #game.derby-active .bottom-panel{
+    left:0!important;right:0!important;bottom:0!important;
+    height:100px!important;min-height:100px!important;
+    grid-template-columns:minmax(0,1fr) 120px!important;
+    gap:8px!important;padding:8px 10px!important;
+  }
+  #game.derby-active .bottom-panel>.derby-pitch-sequence{gap:5px!important;min-height:38px!important}
+  #game.derby-active .bottom-panel>.derby-pitch-sequence .derby-pitch-box{
+    flex-basis:31px!important;width:31px!important;height:28px!important;font-size:10px!important;
+  }
+  #game.derby-active .bottom-panel>#swingButton{min-height:76px!important;padding:6px!important}
+  #game.derby-active .bottom-panel>#swingButton b{font-size:24px!important}
+}
+@media(max-height:560px){
+  #game.derby-active .bottom-panel{height:92px!important;min-height:92px!important}
+  #game.derby-active .bottom-panel>#swingButton{min-height:68px!important}
+}
