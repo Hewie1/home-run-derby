@@ -5314,3 +5314,58 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   #game.derby-active .duel-hud .duel-score:first-child span{color:#a4ffe9!important}
   #game.derby-active .duel-hud .duel-score:last-child span{color:#fff0a8!important}
 }
+
+
+/* Final Derby bottom-panel sizing: mirror Batter Quest's panel and Swing card
+   geometry exactly, while keeping the Derby pitch history in the left column. */
+#game.derby-active .bottom-panel{
+  left:0!important;right:0!important;bottom:0!important;width:100%!important;
+  height:clamp(104px,13vh,132px)!important;
+  min-height:clamp(104px,13vh,132px)!important;
+  max-height:clamp(104px,13vh,132px)!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) clamp(145px,18vw,220px)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  gap:clamp(8px,1.4vw,20px)!important;
+  padding:10px clamp(12px,2vw,28px)!important;
+  box-sizing:border-box!important;align-items:center!important;overflow:hidden!important;
+}
+#game.derby-active .bottom-panel>.derby-pitch-sequence{
+  grid-column:1!important;grid-row:1!important;
+  min-width:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;
+  align-self:center!important;box-sizing:border-box!important;
+  gap:7px!important;padding:5px 2px!important;
+}
+#game.derby-active .bottom-panel>#swingButton{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;
+  align-self:center!important;justify-self:stretch!important;
+  width:100%!important;height:76px!important;min-height:76px!important;max-height:76px!important;
+  min-width:0!important;margin:0!important;padding:8px 10px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:700px){
+  #game.derby-active .bottom-panel{
+    height:100px!important;min-height:100px!important;max-height:100px!important;
+    grid-template-columns:minmax(0,1fr) 112px!important;
+    gap:6px!important;padding:7px 8px!important;
+  }
+  #game.derby-active .bottom-panel>.derby-pitch-sequence{
+    gap:5px!important;padding:4px 1px!important;
+  }
+  #game.derby-active .bottom-panel>.derby-pitch-sequence .derby-pitch-box{
+    flex:0 0 31px!important;width:31px!important;height:28px!important;
+  }
+  #game.derby-active .bottom-panel>#swingButton{
+    height:70px!important;min-height:70px!important;max-height:70px!important;
+    padding:6px!important;
+  }
+  #game.derby-active .bottom-panel>#swingButton b{font-size:24px!important}
+}
+@media(max-height:560px) and (min-width:701px){
+  #game.derby-active .bottom-panel{
+    height:92px!important;min-height:92px!important;max-height:92px!important;
+  }
+}
