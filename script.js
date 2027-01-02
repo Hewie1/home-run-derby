@@ -141,18 +141,18 @@ plateGeometry.rotateX(-Math.PI/2);
 // A slightly larger warm-white backing creates a clear outline against the dirt.
 const plateBacking=new THREE.Mesh(
   plateGeometry.clone(),
-  new THREE.MeshStandardMaterial({color:0xffd77a,emissive:0xffc85a,emissiveIntensity:.28,roughness:.72})
+  new THREE.MeshStandardMaterial({color:0x4a3326,emissive:0x100a06,emissiveIntensity:.08,roughness:.88})
 );
 plateBacking.scale.set(1.22,1,1.22);
-plateBacking.position.set(0,.065,17.95);
+plateBacking.position.set(0,.075,17.95);
 scene.add(plateBacking);
 // Brighten and subtly enlarge the plate itself so it reads clearly at game distance.
 const plate=new THREE.Mesh(
   plateGeometry,
   new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x777777,emissiveIntensity:.22,roughness:.48})
 );
-plate.scale.set(1.12,1,1.12);
-plate.position.set(0,.085,17.95);
+plate.scale.set(1.28,1,1.28);
+plate.position.set(0,.12,17.95);
 plate.receiveShadow=true;
 scene.add(plate);
 
@@ -776,6 +776,7 @@ gameElement.classList.remove('game-active');
 // Mode screens are transitioned by the early, 3D-independent menu controller in index.html.
 window.addEventListener('diamond-mode-selected',event=>{
   if(event.detail?.mode==='live'||event.detail?.mode==='derby')gameMode=event.detail.mode;
+  plateBacking.visible=gameMode!=='derby';
   // Switching modes must not reset journeyIndex or journeyUnlockedIndex.
   if(event.detail?.mode==='live'){
     updateJourneyMap();
@@ -831,6 +832,7 @@ window.__diamondRunLaunch=(mode)=>{
   if(gameStarted)return;
   if(mode!=='live'&&mode!=='derby')return;
   gameMode=mode;
+  plateBacking.visible=gameMode!=='derby';
   try{
     // Menu audio shutdown must never be allowed to cancel the game launch.
     try{window.dispatchEvent(new Event('diamond-game-starting'));}catch(audioError){console.warn('Menu audio shutdown failed; continuing game launch:',audioError);}
