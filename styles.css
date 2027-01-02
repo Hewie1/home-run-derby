@@ -5468,3 +5468,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @media(prefers-reduced-motion:reduce){
   .firework-burst i{animation-duration:.35s}
 }
+
+
+/* Remove the separate PLAY BALL badge from the opening welcome screen too. */
+#welcomeScreen .welcome-sky:after{
+  content:none!important;
+  display:none!important;
+}
