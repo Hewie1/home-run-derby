@@ -3667,18 +3667,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 }
 #game.derby-active .derby-hud{
   position:absolute!important;
-  top:66px!important;
+  top:48px!important;
   left:50%!important;
   right:auto!important;
   transform:translateX(-50%)!important;
   display:grid!important;
   grid-template-columns:minmax(0,1fr) auto!important;
   grid-template-areas:"round clock" "stadium clock" "note note" "simulate simulate"!important;
-  width:min(620px,calc(100% - 24px))!important;
-  min-height:84px!important;
+  width:min(540px,calc(100% - 28px))!important;
+  min-height:72px!important;
   height:auto!important;
-  gap:3px 18px!important;
-  padding:9px 16px!important;
+  gap:2px 14px!important;
+  padding:7px 13px!important;
   border:1px solid #ffd17d88!important;
   border-radius:14px!important;
   background:#061421ef!important;
@@ -3694,7 +3694,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #game.derby-active .derby-skip{grid-area:simulate!important;justify-self:center!important}
 #game.derby-active .duel-hud{
   position:absolute!important;
-  top:158px!important;
+  top:128px!important;
   left:50%!important;
   right:auto!important;
   transform:translateX(-50%)!important;
@@ -3805,7 +3805,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   }
   #game.derby-active .derby-clock{font-size:30px!important}
   #game.derby-active .duel-hud{
-    top:154px!important;
+    top:132px!important;
     width:calc(100% - 20px)!important;
     height:64px!important;
     min-height:64px!important;
