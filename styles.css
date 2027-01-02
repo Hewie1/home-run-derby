@@ -5091,3 +5091,64 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   transform:scale(.985)!important;
   transform-origin:center center!important;
 }
+
+
+/* Improve readability of the in-game Home Run Derby timer and scoreboard. */
+#game.derby-active .derby-hud{
+  color:#fff!important;
+  background:linear-gradient(135deg,rgba(3,12,24,.99),rgba(7,34,49,.98))!important;
+  border:1px solid rgba(255,211,128,.95)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.10) inset!important;
+}
+#game.derby-active .derby-round{
+  color:#ffe09a!important;
+  font-size:14px!important;
+  font-weight:900!important;
+  text-shadow:0 2px 4px #000!important;
+}
+#game.derby-active .derby-stadium-label{
+  color:#fff4d8!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  text-shadow:0 2px 5px #000!important;
+}
+#game.derby-active .derby-clock{
+  color:#fff!important;
+  font-size:clamp(36px,4vw,43px)!important;
+  font-weight:1000!important;
+  text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 14px rgba(255,218,150,.28)!important;
+}
+#game.derby-active .derby-hud-note{
+  color:#baf5f4!important;
+  font-size:11px!important;
+  font-weight:900!important;
+  text-shadow:0 2px 4px #000!important;
+}
+#game.derby-active .duel-hud{
+  background:linear-gradient(135deg,rgba(5,22,36,.98),rgba(10,48,61,.98))!important;
+  border:2px solid rgba(255,211,128,.95)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.12) inset!important;
+  color:#fff!important;
+}
+#game.derby-active .duel-score{
+  border-color:rgba(255,255,255,.32)!important;
+}
+#game.derby-active .duel-score span{
+  color:#fff1c9!important;
+  font:900 12px "Barlow Condensed"!important;
+  letter-spacing:.1em!important;
+  text-shadow:0 2px 4px #000!important;
+}
+#game.derby-active .duel-score b{
+  color:#fff!important;
+  font:1000 44px "Barlow Condensed"!important;
+  line-height:1!important;
+  text-shadow:0 2px 7px #000,0 0 12px rgba(255,218,150,.25)!important;
+}
+@media(max-width:650px){
+  #game.derby-active .derby-round{font-size:12px!important}
+  #game.derby-active .derby-stadium-label{font-size:9px!important}
+  #game.derby-active .derby-hud-note{font-size:9px!important}
+  #game.derby-active .duel-score span{font-size:10px!important}
+  #game.derby-active .duel-score b{font-size:36px!important}
+}
