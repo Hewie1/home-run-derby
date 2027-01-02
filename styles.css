@@ -5071,3 +5071,23 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     font-size:23px!important;
   }
 }
+
+/* Final welcome-screen and Batter Quest start-screen refinements. */
+@keyframes welcomeBallSpin{
+  from{transform:rotateZ(-12deg)}
+  to{transform:rotateZ(348deg)}
+}
+#welcomeScreen .welcome-ball{
+  transform-style:flat!important;
+  animation:welcomeBallSpin 3.2s linear infinite!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud,
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  text-rendering:optimizeLegibility;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout,
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{
+  transform:scale(.985)!important;
+  transform-origin:center center!important;
+}
