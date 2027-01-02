@@ -511,40 +511,43 @@ const pitchers={
 };
 
 const derbyLegends=[
- {legend:true,name:'Hank AAron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Willie Maes',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Babe Rooth',hand:'L',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
- {legend:true,name:'Ken Griffey Jr',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
- {legend:true,name:'Derek Jeeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
- {legend:true,name:'Jackie Robison',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Mickey Mantel',hand:'L',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Barry Bondz',hand:'L',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Albert Pujolz',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
- {legend:true,name:'David Ortez',hand:'L',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Roberto Clemento',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
- {legend:true,name:'Ted Williamz',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Shohei Ohtany',hand:'L',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
- {legend:true,name:'Aaron Judd',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
- {legend:true,name:'Mike Troutt',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
- {legend:true,name:'Ichiro Suzuky',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
- {legend:true,name:'Alex Rodriquez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
- {legend:true,name:'Miguel Cabreraa',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
+ {legend:true,name:'Hank Aaron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Willie Mays',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Babe Ruth',hand:'L',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
+ {legend:true,name:'Ken Griffey Jr.',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
+ {legend:true,name:'Derek Jeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+ {legend:true,name:'Jackie Robinson',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Mickey Mantle',hand:'L',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Barry Bonds',hand:'L',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Albert Pujols',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
+ {legend:true,name:'David Ortiz',hand:'L',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Roberto Clemente',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
+ {legend:true,name:'Ted Williams',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Shohei Ohtani',hand:'L',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+ {legend:true,name:'Aaron Judge',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
+ {legend:true,name:'Mike Trout',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
+ {legend:true,name:'Ichiro Suzuki',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+ {legend:true,name:'Alex Rodriguez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+ {legend:true,name:'Miguel Cabrera',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
  {legend:true,name:'Adrian Beltre',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
- {legend:true,name:'Frank Thomaz',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Manny Ramirezz',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Reggie Jaxson',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Sammy Sossa',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Mark McGuire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+ {legend:true,name:'Frank Thomas',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Manny Ramirez',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Reggie Jackson',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Sammy Sosa',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Mark McGwire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
  {legend:true,name:'Cal Ripken Jr',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Randy Jonson',hand:'L',rating:98,skin:0xf0c6a5,hair:0x33251d,uniform:0xa71930},
- {legend:true,name:'Pedro Martinezz',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Rogerr Clemens',hand:'R',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
- {legend:true,name:'Lou Gehrigg',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Hank Greenbergg',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Jimmie Foxxx',hand:'R',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Ricky Hendersonn',hand:'L',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70}
+ {legend:true,name:'Randy Johnson',hand:'L',rating:98,skin:0xf0c6a5,hair:0x33251d,uniform:0xa71930},
+ {legend:true,name:'Pedro Martinez',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Roger Clemens',hand:'R',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
+ {legend:true,name:'Lou Gehrig',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Hank Greenberg',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Jimmie Foxx',hand:'R',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Rickey Henderson',hand:'L',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70}
 ];
-const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true);
+// Pitchers belong in Batter Quest. The Derby opponent pool must contain
+// hitters only, including legends who are not also in the pitching roster.
+const derbyPitcherNames=new Set(['Randy Johnson','Pedro Martinez','Roger Clemens']);
+const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true&&!derbyPitcherNames.has(player.name));
 function applyDerbyBatterAppearance(asOpponent){
   const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
   batter.children.filter(child=>child.isMesh&&child.geometry?.type==='SphereGeometry'&&(child.position.y===2.35||child.position.y===2.82)).forEach(mesh=>mesh.material.color.setHex(look.uniform));
@@ -722,6 +725,41 @@ function makeRandomDerbyPitcherName(){
   return first+' '+last;
 }
 let lastDerbyCommentaryAt=0;
+const commentaryQueue=[];
+let commentaryActive=false;
+let commentaryTimer=null;
+let commentaryFallbackTimer=null;
+function queueCommentary(call){
+  if(!call||soundMuted||!('speechSynthesis' in window))return;
+  commentaryQueue.push(call);
+  drainCommentaryQueue();
+}
+function drainCommentaryQueue(){
+  if(commentaryActive||commentaryQueue.length===0||soundMuted||!('speechSynthesis' in window))return;
+  commentaryActive=true;
+  const call=commentaryQueue.shift();
+  call.onend=call.onerror=()=>{
+    if(commentaryFallbackTimer){clearTimeout(commentaryFallbackTimer);commentaryFallbackTimer=null;}
+    call.onend=null;
+    call.onerror=null;
+    commentaryTimer=setTimeout(()=>{
+      commentaryActive=false;
+      drainCommentaryQueue();
+    },650);
+  };
+  const words=Math.max(1,String(call.text||'').split(/\s+/).length);
+  const estimatedDuration=300+words*520/Math.max(.75,call.rate);
+  commentaryFallbackTimer=setTimeout(()=>{if(call.onend)call.onend();},Math.ceil(estimatedDuration));
+  window.speechSynthesis.speak(call);
+}
+function enqueueSpeech(text,rate,pitch,voice){
+  const call=new SpeechSynthesisUtterance(text);
+  if(voice)call.voice=voice;
+  call.rate=rate;
+  call.pitch=pitch;
+  call.volume=1;
+  queueCommentary(call);
+}
 let journeyMode=true;
 let journeyIndex=0;
 let journeyUnlockedIndex=0;
@@ -2055,8 +2093,8 @@ const playByPlayLines={
   'Simulate':['SIMULATING THE CPU ROUND! LET US SEE THAT SCORE!!!']
 };
 function hypeLine(line){
-  const intros=['LISTEN TO THIS CROWD!!!','HERE IT COMES!!!','HE UNLEASHED THAT ONE!!!','WHAT A MOMENT!!!','THE BALLPARK IS ELECTRIC!!!','YOU HAVE GOT TO BE KIDDING!!!','ABSOLUTELY UNREAL!!!'];
-  const outros=['LET’S GO!!!','PUT THAT ON THE HIGHLIGHT REEL!!!','THAT IS PURE POWER!!!','THE ROOF ALMOST CAME OFF!!!','WHAT A BLAST!!!','HE IS PUTTING ON A SHOW!!!'];
+  const intros=['LISTEN TO THIS CROWD!!!','HERE IT COMES!!!','HE UNLEASHED THAT ONE!!!','WHAT A MOMENT!!!','THE BALLPARK IS ABSOLUTELY ELECTRIC!!!','YOU HAVE GOT TO BE KIDDING ME!!!','ABSOLUTELY UNREAL!!!','CAN YOU BELIEVE THIS!!!'];
+  const outros=['LET’S GO!!!','PUT THAT ONE ON THE HIGHLIGHT REEL!!!','THAT IS PURE, ABSOLUTE POWER!!!','THE ROOF ALMOST CAME OFF!!!','WHAT A MONSTER BLAST!!!','HE IS PUTTING ON AN ALL-TIME SHOW!!!','THE CROWD IS GOING CRAZY!!!'];
   const words=String(line||'').toUpperCase();
   const intro=intros[Math.floor(Math.random()*intros.length)];
   const outro=outros[Math.floor(Math.random()*outros.length)];
@@ -2067,13 +2105,9 @@ function announceDerbyCommentary(line,force=false){
   const now=Date.now();
   if(!force&&now-lastDerbyCommentaryAt<3200)return;
   lastDerbyCommentaryAt=now;
-  window.speechSynthesis.cancel();
-  const call=new SpeechSynthesisUtterance(hypeLine(line));
   const voices=window.speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
-  if(voice)call.voice=voice;
-  call.rate=1.2;call.pitch=1.72;call.volume=1;
-  window.speechSynthesis.speak(call);
+  enqueueSpeech(hypeLine(line),1.28,1.92,voice);
 }
 function derbyNeededToWin(phase){
   const opponentScore=phase==='player'?derbyCpuScore:derbyPlayerScore;
@@ -2090,29 +2124,19 @@ function announcePlayByPlay(result,detail){
     const calls={1:['BALL ONE! JUST MISSES THE ZONE!','THAT IS BALL ONE!'],2:['BALL TWO! HE IS WORKING THE COUNT!','TWO BALLS NOW! THAT ONE MISSES!'],3:['BALL THREE! ONE MORE AND HE GETS A FREE PASS!','THREE BALLS! THE PRESSURE IS ON THE PITCHER!'],4:['BALL FOUR! HE DRAWS THE WALK!','THAT IS BALL FOUR! TAKE YOUR BASE!']};
     if(soundMuted||!('speechSynthesis' in window))return;
     const line=calls[detail][Math.floor(Math.random()*calls[detail].length)];
-    window.speechSynthesis.cancel();
-    const call=new SpeechSynthesisUtterance(hypeLine(line));
     const voice=window.speechSynthesis.getVoices().find(v=>/^en(-|_)/i.test(v.lang)&&/david|mark|guy|daniel|alex|fred|james/i.test(v.name));
-    if(voice)call.voice=voice;
-    call.rate=1.12;call.pitch=1.42;call.volume=1;
-    window.speechSynthesis.speak(call);
+    enqueueSpeech(hypeLine(line),1.12,1.42,voice);
     return;
   }
   const lines=playByPlayLines[commentaryResult];
   if(!lines||soundMuted||!('speechSynthesis' in window))return;
   const line=lines[Math.floor(Math.random()*lines.length)];
-  window.speechSynthesis.cancel();
-  const call=new SpeechSynthesisUtterance(hypeLine(line));
   const voices=window.speechSynthesis.getVoices();
   const englishVoices=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
   const broadcastVoice=englishVoices.find(voice=>/david|mark|guy|daniel|alex|fred|james/i.test(voice.name));
-  if(broadcastVoice)call.voice=broadcastVoice;
   // Push the browser announcer toward a high-energy, excited ballpark call.
   // The available system voice still determines how expressive the delivery can sound.
-  call.rate=result==='Home Run'||result==='CpuHomeRun'?1.2:1.16;
-  call.pitch=result==='Home Run'||result==='CpuHomeRun'?1.85:1.68;
-  call.volume=1;
-  window.speechSynthesis.speak(call);
+  enqueueSpeech(hypeLine(line),result==='Home Run'||result==='CpuHomeRun'?1.2:1.16,result==='Home Run'||result==='CpuHomeRun'?1.85:1.68,broadcastVoice);
 }
 
 function announceResult(text,commentaryDetail){
@@ -2281,10 +2305,6 @@ function beginDerbyPhase(phase){
   const stadiumLabel=document.getElementById('derbyStadiumName');
   if(stadiumLabel)stadiumLabel.textContent=journeyStadiums[derbyStadiumIndex]||journeyStadiums[0];
   if(note)note.textContent=phase==='player'?'SWING FOR THE FENCES':`${derbyOpponent.name.toUpperCase()} BATTING · WATCH THE SWINGS`;
-  const needed=derbyNeededToWin(phase);
-  announceDerbyCommentary(phase==='player'
-    ?(derbyPlayerScore>derbyCpuScore?'You are in the lead. Keep the home runs coming!':'Let’s go! Keep swinging for the fences!')
-    :(derbyCpuScore>derbyPlayerScore?`${derbyOpponent.name} has the lead. Can you catch up?`:`${derbyOpponent.name} needs ${needed} ${needed===1?'home run':'home runs'} to take the lead. The pressure is on!`),true);
   updateDerbyClock();
   derbyClockInterval=setInterval(()=>{
     updateDerbyClock();
@@ -3260,6 +3280,9 @@ function animate(now){
           ];
           announceDerbyCommentary(derbyPhase==='cpu'?cpuHomeRunCalls[Math.floor(Math.random()*cpuHomeRunCalls.length)]:'That ball is gone! You add another home run!',false);
           playCrowdCheer(1);
+          // Display the measured distance as soon as the ball clears the wall
+          // instead of waiting for it to return to the ground.
+          showHomeRunDistance(hitBall.position.clone());
           pendingOutcomeCall=null;
           pendingHitResult=null;
         }else{
@@ -3425,6 +3448,18 @@ function applySelectedPitcher(){
   $('pitchRepertoire').textContent=p.pitches.join(' · ');
   $('pitcherNumber').textContent=p.number;
   applyPitcherAppearance();
+  // Scale changes by pitcher and handedness must be reflected in the
+  // world-space support anchors used by the articulated windup. Re-capturing
+  // them prevents left-handed pitchers from inheriting the previous model's
+  // leg/foot transform and producing broken or detached strides.
+  pitcher.updateMatrixWorld(true);
+  pitcher.children.filter(child=>child.userData.personLeg||child.userData.personFoot).forEach(part=>{
+    part.userData.plantedWorldPosition=part.getWorldPosition(new THREE.Vector3());
+    part.userData.plantedWorldQuaternion=part.getWorldQuaternion(new THREE.Quaternion());
+  });
+  pitcherFacingPlate=false;
+  pitcher.position.copy(pitcherWindup.basePosition);
+  pitcher.rotation.set(0,0,0);
 }
 
 

@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Diamond Legends: step up to the plate for live at-bats and a fastball home run derby." />
+  <meta name="description" content="Diamond Legends: play Diamond Duel live at-bats, Batter Quest, and a timed Home Run Derby." />
+  <meta name="theme-color" content="#071522" />
   <meta property="og:title" content="Diamond Legends" />
   <title>Diamond Legends</title>
-  <link rel="stylesheet" href="styles.css?v=20270101-restore-batter-quest-ui-v1" />
+  <link rel="stylesheet" href="styles.css?v=20270102-batter-quest-derby-ui-v2" />
 </head>
 <body>
   <main id="game">
@@ -20,6 +21,12 @@
         <div class="welcome-kicker">STEP UP TO THE PLATE</div>
         <div class="welcome-logo">DIAMOND <em>LIVE!</em></div>
         <div class="welcome-ball" aria-hidden="true"><span></span></div>
+        <div class="welcome-legends" aria-label="Featured baseball legends">
+          <div class="welcome-player player-ruth"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>03</span><b>BABE RUTH</b></div>
+          <div class="welcome-player player-judge"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>99</span><b>AARON JUDGE</b></div>
+          <div class="welcome-player player-ohtani"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>17</span><b>SHOHEI OHTANI</b></div>
+          <div class="welcome-player player-griffey"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>24</span><b>KEN GRIFFEY JR.</b></div>
+        </div>
         <h1>LIVE AT-BATS.<br><strong>BIG-TIME BASEBALL.</strong></h1>
         <p>Live at-bats. Big swings. Two ways to play.</p>
         <button id="enterBallparkButton" type="button">LET'S PLAY! <span>➜</span></button>
@@ -33,7 +40,7 @@
         <div class="start-brand"><b>CHOOSE YOUR</b><span>GAME!</span></div>
         <p>ONE BALLPARK. TWO WAYS TO PLAY.</p>
         <div class="mode-choices" id="modeChoices">
-          <button type="button" data-mode="live" aria-label="Choose Live At-Bats"><b>⚾</b><span>BATTER QUEST</span><small>Play live at-bats, earn points, beat eight pitchers, and become the champion.</small><em>START YOUR JOURNEY ➜</em></button>
+          <button type="button" data-mode="live" aria-label="Choose Diamond Duel"><b>⚾</b><span>DIAMOND DUEL</span><small>Battle through live at-bats, earn points, beat eight pitchers, and become the Batter Quest champion.</small><em>START THE DUEL ➜</em></button>
           <button type="button" data-mode="derby" aria-label="Choose Home Run Derby"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Hit bombs. Face an MLB legend.</small><em>CHOOSE HOME RUN DERBY ➜</em></button>
         </div>
         <div class="lobby-bottom"><span>YOUR GAME. YOUR MOMENT.</span><span>LET'S PLAY!</span></div>
@@ -134,7 +141,11 @@
       <div class="pitcher-card">
         <div class="number" id="pitcherNumber">51</div>
         <div><small>OPPOSING PITCHER</small><strong id="cardName">Randy Jonson</strong><small id="pitchRepertoire">4-SEAM FASTBALL · SLIDER · CHANGEUP</small></div>
-        <div class="ratings"><span>V<b id="veloRating">97</b></span><span>C<b id="controlRating">92</b></span><span>B<b id="breakRating">95</b></span></div>
+        <div class="ratings" aria-label="Pitcher ratings">
+          <span title="Pitch velocity">VEL<b id="veloRating">97</b></span>
+          <span title="Pitch control">CTRL<b id="controlRating">92</b></span>
+          <span title="Pitch break">BREAK<b id="breakRating">95</b></span>
+        </div>
       </div>
       <button id="swingButton" type="button"><b>SWING</b><small>SPACE</small></button>
     </div>

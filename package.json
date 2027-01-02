@@ -1,0 +1,52 @@
+{
+  "name": "diamond-legends",
+  "version": "1.0.0",
+  "description": "Diamond Legends: Batter Quest, Diamond Duel, and Home Run Derby",
+  "author": "Hewie1",
+  "license": "UNLICENSED",
+  "main": "desktop/main.js",
+  "private": true,
+  "scripts": {
+    "start": "node desktop/server.js",
+    "web": "node desktop/server.js",
+    "desktop": "electron .",
+    "build:desktop": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "check": "node --check script.js && node --check desktop/main.js && node --check desktop/preload.js && node --check desktop/server.js"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.7.0"
+  },
+  "build": {
+    "appId": "com.diamondlegends.desktop",
+    "productName": "Diamond Legends",
+    "files": [
+      "index.html",
+      "styles.css",
+      "script.js",
+      "assets/**/*",
+      "node_modules/three/**/*",
+      "desktop/main.js",
+      "desktop/preload.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["nsis"]
+    },
+    "mac": {
+      "target": ["dmg"]
+    },
+    "linux": {
+      "target": ["AppImage"]
+    }
+  }
+}
