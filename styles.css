@@ -5152,3 +5152,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   #game.derby-active .duel-score span{font-size:10px!important}
   #game.derby-active .duel-score b{font-size:36px!important}
 }
+
+
+/* Keep the enlarged final boss centered on the end of the Batter Quest path. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss{
+  left:76%!important;
+  top:14%!important;
+}
