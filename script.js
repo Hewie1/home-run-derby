@@ -3258,7 +3258,9 @@ function animate(now){
             'Up, up, and away! He sends it into the seats!',
             'A towering blast! He has done it again!'
           ];
-          announceDerbyCommentary(derbyPhase==='cpu'?cpuHomeRunCalls[Math.floor(Math.random()*cpuHomeRunCalls.length)]:'That ball is gone! You add another home run!',false);
+          announceDerbyCommentary(derbyPhase==='cpu'
+            ?cpuHomeRunCalls[Math.floor(Math.random()*cpuHomeRunCalls.length)]
+            :(derbyPlayerScore===1?'That ball is gone! Your first home run of the round!':'That ball is gone! You add another home run!'),false);
           playCrowdCheer(1);
           // Show the home-run distance only after the ball lands, so one hit
           // produces one stable distance reading.
