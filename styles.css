@@ -160,8 +160,12 @@
   50% { transform: translate3d(-48px,-8px,0) scale(1.08); }
 }
 @keyframes welcome-ball-bounce {
-  0%,100% { transform: translateY(0) rotate(-24deg); }
-  50% { transform: translateY(-17px) rotate(155deg); }
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -17px; }
+}
+@keyframes welcome-ball-spin {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(336deg); }
 }
 @keyframes welcome-card-float {
   0%,100% { translate: 0 0; }
@@ -181,7 +185,7 @@
 }
 .cloud-one { animation: cloud-drift-one 9s ease-in-out infinite; }
 .cloud-two { animation: cloud-drift-two 12s ease-in-out infinite; }
-.welcome-ball { animation: welcome-ball-bounce 2.8s ease-in-out infinite; }
+.welcome-ball { animation: welcome-ball-bounce 2.8s ease-in-out infinite, welcome-ball-spin 1.8s linear infinite; }
 .welcome-content { animation: welcome-card-float 4s ease-in-out infinite; }
 .field-diamond { animation: diamond-glow 3.2s ease-in-out infinite; }
 .stadium-lights { animation: stadium-light-flash 2.4s ease-in-out infinite; }
