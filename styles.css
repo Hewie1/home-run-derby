@@ -4971,3 +4971,26 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     animation:none!important;transform:none!important;
   }
 }
+
+
+/* Eliminate the dark strip above Batter Quest by extending its green backdrop
+   to the actual viewport, independently of the inner journey panel. */
+#pitcherScreen:not(.hidden){
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  margin:0!important;
+  padding:0!important;
+  background:radial-gradient(ellipse at 50% 43%,#5dbb70 0%,#287b59 45%,#124b49 78%,#082f3b 100%)!important;
+  overflow:hidden!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
+  position:fixed!important;
+  inset:0!important;
+  top:0!important;
+  margin:0!important;
+  transform:none!important;
+}
