@@ -4891,3 +4891,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   font-family:"Barlow Condensed",Impact,sans-serif!important;
   text-rendering:optimizeLegibility;
 }
+
+
+/* Place the opponent name and ballpark instruction directly beneath the Batter Quest heading. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading{order:1!important}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stage-readout{
+  order:2!important;align-self:center!important;margin:0 auto!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{
+  order:3!important;align-self:center!important;margin:0 auto!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-art{order:4!important}
