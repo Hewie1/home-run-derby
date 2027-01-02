@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Diamond Legends: step up to the plate for live at-bats and a fastball home run derby." />
+  <meta name="description" content="Diamond Legends: play Diamond Duel live at-bats, Batter Quest, and a timed Home Run Derby." />
+  <meta name="theme-color" content="#071522" />
   <meta property="og:title" content="Diamond Legends" />
   <title>Diamond Legends</title>
-  <link rel="stylesheet" href="styles.css?v=20270101-derby-cpu-ui-v1" />
+  <link rel="stylesheet" href="styles.css?v=20270102-batter-quest-derby-ui-v2" />
 </head>
 <body>
   <main id="game">
@@ -18,8 +19,14 @@
       </div>
       <div class="welcome-content">
         <div class="welcome-kicker">STEP UP TO THE PLATE</div>
-        <div class="welcome-logo">DIAMOND <em>LEGENDS</em></div>
+        <div class="welcome-logo">DIAMOND <em>LIVE!</em></div>
         <div class="welcome-ball" aria-hidden="true"><span></span></div>
+        <div class="welcome-legends" aria-label="Featured baseball legends">
+          <div class="welcome-player player-ruth"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>03</span><b>BABE RUTH</b></div>
+          <div class="welcome-player player-judge"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>99</span><b>AARON JUDGE</b></div>
+          <div class="welcome-player player-ohtani"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>17</span><b>SHOHEI OHTANI</b></div>
+          <div class="welcome-player player-griffey"><i class="player-cap"></i><i class="player-face"></i><i class="player-body"></i><span>24</span><b>KEN GRIFFEY JR.</b></div>
+        </div>
         <h1>LIVE AT-BATS.<br><strong>BIG-TIME BASEBALL.</strong></h1>
         <p>Live at-bats. Big swings. Two ways to play.</p>
         <button id="enterBallparkButton" type="button">LET'S PLAY! <span>➜</span></button>
@@ -29,11 +36,11 @@
     <section id="startScreen" class="start-screen hidden" aria-label="Choose game mode">
       <div class="menu-sparks" aria-hidden="true"><i>✦</i><i>⚾</i><i>✦</i><i>★</i></div>
       <div class="start-card mode-card">
-        <div class="lobby-topline"><span>★ DIAMOND LEGENDS ★</span><span class="lobby-live"><i></i> GAME SELECT</span></div>
+        <div class="lobby-topline"><span>★ DIAMOND LIVE ★</span><span class="lobby-live"><i></i> GAME SELECT</span></div>
         <div class="start-brand"><b>CHOOSE YOUR</b><span>GAME!</span></div>
         <p>ONE BALLPARK. TWO WAYS TO PLAY.</p>
         <div class="mode-choices" id="modeChoices">
-          <button type="button" data-mode="live" aria-label="Choose Live At-Bats"><b>⚾</b><span>BATTER QUEST</span><small>Play live at-bats, earn points, beat eight pitchers, and become the champion.</small><em>START YOUR JOURNEY ➜</em></button>
+          <button type="button" data-mode="live" aria-label="Choose Diamond Duel"><b>⚾</b><span>DIAMOND DUEL</span><small>Battle through live at-bats, earn points, beat eight pitchers, and become the Batter Quest champion.</small><em>START THE DUEL ➜</em></button>
           <button type="button" data-mode="derby" aria-label="Choose Home Run Derby"><b>💥</b><span>HOME RUN DERBY</span><small>60 seconds. Hit bombs. Face an MLB legend.</small><em>CHOOSE HOME RUN DERBY ➜</em></button>
         </div>
         <div class="lobby-bottom"><span>YOUR GAME. YOUR MOMENT.</span><span>LET'S PLAY!</span></div>
@@ -61,7 +68,7 @@
       <button class="back-menu-button derby-game-modes-button" id="backToModesFromDerby" type="button">‹ GAME MODES</button>
       <div class="start-card derby-menu-card">
         <div class="derby-bats-art" aria-hidden="true"><i></i><i></i></div>
-        <div class="lobby-topline"><span>DIAMOND LEGENDS PRESENTS</span><span class="lobby-live"><i></i> THE POWER SHOWDOWN</span></div>
+        <div class="lobby-topline"><span>DIAMOND LIVE PRESENTS</span><span class="lobby-live"><i></i> THE POWER SHOWDOWN</span></div>
         <div class="derby-logo-lockup">
           <div class="derby-logo-small">THE ULTIMATE</div>
           <div class="derby-main-title">HOME RUN</div>
@@ -85,7 +92,7 @@
     </section>
     <div id="viewport"></div>
     <header class="top-hud">
-      <div class="brand"><b>DIAMOND</b><span>LEGENDS</span></div>
+      <div class="brand"><b>DIAMOND</b><span>LIVE</span></div>
       <div class="matchup"><span>CHALLENGE MATCHUP</span><strong id="pitcherName">R. Johnson</strong></div>
     </header>
     <section id="derbyHud" class="derby-hud hidden" aria-label="Home run derby score and timer">
@@ -94,12 +101,12 @@
       <div class="derby-hud-note" id="derbyHudNote">EVERY HOME RUN = 1 POINT</div>
       <button id="derbySkipCpu" class="derby-skip hidden" type="button" onclick="simulateCpuDerbyRound()" aria-label="Simulate the opponent round">⚡ SIMULATE OPPONENT ROUND</button>
     </section>
-    <section id="journeyHud" class="journey-hud" aria-label="Pitcher quest map">
-<div class="journey-map-heading"><div class="journey-map-kicker">DIAMOND LEGENDS · CAMPAIGN</div><b id="journeyTitle">BATTER QUEST</b><div class="journey-map-subtitle">BEAT EVERY PITCHER · CLAIM THE TITLE</div></div>
-<div class="journey-stage-readout"><span id="journeyStage">LEVEL 1 OF 8</span><strong id="journeyCurrentName">MICHAEL RUCKER</strong></div>
+    <section id="journeyHud" class="journey-hud" aria-label="Batter Quest progression map">
+<div class="journey-map-heading"><div class="journey-map-kicker">DIAMOND LIVE · CAMPAIGN</div><b id="journeyTitle">BATTER QUEST</b><div class="journey-map-subtitle">BEAT EVERY PITCHER · CLAIM THE TITLE</div></div><button id="switchGameModeFromJourney" class="back-menu-button journey-game-modes-button" type="button">‹ GAME MODES</button>
+<div class="journey-stage-readout"><span id="journeyStage">LEVEL 1 OF 8</span><strong id="journeyCurrentName">MICHAEL RUKER</strong></div>
 <div class="journey-map-art"><svg class="journey-map-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="journey-path-shadow" d="M12 90 L38 82 L78 74 L82 54 L48 48 L15 38 L30 20 L76 9"/><path class="journey-path-base" d="M12 90 L38 82 L78 74 L82 54 L48 48 L15 38 L30 20 L76 9"/><path class="journey-path-dashes" d="M12 90 L38 82 L78 74 L82 54 L48 48 L15 38 L30 20 L76 9"/></svg>
-<div id="journeyProgress" class="journey-map-stops"><button type="button" class="journey-stop current" data-name="RUCKER" style="left:12%;top:90%" aria-label="Level 1 Michael Rucker">1</button><button type="button" class="journey-stop" data-name="IMANAGA" style="left:38%;top:82%" aria-label="Level 2 Shota Imanaga">2</button><button type="button" class="journey-stop" data-name="VALDEZ" style="left:78%;top:74%" aria-label="Level 3 Framber Valdez">3</button><button type="button" class="journey-stop" data-name="GRAY" style="left:82%;top:54%" aria-label="Level 4 Sonny Gray">4</button><button type="button" class="journey-stop" data-name="YAMAMOTO" style="left:48%;top:48%" aria-label="Level 5 Yoshinobu Yamamoto">5</button><button type="button" class="journey-stop" data-name="CHAPMAN" style="left:15%;top:38%" aria-label="Level 6 Aroldis Chapman">6</button><button type="button" class="journey-stop" data-name="SKENES" style="left:30%;top:20%" aria-label="Level 7 Paul Skenes">7</button><button type="button" class="journey-stop" data-name="RANDY JOHNSON" style="left:76%;top:9%" aria-label="Level 8 Randy Johnson">8</button></div></div>
-<div class="journey-map-footer"><span>CLICK THE CURRENT PITCHER OR REPLAY A WIN</span><b>8 BALLPARKS · 1 CHAMPION</b></div><div class="journey-stadium-preview"><span id="journeyStadiumName">WRIGLEY FIELD · CHICAGO</span><b id="journeySelectHint">TAP A LEVEL TO PLAY</b></div><div class="live-rules-card" aria-label="Live at-bats rules"><div class="live-rules-title"><span>⚾</span><b>HOW TO WIN</b><em>LIVE AT-BATS</em></div><p>First to <strong>10 points</strong> wins. You must finish ahead.</p><div class="live-rules-grid"><span><b>8 PTS</b>Home run</span><span><b>6 PTS</b>Triple</span><span><b>4 PTS</b>Double</span><span><b>2 PTS</b>Single or walk</span><span><b>1 PT</b>Ground, fly or pop out</span><span><b>2 PTS</b>Any strikeout</span></div><small>Every completed play can change the score. Beat each pitcher to unlock the next level.</small></div></section>
+<div id="journeyProgress" class="journey-map-stops"><button type="button" class="journey-stop current" data-name="RUCKER" style="left:12%;top:90%" aria-label="Level 1 Michael Ruker">1</button><button type="button" class="journey-stop" data-name="IMANAGGA" style="left:38%;top:82%" aria-label="Level 2 Shota Imanagga">2</button><button type="button" class="journey-stop" data-name="VALDEZ" style="left:78%;top:74%" aria-label="Level 3 Frambert Valdez">3</button><button type="button" class="journey-stop" data-name="GRAY" style="left:82%;top:54%" aria-label="Level 4 Sonny Grey">4</button><button type="button" class="journey-stop" data-name="YAMAMOTO" style="left:48%;top:48%" aria-label="Level 5 Yoshinobu Yamamato">5</button><button type="button" class="journey-stop" data-name="CHAPMAN" style="left:15%;top:38%" aria-label="Level 6 Aroldis Chapmen">6</button><button type="button" class="journey-stop" data-name="SKENES" style="left:30%;top:20%" aria-label="Level 7 Paul Skaines">7</button><button type="button" class="journey-stop" data-name="RANDY JONSON" style="left:76%;top:9%" aria-label="Level 8 Randy Jonson">8</button></div></div>
+<div class="journey-map-footer"><span>CLICK THE CURRENT PITCHER OR REPLAY A WIN</span><b>8 BALLPARKS · 1 CHAMPION</b></div><div class="journey-stadium-preview"><span id="journeyStadiumName">WRIGLEY PARK · CHICAGO</span><b id="journeySelectHint">TAP A LEVEL TO PLAY</b></div><div class="live-rules-card" aria-label="Live at-bats rules"><div class="live-rules-title"><span>⚾</span><b>HOW TO WIN</b><em>LIVE AT-BATS</em></div><p>First to <strong>10 points</strong> wins. You must finish ahead.</p><div class="live-rules-grid"><span><b>8 PTS</b>Home run</span><span><b>6 PTS</b>Triple</span><span><b>4 PTS</b>Double</span><span><b>2 PTS</b>Single or walk</span><span><b>1 PT</b>Ground, fly or pop out</span><span><b>2 PTS</b>Any strikeout</span></div><small>Every completed play can change the score. Beat each pitcher to unlock the next level.</small></div></section>
     <section class="duel-hud" aria-label="Match score and at-bat count">
       <div class="duel-score"><span id="batterScoreLabel">BATTER</span><b id="batterScore">0</b></div>
       <div class="at-bat"><span>AT-BAT</span><b id="atBatNumber">1</b></div>
@@ -109,7 +116,7 @@
     <section id="questVictoryScreen" class="quest-victory-screen hidden" aria-live="assertive">
       <div class="quest-victory-sparks" aria-hidden="true"><span>★</span><span>⚾</span><span>✦</span><span>🏆</span><span>★</span></div>
       <div class="quest-victory-card">
-        <div class="quest-victory-kicker">DIAMOND LEGENDS · BATTER QUEST</div>
+        <div class="quest-victory-kicker">DIAMOND LIVE · BATTER QUEST</div>
         <div class="quest-victory-trophy" aria-hidden="true">🏆</div>
         <h1 id="questVictoryTitle">LEVEL CLEARED!</h1>
         <p id="questVictoryMessage">YOU DEFEATED THE PITCHER!</p>
@@ -134,7 +141,11 @@
       <div class="pitcher-card">
         <div class="number" id="pitcherNumber">51</div>
         <div><small>OPPOSING PITCHER</small><strong id="cardName">Randy Jonson</strong><small id="pitchRepertoire">4-SEAM FASTBALL · SLIDER · CHANGEUP</small></div>
-        <div class="ratings"><span>V<b id="veloRating">97</b></span><span>C<b id="controlRating">92</b></span><span>B<b id="breakRating">95</b></span></div>
+        <div class="ratings" aria-label="Pitcher ratings">
+          <span title="Pitch velocity">VEL<b id="veloRating">97</b></span>
+          <span title="Pitch control">CTRL<b id="controlRating">92</b></span>
+          <span title="Pitch break">BREAK<b id="breakRating">95</b></span>
+        </div>
       </div>
       <button id="swingButton" type="button"><b>SWING</b><small>SPACE</small></button>
     </div>
@@ -194,16 +205,6 @@
       showScreen(mode==='live'?'pitcherScreen':'derbySetupScreen');
       window.dispatchEvent(new CustomEvent('diamond-mode-selected',{detail:{mode}}));
     }
-    // Launch setup buttons on pointer-down so a cursor already resting over the
-    // button cannot leave the first interaction waiting on a delayed click event.
-    // The normal delegated click handler remains the keyboard/accessibility fallback.
-    document.addEventListener('pointerdown',event=>{
-      const button=event.target.closest?.('#startButton, #startDerbyButton');
-      if(!button||button.disabled)return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      button.click();
-    },{capture:true});
     document.addEventListener('click',event=>{
       const button=event.target.closest?.('button');
       if(!button)return;
@@ -244,6 +245,6 @@
   })();
   </script>
   <script src="./node_modules/three/build/three.js"></script>
-  <script src="script.js?v=20270101-derby-cpu-ui-v2"></script>
+  <script src="script.js?v=20270101-derby-gameplay-refresh-v1"></script>
 </body>
 </html>
