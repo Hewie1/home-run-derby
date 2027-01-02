@@ -4272,3 +4272,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @media(prefers-reduced-motion:reduce){
   #game.game-active:not(.derby-active) #swingButton{transition:none!important}
 }
+
+
+/* Derby refinement: slightly smaller opponent name and lower timer card. */
+#game.derby-active .top-hud .matchup strong{
+  font-size:clamp(16px,1.7vw,19px)!important;
+}
+#game.derby-active .derby-hud{
+  top:62px!important;
+}
+@media(max-width:650px){
+  #game.derby-active .top-hud .matchup strong{font-size:14px!important}
+  #game.derby-active .derby-hud{top:74px!important}
+}
