@@ -4078,3 +4078,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #game.derby-active .derby-hud{z-index:120!important;}
 #game.derby-active .duel-hud{top:174px!important;z-index:110!important;}
 @media(max-width:600px){#game.derby-active .duel-hud{top:146px!important;}}
+
+
+/* Batter Quest: slightly reduce only the three in-game score/count numerals. */
+#game.game-active:not(.derby-active) .duel-hud .duel-score b,
+#game.game-active:not(.derby-active) .duel-hud .at-bat b{
+  font-size:clamp(33px,3.45vw,46px)!important;
+}
+@media(max-width:600px){
+  #game.game-active:not(.derby-active) .duel-hud .duel-score b,
+  #game.game-active:not(.derby-active) .duel-hud .at-bat b{
+    font-size:28px!important;
+  }
+}
