@@ -3898,3 +3898,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @keyframes quest-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{animation:none!important;transition:none!important}}
 
+
+
+/* Keep the Batter Quest launch target stationary while hovered; the pointer-down
+   handler in the menu controller launches immediately without waiting for click. */
+#pitcherScreen #startButton:hover,
+#pitcherScreen #startButton:active{
+  transform:none!important;
+}
+#pitcherScreen #startButton{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
