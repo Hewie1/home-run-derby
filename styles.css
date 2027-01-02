@@ -4091,3 +4091,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
     font-size:28px!important;
   }
 }
+
+
+/* PCI is reserved for active gameplay and hidden on every menu/setup screen. */
+#game:not(.game-active) #pci{display:none!important;visibility:hidden!important;opacity:0!important;}
