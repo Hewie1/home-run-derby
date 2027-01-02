@@ -500,53 +500,53 @@ batterBoxLine(new THREE.Vector3(-5.9,.03,15.7),new THREE.Vector3(-2.7,.03,15.7))
 batterBoxLine(new THREE.Vector3(-5.9,.03,21.8),new THREE.Vector3(-2.7,.03,21.8));
 
 const pitchers={
-  rucker:{name:'Michael Ruker',hand:'R',number:'59',velo:94,control:83,break:82,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':94,SLIDER:85,CURVEBALL:79,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':42,SLIDER:29,CURVEBALL:17,CHANGEUP:12},zoneRate:.48,highRate:.25,windup:1550,uniform:0x0c2c56,team:'Seattle Marinerz',teamAccent:0x005c5c,skin:0xc58e6b,hair:0x241c18},
-   kikuchi:{name:'Yusei Kikuji',hand:'L',number:'16',velo:95,control:86,break:88,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':95,SLIDER:85,CURVEBALL:78,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':48,SLIDER:29,CURVEBALL:13,CHANGEUP:10},zoneRate:.49,highRate:.27,windup:1650,uniform:0xba0021,team:'Los Angeles Angelz',teamAccent:0x003263,skin:0xe8c3a5,hair:0x171717},
-  valdez:{name:'Frambert Valdez',hand:'L',number:'59',velo:95,control:88,break:94,pitches:['SINKER','CURVEBALL','CHANGEUP','CUTTER'],pitchVelos:{SINKER:95,CURVEBALL:80,CHANGEUP:86,CUTTER:89},pitchUsage:{SINKER:46,CURVEBALL:25,CHANGEUP:16,CUTTER:13},zoneRate:.53,highRate:.12,windup:1750,uniform:0x0c2340,team:'Detroit Tigrez',teamAccent:0xfa4616,skin:0x9b674d,hair:0x171313},
-  gray:{name:'Sonny Grey',hand:'R',number:'54',velo:92,control:94,break:97,pitches:['SINKER','SWEEPER','CURVEBALL','4-SEAM FASTBALL','CUTTER','CHANGEUP'],pitchVelos:{SINKER:92,SWEEPER:85,CURVEBALL:80,'4-SEAM FASTBALL':92,CUTTER:88,CHANGEUP:86},pitchUsage:{SINKER:20,SWEEPER:21,CURVEBALL:18,'4-SEAM FASTBALL':21,CUTTER:12,CHANGEUP:8},zoneRate:.48,highRate:.20,windup:1550,uniform:0x0c2340,team:'Boston Red Soxx',teamAccent:0xbd3039,skin:0xd7a47e,hair:0x75452d},
-  yamamoto:{name:'Yoshinobu Yamamato',hand:'R',number:'18',velo:96,control:94,break:96,pitches:['SPLITTER','4-SEAM FASTBALL','CUTTER','CURVEBALL','SINKER','SLIDER'],pitchVelos:{SPLITTER:92,'4-SEAM FASTBALL':96,CUTTER:92,CURVEBALL:77,SINKER:94,SLIDER:85},pitchUsage:{SPLITTER:26.6,'4-SEAM FASTBALL':26.2,CUTTER:14.9,CURVEBALL:13.2,SINKER:13.1,SLIDER:6.1},zoneRate:.49,highRate:.24,windup:1750,uniform:0x005a9c,team:'Los Angeles Dogers',teamAccent:0xffffff,skin:0xe5bd9e,hair:0x171717},
-  skenes:{name:'Paul Skaines',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:30,SLIDER:15},zoneRate:.51,highRate:.34,windup:1900,uniform:0x27251f,team:'Pittsburgh Piratez',teamAccent:0xfdb827,skin:0xf3d0b2,hair:0xc9a36a},
-  chapman:{name:'Aroldis Chapmen',hand:'L',number:'54',velo:101,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91},pitchUsage:{'4-SEAM FASTBALL':72,SLIDER:18,SPLITTER:10},zoneRate:.45,highRate:.42,windup:2600,uniform:0x0c2340,team:'Boston Red Soxx',teamAccent:0xbd3039,skin:0x75452f,hair:0x241a16},
-  randy:{name:'Randy Jonson',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0xa71930,team:'Arizona Diamondbackz',teamAccent:0xe3d4ad,skin:0xf0c6a5,hair:0x33251d}
+  rucker:{name:'Michael Rucker',hand:'R',number:'59',velo:94,control:83,break:82,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':94,SLIDER:85,CURVEBALL:79,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':42,SLIDER:29,CURVEBALL:17,CHANGEUP:12},zoneRate:.48,highRate:.25,windup:1550,uniform:0x0c2c56,team:'Seattle Marinerz',teamAccent:0x005c5c,skin:0xc58e6b,hair:0x241c18},
+   kikuchi:{name:'Yusei Kikuchi',hand:'L',number:'16',velo:95,control:86,break:88,pitches:['4-SEAM FASTBALL','SLIDER','CURVEBALL','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':95,SLIDER:85,CURVEBALL:78,CHANGEUP:86},pitchUsage:{'4-SEAM FASTBALL':48,SLIDER:29,CURVEBALL:13,CHANGEUP:10},zoneRate:.49,highRate:.27,windup:1650,uniform:0xba0021,team:'Los Angeles Angelz',teamAccent:0x003263,skin:0xe8c3a5,hair:0x171717},
+  valdez:{name:'Framber Valdez',hand:'L',number:'59',velo:95,control:88,break:94,pitches:['SINKER','CURVEBALL','CHANGEUP','CUTTER'],pitchVelos:{SINKER:95,CURVEBALL:80,CHANGEUP:86,CUTTER:89},pitchUsage:{SINKER:46,CURVEBALL:25,CHANGEUP:16,CUTTER:13},zoneRate:.53,highRate:.12,windup:1750,uniform:0x0c2340,team:'Detroit Tigrez',teamAccent:0xfa4616,skin:0x9b674d,hair:0x171313},
+  gray:{name:'Sonny Gray',hand:'R',number:'54',velo:92,control:94,break:97,pitches:['SINKER','SWEEPER','CURVEBALL','4-SEAM FASTBALL','CUTTER','CHANGEUP'],pitchVelos:{SINKER:92,SWEEPER:85,CURVEBALL:80,'4-SEAM FASTBALL':92,CUTTER:88,CHANGEUP:86},pitchUsage:{SINKER:20,SWEEPER:21,CURVEBALL:18,'4-SEAM FASTBALL':21,CUTTER:12,CHANGEUP:8},zoneRate:.48,highRate:.20,windup:1550,uniform:0x0c2340,team:'Boston Red Soxx',teamAccent:0xbd3039,skin:0xd7a47e,hair:0x75452d},
+  yamamoto:{name:'Yoshinobu Yamamoto',hand:'R',number:'18',velo:96,control:94,break:96,pitches:['SPLITTER','4-SEAM FASTBALL','CUTTER','CURVEBALL','SINKER','SLIDER'],pitchVelos:{SPLITTER:92,'4-SEAM FASTBALL':96,CUTTER:92,CURVEBALL:77,SINKER:94,SLIDER:85},pitchUsage:{SPLITTER:26.6,'4-SEAM FASTBALL':26.2,CUTTER:14.9,CURVEBALL:13.2,SINKER:13.1,SLIDER:6.1},zoneRate:.49,highRate:.24,windup:1750,uniform:0x005a9c,team:'Los Angeles Dogers',teamAccent:0xffffff,skin:0xe5bd9e,hair:0x171717},
+  skenes:{name:'Paul Skenes',hand:'R',number:'30',velo:100,control:91,break:97,pitches:['4-SEAM FASTBALL','SPLINKER','SLIDER'],pitchVelos:{'4-SEAM FASTBALL':99,SPLINKER:94,SLIDER:87},pitchUsage:{'4-SEAM FASTBALL':55,SPLINKER:30,SLIDER:15},zoneRate:.51,highRate:.34,windup:1900,uniform:0x27251f,team:'Pittsburgh Piratez',teamAccent:0xfdb827,skin:0xf3d0b2,hair:0xc9a36a},
+  chapman:{name:'Aroldis Chapman',hand:'L',number:'54',velo:101,control:84,break:94,pitches:['4-SEAM FASTBALL','SLIDER','SPLITTER'],pitchVelos:{'4-SEAM FASTBALL':101,SLIDER:88,SPLITTER:91},pitchUsage:{'4-SEAM FASTBALL':72,SLIDER:18,SPLITTER:10},zoneRate:.45,highRate:.42,windup:2600,uniform:0x0c2340,team:'Boston Red Soxx',teamAccent:0xbd3039,skin:0x75452f,hair:0x241a16},
+  randy:{name:'Randy Jonsen',hand:'L',number:'51',velo:97,control:92,break:95,pitches:['4-SEAM FASTBALL','SLIDER','CHANGEUP'],pitchVelos:{'4-SEAM FASTBALL':96,SLIDER:86,CHANGEUP:84},pitchUsage:{'4-SEAM FASTBALL':62,SLIDER:29,CHANGEUP:9},zoneRate:.47,highRate:.40,windup:2100,uniform:0xa71930,team:'Arizona Diamondbackz',teamAccent:0xe3d4ad,skin:0xf0c6a5,hair:0x33251d}
 };
 
 const derbyLegends=[
- {legend:true,name:'Hank Aaron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Willie Mays',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Babe Ruth',hand:'L',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
- {legend:true,name:'Ken Griffey Jr.',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
- {legend:true,name:'Derek Jeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
- {legend:true,name:'Jackie Robinson',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Mickey Mantle',hand:'L',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Barry Bonds',hand:'L',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Albert Pujols',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
- {legend:true,name:'David Ortiz',hand:'L',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Roberto Clemente',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
- {legend:true,name:'Ted Williams',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Shohei Ohtani',hand:'L',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
- {legend:true,name:'Aaron Judge',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
- {legend:true,name:'Mike Trout',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
- {legend:true,name:'Ichiro Suzuki',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
- {legend:true,name:'Alex Rodriguez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
- {legend:true,name:'Miguel Cabrera',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
- {legend:true,name:'Adrian Beltre',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
- {legend:true,name:'Frank Thomas',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Manny Ramirez',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Reggie Jackson',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x172b50},
- {legend:true,name:'Sammy Sosa',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Mark McGwire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
- {legend:true,name:'Cal Ripken Jr',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Randy Johnson',hand:'L',rating:98,skin:0xf0c6a5,hair:0x33251d,uniform:0xa71930},
- {legend:true,name:'Pedro Martinez',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
- {legend:true,name:'Roger Clemens',hand:'R',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
- {legend:true,name:'Lou Gehrig',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Hank Greenberg',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Jimmie Foxx',hand:'R',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
- {legend:true,name:'Rickey Henderson',hand:'L',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70}
+ {legend:true,name:'Hank A. Aaron',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Willie Mayes',hand:'R',rating:98,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Babe Routh',hand:'L',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x263b70},
+ {legend:true,name:'Kenny Griffey Jr.',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x153c70},
+ {legend:true,name:'Derrick Jeter',hand:'R',rating:91,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+ {legend:true,name:'Jackie Robison',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Mickey Mantell',hand:'L',rating:97,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Barry Bondz',hand:'L',rating:99,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Albert Pujols Jr.',hand:'R',rating:97,skin:0x9b674d,hair:0x241c18,uniform:0x9b2437},
+ {legend:true,name:'David Ortíz',hand:'L',rating:95,skin:0x8c5a3c,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Roberto Clemente Jr.',hand:'R',rating:96,skin:0xb77d5b,hair:0x241c18,uniform:0x263b70},
+ {legend:true,name:'Teddy Williams',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Shohei Ohtani Jr.',hand:'L',rating:99,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+ {legend:true,name:'Aaron Judson',hand:'R',rating:99,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
+ {legend:true,name:'Michael Trout',hand:'R',rating:96,skin:0xd7a47e,hair:0x75452d,uniform:0x9b2437},
+ {legend:true,name:'Ichiro Suzuke',hand:'L',rating:97,skin:0xe8c3a5,hair:0x171717,uniform:0x005a9c},
+ {legend:true,name:'Alex Rodriquez',hand:'R',rating:97,skin:0xc58e6b,hair:0x241c18,uniform:0x172b50},
+ {legend:true,name:'Miguel Cabrera Jr.',hand:'R',rating:97,skin:0xb77d5b,hair:0x171313,uniform:0x0c2340},
+ {legend:true,name:'Adrian Beltré',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x005a9c},
+ {legend:true,name:'Frank Thomass',hand:'R',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Manny Ramírez',hand:'R',rating:96,skin:0x8c5a3c,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Reggie Jaxon',hand:'L',rating:96,skin:0x75452f,hair:0x171313,uniform:0x172b50},
+ {legend:true,name:'Sammy Sosa Jr.',hand:'R',rating:96,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Mark McGuire',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x9b2437},
+ {legend:true,name:'Cal Ripken III',hand:'R',rating:95,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Randy Jonsen',hand:'L',rating:98,skin:0xf0c6a5,hair:0x33251d,uniform:0xa71930},
+ {legend:true,name:'Pedro Martínez',hand:'R',rating:98,skin:0x9b674d,hair:0x171313,uniform:0x263b70},
+ {legend:true,name:'Roger Clements',hand:'R',rating:97,skin:0xe0b994,hair:0x493326,uniform:0x172b50},
+ {legend:true,name:'Lou Gehrig Jr.',hand:'L',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Hank Greenburg',hand:'R',rating:96,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Jimmy Foxx',hand:'R',rating:98,skin:0xe0b994,hair:0x75452d,uniform:0x172b50},
+ {legend:true,name:'Ricky Henderson',hand:'L',rating:97,skin:0x75452f,hair:0x171313,uniform:0x263b70}
 ];
 // Pitchers belong in Batter Quest. The Derby opponent pool must contain
 // hitters only, including legends who are not also in the pitching roster.
-const derbyPitcherNames=new Set(['Randy Johnson','Pedro Martinez','Roger Clemens']);
+const derbyPitcherNames=new Set(['Randy Jonsen','Pedro Martínez','Roger Clements']);
 const derbyOpponentPool=derbyLegends.filter(player=>player.legend===true&&!derbyPitcherNames.has(player.name));
 function applyDerbyBatterAppearance(asOpponent){
   const look=asOpponent&&derbyOpponent?derbyOpponent:{skin:0x916149,hair:0x241b16,uniform:0xe0ded5};
@@ -767,8 +767,8 @@ let journeyUnlockedIndex=0;
 let lastDerbyStadiumIndex=-1;
 let derbyStadiumIndex=0;
 const journeyPitchers=['rucker','kikuchi','valdez','gray','yamamoto','chapman','skenes','randy'];
-const journeyNames=['MICHAEL RUKER','YUSEI KIKUJI','FRAMBERT VALDEZ','SONNY GREY','YOSHINOBU YAMAMATO','AROLDIS CHAPMEN','PAUL SKAINES','RANDY JONSON'];
-const journeyStadiums=['WRIGLEY FIELD PARK · CHICAGO','ANGEL STADIUM PARK · ANAHEIM','MINUTE MAID GROUNDS · HOUSTON','TARGET FIELD PARK · MINNEAPOLIS','KYOCERA DOME PARK · OSAKA','GREAT AMERICAN PARK · CINCINNATI','PNC PARK FIELD · PITTSBURGH','CHASE FIELD PARK · ARIZONA'];
+const journeyNames=['MICHAEL RUCKER','YUSEI KIKUCHI','FRAMBER VALDEZ','SONNY GRAY','YOSHINOBU YAMAMOTO','AROLDIS CHAPMAN','PAUL SKENES','RANDY JONSEN'];
+const journeyStadiums=['WRIGLEY BALLPARK · CHICAGO','ANGEL GROUNDS · ANAHEIM','MINUTE MAID PARKLAND · HOUSTON','TARGET BALLPARK · MINNEAPOLIS','KYOCERA DOME GROUNDS · OSAKA','GREAT AMERICAN BALLPARK · CINCINNATI','PNC BALLPARK · PITTSBURGH','CHASE BALLPARK · ARIZONA'];
 const journeyStadiumPalettes=[{sky:0x8bb9d7,fog:0x34536a,wall:0x1d6b45,stands:0x2f7b4e,roof:0x173e36,light:0xffe5b5},{sky:0xd89b70,fog:0x684c43,wall:0x9b2638,stands:0xb23b48,roof:0x642c35,light:0xffdfb0},{sky:0xd79a65,fog:0x6a4939,wall:0x26764d,stands:0x36935f,roof:0x254c3b,light:0xffd18a},{sky:0x9abbd0,fog:0x3e5669,wall:0x285d9a,stands:0x3978b4,roof:0x233d62,light:0xd8eaff},{sky:0x9b9bc8,fog:0x44466e,wall:0x9b3150,stands:0xb44b5e,roof:0x532a48,light:0xffd9d2},{sky:0xd18c72,fog:0x67443e,wall:0x9d342d,stands:0xc34c3d,roof:0x5e2a2b,light:0xffdfb0},{sky:0x91b9c9,fog:0x36536a,wall:0x183e68,stands:0x245a87,roof:0x17334b,light:0xd9efff},{sky:0xe0a16b,fog:0x76503c,wall:0x9a4b30,stands:0xb66b42,roof:0x593a2c,light:0xffd28a}];
 
 // Start-screen flow: welcome -> choose a mode -> that mode's own setup screen.
@@ -2293,10 +2293,10 @@ function beginDerbyPhase(phase){
   const round=document.getElementById('derbyRound');
   const note=document.getElementById('derbyHudNote');
   applyDerbyBatterAppearance(phase==='cpu');
-  // Mirror the batter across the plate for left-handed CPU legends.
+  // Both Derby sides use the same batter model and swing animation.
+  // The CPU takes its handedness from its selected legend; the player avatar
+  // defaults to right-handed. Mirroring the complete model makes lefties bat left-handed.
   const battingHand=phase==='cpu'?(derbyOpponent?.hand||'R'):'R';
-  // Mirror the complete batter model for left-handed opponents. The swing
-  // animation itself stays identical; the reflection flips its direction.
   batter.userData.battingHand=battingHand;
   batter.scale.set(battingHand==='L' ? -.92 : .92,.92,.92);
   if(round)round.textContent=phase==='player'?'YOUR 60-SECOND DERBY':`${derbyOpponent.name} · 60-SECOND DERBY`;
