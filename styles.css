@@ -4848,3 +4848,38 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-map-footer{order:4!important}
 #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-stadium-preview{order:5!important}
 #game:not(.game-active):has(#pitcherScreen:not(.hidden)) .live-rules-card{order:6!important}
+
+
+/* Batter Quest championship identity and final-boss aura. */
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) .journey-championship-line{
+  display:block!important;margin-top:5px!important;color:#ffe08b!important;
+  font:1000 clamp(11px,1.25vw,15px)/1 'Barlow Condensed',Impact,sans-serif!important;
+  letter-spacing:.24em!important;text-shadow:0 2px 9px #ffdf7a66!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss{
+  z-index:5!important;border:4px solid #fff6c5!important;
+  background:radial-gradient(circle at 35% 25%,#fff9d0 0%,#ffd45a 35%,#e68a20 72%,#8d3d13 100%)!important;
+  color:#54250d!important;
+  box-shadow:0 0 0 5px #ffcf5b66,0 0 0 11px #fff0a833,0 0 24px 10px #ffbd38aa,0 7px 0 #773a17,0 12px 24px #071f1dcc!important;
+  animation:journey-final-boss-aura 1.8s ease-in-out infinite!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss:before{
+  content:"♛"!important;position:absolute!important;left:50%!important;top:-31px!important;
+  transform:translateX(-50%)!important;color:#fff0a1!important;
+  font:900 25px/1 Georgia,serif!important;text-shadow:0 2px 0 #8e4a16,0 0 12px #ffe47a!important;
+  pointer-events:none!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss:after{
+  border:2px solid #ffe08b!important;background:linear-gradient(110deg,#54250d,#9c4817,#54250d)!important;
+  color:#fff4c7!important;box-shadow:0 0 15px #ffbd38aa!important;
+}
+#game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss-unlocked{
+  background:radial-gradient(circle at 35% 25%,#fffbdc 0%,#ffe783 32%,#ffad30 68%,#b34c12 100%)!important;
+}
+@keyframes journey-final-boss-aura{
+  0%,100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 5px #ffcf5b66,0 0 0 11px #fff0a833,0 0 24px 10px #ffbd38aa,0 7px 0 #773a17,0 12px 24px #071f1dcc}
+  50%{transform:scale(1.12);filter:brightness(1.18);box-shadow:0 0 0 7px #ffcf5b88,0 0 0 16px #fff0a844,0 0 38px 17px #ffbd38dd,0 7px 0 #773a17,0 14px 28px #071f1dcc}
+}
+@media(prefers-reduced-motion:reduce){
+ #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss{animation:none!important}
+}

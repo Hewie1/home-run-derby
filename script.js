@@ -2514,6 +2514,8 @@ function updateJourneyMap(){
     stop.classList.toggle('done',index<journeyUnlockedIndex);
     stop.classList.toggle('current',index===journeyIndex);
     stop.classList.toggle('locked',!unlocked);
+    stop.classList.toggle('final-boss',index===journeyPitchers.length-1);
+    stop.classList.toggle('final-boss-unlocked',index===journeyPitchers.length-1&&unlocked);
     stop.setAttribute('aria-label',unlocked?('Level '+(index+1)+': '+journeyNames[index]+(index<journeyUnlockedIndex?' completed, click to replay':' current pitcher, click to play')):('Level '+(index+1)+': locked'));
     stop.setAttribute('aria-disabled',String(!unlocked));
     stop.textContent=unlocked?String(index+1):'🔒';
