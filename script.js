@@ -2713,17 +2713,21 @@ function checkGameOver(){
   // A failed Batter Quest level is a retry, not the end of the journey.
   // Keep the player on the same pitcher and reset only this level's match.
   if(journeyMode&&!won){
+    // End the failed attempt and return directly to the journey map.
+    // Keep the unlocked progress and selected level so it can be chosen again.
     gameOver=false;
-    gameStarted=true;
-    active=false;
-    current=journeyPitchers[journeyIndex]||journeyPitchers[0];
+    gameStarted=false;
     batterScore=0;pitcherScore=0;ballsCount=0;strikesCount=0;outsCount=0;atBatNumber=1;
     pendingHitResult=null;pendingOutcomeCall=null;hitPhysics=null;
-    applySelectedPitcher();updateDuelScore();updateCount();updateJourneyMap();
-    gameElement.classList.add('game-active');
-    try{startOrgan();}catch(error){console.warn('Quest retry organ could not start:',error);}
-    message('TRY AGAIN · LEVEL '+(journeyIndex+1));
-    scheduleNextPitch(1800);
+    updateDuelScore();updateCount();updateJourneyMap();
+    gameElement.classList.remove('game-active');
+    hideAllStartScreens();
+    const journeyTitle=document.getElementById('journeyTitle');
+    const journeyHint=document.getElementById('journeySelectHint');
+    if(journeyTitle)journeyTitle.textContent=journeyIndex===journeyPitchers.length-1?'CHAMPIONSHIP ROUND':'BATTER QUEST';
+    if(journeyHint)journeyHint.textContent='YOU LOSE · SELECT THE LEVEL TO TRY AGAIN';
+    pitcherScreen.classList.remove('hidden');
+    try{startOrgan();}catch(error){console.warn('Quest map organ could not start after loss:',error);}
     return;
   }
   const bossVictory=Boolean(won&&journeyMode&&journeyIndex===journeyPitchers.length-1);
