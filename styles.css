@@ -4883,3 +4883,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @media(prefers-reduced-motion:reduce){
  #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyProgress .journey-stop.final-boss{animation:none!important}
 }
+
+
+/* Match Batter Quest's start-screen typography to the Home Run Derby start screen. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud,
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) #journeyHud *{
+  font-family:"Barlow Condensed",Impact,sans-serif!important;
+  text-rendering:optimizeLegibility;
+}
