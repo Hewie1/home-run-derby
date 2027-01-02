@@ -2238,9 +2238,10 @@ function showHomeRunDistance(landingPosition){
   const modeledWallDepth=18.44-(-30.2);
   const feetPerWorldUnit=350/modeledWallDepth;
   const measuredFeet=Math.round(Math.hypot(dx,dz)*feetPerWorldUnit);
-  // Compress the upper end of the measured distance range so sub-490 ft
-  // home runs are much more common, while preserving the 350-490 ft limits.
-  const variedFeet=350+Math.max(0,measuredFeet-350)*.72;
+  // Use a gently saturating distance curve so extreme modeled flights
+  // do not pile up at the 490 ft display cap. Keep 490 possible but rare.
+  const excessFeet=Math.max(0,measuredFeet-350);
+  const variedFeet=350+140*(1-Math.exp(-excessFeet/180));
   const feet=THREE.MathUtils.clamp(Math.round(variedFeet),350,490);
   label.textContent=feet+' FT';
   label.dataset.expires=String(performance.now()+1900);
