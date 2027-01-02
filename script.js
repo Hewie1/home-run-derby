@@ -2080,7 +2080,6 @@ const playByPlayLines={
     'HE CRUSHES IT! A NO-DOUBTER! THAT IS ANOTHER HOME RUN!',
     'UP, UP, AND AWAY! HE SENDS IT OUT OF HERE!'
   ],
-  'Simulate':['SIMULATING THE CPU ROUND! LET US SEE THAT SCORE!!!']
 };
 function hypeLine(line){
   const intros=['LISTEN TO THIS CROWD!!!','HERE IT COMES!!!','HE UNLEASHED THAT ONE!!!','WHAT A MOMENT!!!','THE BALLPARK IS ABSOLUTELY ELECTRIC!!!','YOU HAVE GOT TO BE KIDDING ME!!!','ABSOLUTELY UNREAL!!!','CAN YOU BELIEVE THIS!!!'];
@@ -2398,7 +2397,7 @@ function simulateCpuDerbyRound(){
   updateDuelScore();
   const note=document.getElementById('derbyHudNote');
   if(note)note.textContent=`${derbyOpponent.name.toUpperCase()} FINISHES WITH ${simulatedFinalScore} HOME RUNS`;
-  announceDerbyCommentary(`${derbyOpponent.name} finishes the simulated round with ${simulatedFinalScore} home runs!`,true);
+  announceDerbyCommentary(`${derbyOpponent.name} finishes with ${simulatedFinalScore} home runs!`,true);
   beginDerbyPhase('player');
 }
 // Browsers throttle animation frames and timers in background tabs. The CPU's
