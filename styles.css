@@ -5244,3 +5244,25 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   #game.derby-active .bottom-panel{height:92px!important;min-height:92px!important}
   #game.derby-active .bottom-panel>#swingButton{min-height:68px!important}
 }
+
+
+/* Batter Quest scoreboard: clearly identify YOU, the current pitcher, and at-bats. */
+#game.game-active:not(.derby-active) .duel-hud .duel-score span,
+#game.game-active:not(.derby-active) .duel-hud .at-bat span{
+  font-size:clamp(13px,1.35vw,17px)!important;
+  line-height:1!important;letter-spacing:.08em!important;
+  font-weight:1000!important;white-space:nowrap!important;
+}
+#game.game-active:not(.derby-active) .duel-hud .duel-score span{
+  color:#245b43!important;text-shadow:0 1px 0 #fff!important;
+}
+#game.game-active:not(.derby-active) .duel-hud .at-bat span{
+  color:#245b43!important;text-shadow:0 1px 0 #fff!important;
+}
+@media(max-width:700px){
+  #game.game-active:not(.derby-active) .duel-hud .duel-score span,
+  #game.game-active:not(.derby-active) .duel-hud .at-bat span{
+    font-size:clamp(9px,2.5vw,12px)!important;
+    letter-spacing:.035em!important;
+  }
+}

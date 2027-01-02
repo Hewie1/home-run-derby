@@ -3460,6 +3460,10 @@ requestAnimationFrame(animate);
 
 function applySelectedPitcher(){
   const p=pitchers[current];
+  const batterLabel=document.getElementById('batterScoreLabel');
+  const pitcherLabel=document.getElementById('pitcherScoreLabel');
+  if(batterLabel)batterLabel.textContent='YOU';
+  if(pitcherLabel)pitcherLabel.textContent=p.name.toUpperCase();
   $('pitcherName').textContent=p.name;
   $('cardName').textContent=p.name;
   $('veloRating').textContent=p.velo;
