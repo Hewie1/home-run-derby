@@ -2637,50 +2637,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 
 
 /* Restore the Batter Quest-only presentation as it appeared in the PR #355-era version. */
-.mode-card,.pitcher-menu-card,.derby-menu-card{position:relative;overflow:hidden;border:2px solid rgba(255,224,151,.72);border-radius:24px;background:linear-gradient(155deg,rgba(9,34,54,.97),rgba(5,13,25,.97) 68%,rgba(28,21,35,.97));box-shadow:0 18px 0 rgba(3,7,14,.55),0 28px 80px rgba(0,0,0,.55),0 0 38px rgba(83,208,222,.16);animation:screen-card-arrive .65s cubic-bezier(.2,.8,.2,1) both}
-.mode-card:before,.pitcher-menu-card:before,.derby-menu-card:before{content:"";position:absolute;inset:-70% -35%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.08) 50%,transparent 58%);animation:menu-sheen 7s linear infinite}
-.mode-card .start-brand,.pitcher-menu-card .start-brand,.derby-menu-card .start-brand{font-size:clamp(42px,6vw,66px);line-height:.95;text-shadow:0 4px 0 rgba(0,0,0,.35)}
-.mode-card .start-brand span,.pitcher-menu-card .start-brand span,.derby-menu-card .start-brand span{color:#ffd06e}
-.mode-card p,.pitcher-menu-card p,.derby-menu-card p{color:#c4d8e4;letter-spacing:.16em}
 .pitcher-menu-card{width:min(760px,calc(100% - 32px));padding:clamp(24px,4vw,48px)}
 .pitcher-menu-card .pitcher-choices{gap:14px;margin:26px 0 24px}
 .pitcher-menu-card .pitcher-choices button{min-height:112px;border-radius:13px;animation:pitcher-card-pop .5s both}
 .pitcher-menu-card .pitcher-choices button:nth-child(2){animation-delay:.08s}
 .pitcher-menu-card .pitcher-choices button:nth-child(3){animation-delay:.16s}
 .pitcher-menu-card .pitcher-choices button:nth-child(4){animation-delay:.24s}
-@media(max-width:600px){.mode-card,.pitcher-menu-card,.derby-menu-card{padding:26px 16px;width:calc(100% - 22px);border-radius:18px}}
 @media(max-width:600px){.pitcher-menu-card .pitcher-choices{grid-template-columns:1fr 1fr;gap:8px}}
 @media(max-width:600px){.pitcher-menu-card .pitcher-choices button{grid-template-columns:38px 1fr;min-height:88px;padding:8px 7px}}
 @media(max-width:600px){.pitcher-menu-card .pitcher-choices button b{width:34px;height:44px;font-size:23px}}
 @media(max-width:600px){.pitcher-menu-card .pitcher-choices button span{font-size:16px}}
 @media(max-width:600px){.pitcher-menu-card .pitcher-choices button small,.pitcher-menu-card .pitcher-choices button em{font-size:7px}}
-@media(prefers-reduced-motion:reduce){.mode-card,.pitcher-menu-card,.derby-menu-card,.menu-sparks i,.mode-choices button b,.pitcher-menu-card .pitcher-choices button,.derby-hero-ball,.derby-rules div{animation:none!important}}
-#pitcherScreen,#derbySetupScreen{z-index:10000!important;pointer-events:auto!important}
-#pitcherScreen .start-card,#derbySetupScreen .start-card{position:relative;z-index:10001;pointer-events:auto!important}
-#pitcherScreen #startButton,#derbySetupScreen #startDerbyButton{position:relative;z-index:10002;pointer-events:auto!important;touch-action:manipulation}
-#welcomeScreen,#startScreen,#pitcherScreen,#derbySetupScreen{
-  position:absolute!important;inset:0!important;z-index:30000!important;
-  pointer-events:auto!important;isolation:isolate;
-}
-#welcomeScreen .welcome-sky,#startScreen .menu-sparks,#pitcherScreen .menu-sparks,#derbySetupScreen .menu-sparks{
-  pointer-events:none!important;
-}
-#welcomeScreen .welcome-content,#startScreen .start-card,#pitcherScreen .start-card,#derbySetupScreen .start-card{
-  position:relative!important;z-index:30001!important;pointer-events:auto!important;
-}
-#welcomeScreen button,#startScreen button,#pitcherScreen button,#derbySetupScreen button{
-  position:relative!important;z-index:30002!important;pointer-events:auto!important;
-  cursor:pointer!important;touch-action:manipulation;
-}
-#pitcherScreen #startButton,
-#derbySetupScreen #startDerbyButton{
-  border:2px solid #ffe19a!important;
-  background:linear-gradient(135deg,#ffe49b,#f2a23f)!important;
-  color:#172337!important;
-  box-shadow:0 6px 0 #a95e2f,0 0 20px rgba(255,191,88,.22)!important;
-}
-#pitcherScreen #startButton:hover,
-#derbySetupScreen #startDerbyButton:hover{filter:brightness(1.08)!important;}
 .journey-hud{position:absolute;z-index:13;left:18px;top:74px;width:248px;height:414px;padding:14px;border:1px solid rgba(255,224,151,.72);border-radius:22px;background:linear-gradient(155deg,rgba(20,57,42,.97),rgba(7,27,30,.96) 72%);box-shadow:0 16px 42px #0008,inset 0 1px 0 #ffffff25;pointer-events:none;overflow:hidden;display:block}
 .journey-hud:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 12%,#f7d47722,transparent 32%),radial-gradient(circle at 8% 90%,#6bca7b20,transparent 34%);pointer-events:none}
 .journey-map-heading{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;gap:3px}
@@ -2710,7 +2677,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 .journey-map-stops span.current{width:35px;height:35px;background:linear-gradient(145deg,#fff0a0,#ef9c36);border:3px solid #fff8ce;color:#3d2510;box-shadow:0 0 0 5px #f5c65c55,0 0 22px #f5c65c88,0 3px 10px #000b;font-size:17px;animation:journey-stop-pulse 2s ease-in-out infinite}
 .journey-map-footer{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#e9e3c4;font:800 7px Inter,sans-serif;letter-spacing:.08em}
 .journey-map-footer b{color:#a8d99a;font-size:7px}
-#game:not(.game-active) .journey-hud,#game.derby-active .journey-hud{display:none}
 @media(max-width:700px){.journey-hud{left:7px;top:104px;width:164px;height:302px;padding:8px;border-radius:15px}}
 @media(max-width:700px){.journey-map-kicker{font-size:6px}}
 @media(max-width:700px){.journey-map-heading b{font-size:17px}}
