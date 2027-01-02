@@ -3686,3 +3686,33 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   #game.derby-active .pitcher-card strong{font-size:10px!important}
   #game.derby-active #swingButton b{font-size:17px!important}
 }
+
+
+/* Batter Quest start screen: remove the parent-screen scrollbar as well as the map scrollbar. */
+#game:not(.derby-active) #pitcherScreen:not(.hidden){
+  overflow:hidden!important;
+  overflow-y:hidden!important;
+  overflow-x:hidden!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overscroll-behavior:none!important;
+}
+#game:not(.derby-active) #pitcherScreen:not(.hidden)::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+#game:not(.derby-active) #pitcherScreen:not(.hidden) .start-card{
+  max-height:100%!important;
+  overflow:visible!important;
+}
+#game:not(.derby-active) #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud{
+  overflow:hidden!important;
+  overflow-x:hidden!important;
+  overflow-y:hidden!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+#game:not(.derby-active) #game:not(.game-active):has(#pitcherScreen:not(.hidden)) #journeyHud::-webkit-scrollbar{
+  display:none!important;width:0!important;height:0!important;
+}
