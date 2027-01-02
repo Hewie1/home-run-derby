@@ -999,7 +999,7 @@
 }
 
 
-/* Diamond Live's opening screens explain both real game modes at a glance. */
+/* Diamond Legends' opening screens explain both real game modes at a glance. */
 .mode-card{
   width:min(900px,calc(100% - 36px));
   padding:clamp(28px,4.5vw,54px);

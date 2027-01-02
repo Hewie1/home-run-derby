@@ -1,4 +1,4 @@
-# Diamond Live Unreal prototype
+# Diamond Legends Unreal prototype
 
 This folder contains the source shell for an original console-style baseball at-bat
 prototype. It is not a build of MLB The Show 26 and uses no proprietary models,

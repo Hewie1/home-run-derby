@@ -786,7 +786,9 @@ function launchSelectedGame(){
   // Keep the live game visible even if score, announcer, or audio UI code fails.
   try{updateDuelScore();}catch(error){console.warn('Score display setup failed:',error);}
   try{message('PLAY BALL!');}catch(error){console.warn('Play-ball message failed:',error);}
-  try{speakCall('Play ball!',.82,.75);}catch(error){console.warn('Play-ball announcement failed:',error);}
+  try{
+    if(!playPlayBallCue())speakCall('Play ball!',.82,.75);
+  }catch(error){console.warn('Play-ball announcement failed:',error);}
   try{scheduleNextPitch(2800);}catch(error){console.error('Opening pitch could not be scheduled:',error);}
 }
 window.addEventListener('diamond-pitcher-selected',event=>{
@@ -839,6 +841,13 @@ let organTimer=null;
 let organGain=null;
 let startMusicStarted=false;
 let startMusicTimer=null;
+let playBallBuffer=null;
+let ballCallBuffer=null;
+let walkCallBuffer=null;
+let realAudioLoading=null;
+const playBallCue=new Audio('./assets/audio/play-ball.ogg');
+playBallCue.preload='auto';
+playBallCue.volume=.95;
 
 function stopLobbyMusic(){
   if(startMusicTimer){clearInterval(startMusicTimer);startMusicTimer=null;}
@@ -961,6 +970,25 @@ function startOrgan(){
   organTimer=setInterval(playChord,520);
 }
 
+async function loadRealAudioAssets(){
+  if(realAudioLoading)return realAudioLoading;
+  realAudioLoading=Promise.all([
+    ['playBallBuffer','./assets/audio/play-ball.ogg'],
+    ['ballCallBuffer','./assets/audio/en-au-ball.ogg'],
+    ['walkCallBuffer','./assets/audio/en-au-walk.ogg']
+  ].map(async([name,url])=>{
+    try{
+      const buffer=await loadAudioSample(url);
+      if(name==='playBallBuffer')playBallBuffer=buffer;
+      else if(name==='ballCallBuffer')ballCallBuffer=buffer;
+      else if(name==='walkCallBuffer')walkCallBuffer=buffer;
+    }catch(error){
+      console.warn('Unable to load baseball audio:',url,error);
+    }
+  }));
+  return realAudioLoading;
+}
+
 async function loadAudioSample(url){
   const audio=audioContext;
   if(!audio)return null;
@@ -1012,6 +1040,7 @@ function ensureAudio(){
     startOrgan();
     loadImpactSamples();
     loadUmpireCalls();
+    loadRealAudioAssets();
   }
   if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
   return audioContext;
@@ -1078,10 +1107,8 @@ function tone(frequency,duration=.12,volume=.07,type='sine',delay=0){
 
 const umpireCallFiles={
   strike:'./assets/audio/umpire-strike.mp3',
-  ball:'./assets/audio/umpire-ball.mp3',
   strike3:'./assets/audio/umpire-strike-3.mp3',
-  strikeout:'./assets/audio/umpire-strike-3.mp3',
-  walk:'./assets/audio/umpire-walk.mp3'
+  strikeout:'./assets/audio/umpire-strike-3.mp3'
 };
 
 let umpireCallsLoading=null;
@@ -1139,6 +1166,8 @@ function umpireSay(call){
   const key=aliases[call]||call;
   // Never play an umpire strike call while a foul ball is being announced/resolved.
   if((key==='strike'||key==='strike3')&&(hitBall?.userData?.foul||pendingOutcomeCall==='Foul'))return;
+  if(key==='ball'&&playRecordedCommentary(ballCallBuffer,1.15))return;
+  if(key==='walk'&&playRecordedCommentary(walkCallBuffer,1.15))return;
   const fallbackCalls={strike:'Strike!',strike3:'Strike three!',strikeout:'Strikeout!',ball:'Ball!',walk:'Ball four!',foul:'Foul ball!'};
   // Prefer the original recorded umpire calls. The strike-three recording
   // contains the classic strike/you're-out call and is also the strikeout cue.
@@ -1155,7 +1184,7 @@ function umpireSay(call){
     }
     // Strike calls must remain the original human recordings. Never replace
     // a missing recording with speech synthesis.
-    if(fallbackCalls[key])speakCall(fallbackCalls[key],.82,.62);
+    if(fallbackCalls[key]&&key!=='ball'&&key!=='walk')speakCall(fallbackCalls[key],.82,.62);
     return;
   }
   if(key==='strike'||key==='strike3'||key==='strikeout'){
@@ -1173,6 +1202,29 @@ function umpireSay(call){
     return;
   }
   playImpactSample(buffer,Math.min(buffer.duration,3),3);
+}
+
+function playRecordedCommentary(buffer,volume=.95){
+  const audio=ensureAudio();
+  if(!audio||!buffer)return false;
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  const gain=audio.createGain();
+  gain.gain.value=volume;
+  source.connect(gain).connect(masterGain);
+  source.start();
+  return true;
+}
+
+function playPlayBallCue(){
+  try{
+    playBallCue.currentTime=0;
+    const playAttempt=playBallCue.play();
+    if(playAttempt?.catch)playAttempt.catch(()=>{});
+    return true;
+  }catch(error){
+    return playRecordedCommentary(playBallBuffer,1.15);
+  }
 }
 
 function transient(duration=.08,volume=.1,filterType='highpass',frequency=2500,delay=0){

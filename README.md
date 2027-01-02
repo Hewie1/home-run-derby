@@ -1,6 +1,6 @@
-# Diamond Live
+# Diamond Legends
 
-**Diamond Live** is a browser-based baseball game featuring live at-bats and a timed Home Run Derby.
+**Diamond Legends** is a browser-based baseball game featuring live at-bats and a timed Home Run Derby.
 
 ## Game modes
 - **Live At-Bats:** Face a selection of legendary pitchers.
