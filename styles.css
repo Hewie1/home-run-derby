@@ -2846,3 +2846,98 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
 @media(max-width:700px){.journey-game-modes-button{top:8px;right:8px;padding:6px 8px;font-size:10px}}
 .journey-game-modes-button{left:16px;right:auto;top:14px}
 @media(max-width:650px){.journey-game-modes-button{left:8px;right:auto;top:8px;padding:6px 8px;font-size:10px}}
+
+
+/* Batter Quest gameplay: tighten text sizing so HUD labels and controls fit cleanly.
+   Deliberately scoped away from Home Run Derby and all menus. */
+#game.game-active:not(.derby-active) .top-hud .brand{
+  font-size:clamp(18px,2vw,25px)!important;
+}
+#game.game-active:not(.derby-active) .top-hud .matchup span{
+  font-size:clamp(10px,1.15vw,14px)!important;
+}
+#game.game-active:not(.derby-active) .top-hud .matchup strong{
+  font-size:clamp(19px,2.5vw,28px)!important;
+}
+#game.game-active:not(.derby-active) .duel-hud .duel-score span,
+#game.game-active:not(.derby-active) .duel-hud .at-bat span{
+  font-size:clamp(11px,1.2vw,15px)!important;
+}
+#game.game-active:not(.derby-active) .duel-hud .duel-score b,
+#game.game-active:not(.derby-active) .duel-hud .at-bat b{
+  font-size:clamp(29px,3.5vw,41px)!important;
+}
+#game.game-active:not(.derby-active) .duel-hud .count{
+  font-size:clamp(14px,1.5vw,19px)!important;
+}
+#game.game-active:not(.derby-active) .duel-hud .count b{
+  font-size:clamp(23px,2.6vw,31px)!important;
+}
+#game.game-active:not(.derby-active) .pitcher-card .number{
+  font-size:clamp(29px,3vw,36px)!important;
+}
+#game.game-active:not(.derby-active) .pitcher-card small,
+#game.game-active:not(.derby-active) .pitcher-card #pitchRepertoire{
+  font-size:clamp(9px,.95vw,12px)!important;
+}
+#game.game-active:not(.derby-active) .pitcher-card strong{
+  font-size:clamp(20px,2.3vw,27px)!important;
+}
+#game.game-active:not(.derby-active) .ratings span{
+  font-size:clamp(9px,.95vw,12px)!important;
+}
+#game.game-active:not(.derby-active) .ratings b{
+  font-size:clamp(20px,2.2vw,26px)!important;
+}
+#game.game-active:not(.derby-active) #swingButton b{
+  font-size:clamp(24px,2.6vw,31px)!important;
+}
+#game.game-active:not(.derby-active) #swingButton small{
+  font-size:clamp(9px,1vw,12px)!important;
+}
+#game.game-active:not(.derby-active) .pitch-readout{
+  font-size:clamp(13px,1.5vw,18px)!important;
+}
+#game.game-active:not(.derby-active) .pitch-info span{
+  font-size:clamp(12px,1.35vw,16px)!important;
+}
+#game.game-active:not(.derby-active) .pitch-info b{
+  font-size:clamp(22px,2.5vw,29px)!important;
+}
+#game.game-active:not(.derby-active) #contactMessage{
+  font-size:clamp(38px,5.8vw,62px)!important;
+}
+#game.game-active:not(.derby-active) .game-over-card h1,
+#game.game-active:not(.derby-active) .quest-victory-card h1{
+  font-size:clamp(40px,5vw,58px)!important;
+}
+#game.game-active:not(.derby-active) .game-over-card p,
+#game.game-active:not(.derby-active) .quest-victory-card p,
+#game.game-active:not(.derby-active) .quest-victory-score{
+  font-size:clamp(17px,2vw,23px)!important;
+}
+#game.game-active:not(.derby-active) .quest-victory-kicker,
+#game.game-active:not(.derby-active) .quest-victory-stamp{
+  font-size:clamp(13px,1.5vw,17px)!important;
+}
+#game.game-active:not(.derby-active) #playAgainButton,
+#game.game-active:not(.derby-active) #questContinueButton{
+  font-size:clamp(19px,2.2vw,25px)!important;
+}
+@media(max-width:700px){
+  #game.game-active:not(.derby-active) .top-hud .brand{font-size:clamp(16px,4.2vw,21px)!important}
+  #game.game-active:not(.derby-active) .top-hud .matchup span{font-size:clamp(9px,2.4vw,11px)!important}
+  #game.game-active:not(.derby-active) .top-hud .matchup strong{font-size:clamp(16px,4.5vw,21px)!important}
+  #game.game-active:not(.derby-active) .duel-hud .duel-score span,
+  #game.game-active:not(.derby-active) .duel-hud .at-bat span{font-size:clamp(10px,3vw,13px)!important}
+  #game.game-active:not(.derby-active) .duel-hud .duel-score b,
+  #game.game-active:not(.derby-active) .duel-hud .at-bat b{font-size:clamp(26px,7vw,34px)!important}
+  #game.game-active:not(.derby-active) .duel-hud .count{font-size:clamp(12px,3.3vw,15px)!important}
+  #game.game-active:not(.derby-active) .duel-hud .count b{font-size:clamp(20px,5.2vw,25px)!important}
+  #game.game-active:not(.derby-active) .pitcher-card strong{font-size:clamp(17px,4.4vw,22px)!important}
+  #game.game-active:not(.derby-active) .pitcher-card small,
+  #game.game-active:not(.derby-active) .pitcher-card #pitchRepertoire{font-size:clamp(8px,2.3vw,10px)!important}
+  #game.game-active:not(.derby-active) #swingButton b{font-size:clamp(20px,5.2vw,25px)!important}
+  #game.game-active:not(.derby-active) #swingButton small{font-size:10px!important}
+  #game.game-active:not(.derby-active) #contactMessage{font-size:clamp(34px,9vw,48px)!important}
+}
