@@ -4910,3 +4910,57 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#game::-webkit-scrollbar{
   font-weight:1000!important;
   text-shadow:0 1px 0 rgba(255,255,255,.72),0 0 4px rgba(255,255,255,.45)!important;
 }
+
+
+/* Put the Batter Quest identity firmly at the top, keep it level, and give it a lively entrance. */
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading{
+  order:0!important;
+  align-self:stretch!important;
+  width:100%!important;
+  margin:0 auto!important;
+  padding:clamp(4px,1.2vh,14px) 12px 14px!important;
+  text-align:center!important;
+  align-items:center!important;
+  gap:6px!important;
+  border-bottom:2px solid #ffe08b88!important;
+  animation:quest-heading-arrive .75s cubic-bezier(.2,.85,.25,1) both;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b{
+  display:inline-block!important;
+  width:auto!important;
+  max-width:100%!important;
+  transform:none!important;
+  transform-origin:center!important;
+  animation:quest-title-sparkle 3.2s ease-in-out .7s infinite!important;
+  text-shadow:0 5px 0 #174b37,0 9px 0 #0b382d,0 13px 25px #052b20!important;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker{
+  animation:quest-kicker-pop .6s ease-out .15s both;
+}
+#game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-championship-line{
+  animation:quest-championship-glow 2.4s ease-in-out 1s infinite;
+}
+@keyframes quest-heading-arrive{
+  from{opacity:0;transform:translateY(-22px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes quest-kicker-pop{
+  from{opacity:0;letter-spacing:.35em;transform:translateY(-7px)}
+  to{opacity:1;letter-spacing:.14em;transform:translateY(0)}
+}
+@keyframes quest-title-sparkle{
+  0%,100%{filter:brightness(1);scale:1}
+  50%{filter:brightness(1.18);scale:1.018}
+}
+@keyframes quest-championship-glow{
+  0%,100%{text-shadow:0 2px 8px #ffdf7a44;filter:brightness(1)}
+  50%{text-shadow:0 0 7px #fff1a8,0 0 18px #ffe08b99;filter:brightness(1.2)}
+}
+@media(prefers-reduced-motion:reduce){
+  #game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading,
+  #game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-heading b,
+  #game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-map-kicker,
+  #game:not(.game-active):not(.derby-active):has(#pitcherScreen:not(.hidden)) .journey-championship-line{
+    animation:none!important;transform:none!important;
+  }
+}
