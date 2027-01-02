@@ -194,6 +194,16 @@
       showScreen(mode==='live'?'pitcherScreen':'derbySetupScreen');
       window.dispatchEvent(new CustomEvent('diamond-mode-selected',{detail:{mode}}));
     }
+    // Launch setup buttons on pointer-down so a cursor already resting over the
+    // button cannot leave the first interaction waiting on a delayed click event.
+    // The normal delegated click handler remains the keyboard/accessibility fallback.
+    document.addEventListener('pointerdown',event=>{
+      const button=event.target.closest?.('#startButton, #startDerbyButton');
+      if(!button||button.disabled)return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      button.click();
+    },{capture:true});
     document.addEventListener('click',event=>{
       const button=event.target.closest?.('button');
       if(!button)return;
