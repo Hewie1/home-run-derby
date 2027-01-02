@@ -138,14 +138,7 @@ plateShape.lineTo(-1.05,-.72);
 plateShape.closePath();
 const plateGeometry=new THREE.ShapeGeometry(plateShape);
 plateGeometry.rotateX(-Math.PI/2);
-// A slightly larger warm-white backing creates a clear outline against the dirt.
-const plateBacking=new THREE.Mesh(
-  plateGeometry.clone(),
-  new THREE.MeshStandardMaterial({color:0xffd77a,emissive:0xffc85a,emissiveIntensity:.28,roughness:.72})
-);
-plateBacking.scale.set(1.22,1,1.22);
-plateBacking.position.set(0,.065,17.95);
-scene.add(plateBacking);
+// Removed the oversized yellow backing; home plate is now clean white against the dirt.
 // Brighten and subtly enlarge the plate itself so it reads clearly at game distance.
 const plate=new THREE.Mesh(
   plateGeometry,
